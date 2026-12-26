@@ -53,6 +53,18 @@ Ask “What was Fred Haise’s favorite song?” The app should decline to answe
 
 Finish with **Sources → A829**. In the middle of an extraordinary voyage, Jack Swigert still needed help with an income tax extension.
 
+## What could you have known?
+
+Go to **Timeline → Radio search**. Select **Alarm**. The clock reads `055:54:54`, close to the bang. The phrase “MAIN B BUS UNDERVOLT” has yet to appear. Choose **Next mention**. At `055:55:35` both searches find Jim Lovell. Expand `A2197` in **Related passages** and check its last line. Rewind one second with the left arrow. What disappeared? The search removes later lines **before** it ranks passages. You can also type a timestamp in **Elapsed time**.
+
+Select **Venting** and press **Next mention** twice. At `056:09:07` Lovell reports “venting something.” At `056:09:16` the flight director repeats it. These are two accounts of the same observation. They do not independently establish what was leaking.
+
+![Exact wording finds a crew call and the flight director’s response, while GraphRAG Basic retrieves earlier conversations](radio.jpg)
+
+In the recorded run, none of the three closest passages contains the exact phrase. Open `A439`. The crew was discussing a waste management vent much earlier in the flight. The words are similar, but the equipment and circumstances are different.
+
+Select **What was venting into space?** to ask Local search about the complete flight. Check which statements come from the transcript and which rely on the investigation. The clock limits only the radio experiment. The flight director loop is partial and the timestamps mark when a line starts. The transcripts cannot tell us everything someone knew at that time.
+
 ## Bonus · Catch the model in a mistake
 
 In **Index lab → Model audit**, ask the audience to check the model’s report against the Review Board paragraph. Which gas was measured? What did the crew add? Compare **Explain the fix** with **Look up a time**. The second graph retrieved the exact instructions in `A5995`. The free-form answer still misunderstood the cue card. Open **See reviewed answer** to check what the Explorer finds in the larger archive.

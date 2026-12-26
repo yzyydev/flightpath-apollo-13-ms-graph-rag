@@ -120,6 +120,8 @@ curl -fsS http://127.0.0.1:3000/api/radio \
 
 The response describes the eligible `calls` and `passages`. `clipped` counts passages containing both eligible and later lines, and `excluded` counts the later lines **in those passages**. `results` gives the top three records retained by the native context builder ordered by cosine similarity, with their actual filtered text rows. At `201335` the two affected passages lose eight lines in total. `A2197` ends on the warning, seven seconds before Houston repeats it. Results can be topically related yet refer to a different incident.
 
+The browser also runs a separate substring search of the spoken words, ignoring case and normalizing curly apostrophes and subscript 2. That index can locate the next match so the clock can jump forward. Only calls through the current cutoff appear in the comparison. The phrase buttons come from the single-call FastGraphRAG index. They show up to five terms present verbatim in the last matching line. The transcript contains the full flight on the client. The clock limits the search results and offers no access control.
+
 ### Compare the two Standard indexes
 
 `POST /api/study` runs a fresh Local search on one of the bundled Standard indexes. The service recreates the LanceDB entity collections in a temporary directory at startup. Set `run` to 1 or 2 and `seeds` to an integer from 1 to 8. The default is five. The number of entities in the final context may be higher because the search expands to neighbors.

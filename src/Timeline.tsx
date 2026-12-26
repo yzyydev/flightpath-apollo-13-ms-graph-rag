@@ -16,6 +16,7 @@ import { stars } from "./layout";
 import { seconds, speakers, useMission } from "./model";
 import { Citation } from "./ui";
 import { Telemetry } from "./Telemetry";
+import { RadioSearch } from "./RadioSearch";
 
 const accident = events.findIndex((e) => e.node === "accident");
 const flyby = seconds("077:28:00");
@@ -154,6 +155,7 @@ function RoutePlot({ elapsed }: { elapsed: number }) {
 export function Timeline() {
   const [current, update] = useState(accident);
   const [playing, play] = useState(false);
+  const [radioOpen, setRadioOpen] = useState(false);
   const { units, select, nodes, ask } = useMission();
   const list = useRef<HTMLDivElement>(null);
   const event = events[current];
@@ -219,6 +221,16 @@ export function Timeline() {
             <h1>Mission timeline</h1>
           </div>
           <div className="page-actions">
+            <button
+              className="button secondary"
+              onClick={() => {
+                play(false);
+                setRadioOpen(true);
+              }}
+            >
+              <Radio size={16} />
+              Radio search
+            </button>
             <button className="button secondary" onClick={() => jump(accident)}>
               <Zap size={15} />
               Jump to accident
@@ -372,6 +384,9 @@ export function Timeline() {
         </section>
         <Telemetry />
       </div>
+      {radioOpen && (
+        <RadioSearch initialTime={elapsed} close={() => setRadioOpen(false)} />
+      )}
     </main>
   );
 }

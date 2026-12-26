@@ -168,13 +168,24 @@ export function SourceList({
 }
 
 export function Marked({ s, term }: { s: string; term: string }) {
-  const idx = term ? normalized(s).indexOf(normalized(term)) : -1;
-  if (idx < 0) return <>{s}</>;
+  if (!term) return <>{s}</>;
+  const source = normalized(s),
+    needle = normalized(term);
+  const parts: ReactNode[] = [];
+  let start = 0;
+  for (
+    let i = source.indexOf(needle);
+    i >= 0;
+    i = source.indexOf(needle, start)
+  ) {
+    parts.push(s.slice(start, i));
+    start = i + needle.length;
+    parts.push(<mark key={i}>{s.slice(i, start)}</mark>);
+  }
   return (
     <>
-      {s.slice(0, idx)}
-      <mark>{s.slice(idx, idx + term.length)}</mark>
-      {s.slice(idx + term.length)}
+      {parts}
+      {s.slice(start)}
     </>
   );
 }
