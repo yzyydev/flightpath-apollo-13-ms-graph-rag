@@ -1,0 +1,14 @@
+services:
+  flightpath:
+    build: .
+    image: flightpath-graphrag:local
+    ports:
+      - "127.0.0.1:${FLIGHTPATH_PORT:-3000}:3000"
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /home/flightpath:uid=10001,gid=10001
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    init: true

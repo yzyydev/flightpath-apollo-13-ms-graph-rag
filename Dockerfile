@@ -1,0 +1,42 @@
+FROM node:24-bookworm-slim AS ui
+WORKDIR /app
+COPY package.json package-lock.json ./
+# Optional for networks with a private CA. The bundle never enters an image layer.
+RUN --mount=type=secret,id=ca-bundle \
+    if [ -f /run/secrets/ca-bundle ]; then export NODE_EXTRA_CA_CERTS=/run/secrets/ca-bundle; fi && \
+    npm ci --no-audit --no-fund
+COPY index.html tsconfig.json vite.config.ts ./
+COPY src/ src/
+COPY public/ public/
+RUN npm run build
+
+FROM python:3.12-slim-bookworm AS dependencies
+ENV UV_PYTHON_DOWNLOADS=never UV_LINK_MODE=copy UV_NO_CACHE=1
+WORKDIR /app
+COPY pyproject.toml uv.lock ./
+RUN --mount=type=secret,id=ca-bundle \
+    if [ -f /run/secrets/ca-bundle ]; then export SSL_CERT_FILE=/run/secrets/ca-bundle PIP_CERT=/run/secrets/ca-bundle; fi && \
+    pip install --no-cache-dir uv==0.13.9 && uv sync --locked --no-dev
+COPY atlas/__init__.py atlas/embeddings.py atlas/
+RUN --mount=type=secret,id=ca-bundle \
+    if [ -f /run/secrets/ca-bundle ]; then export SSL_CERT_FILE=/run/secrets/ca-bundle; fi && \
+    .venv/bin/python -m atlas.embeddings
+
+FROM python:3.12-slim-bookworm
+ENV PATH="/app/.venv/bin:$PATH" PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 \
+    LITELLM_LOCAL_MODEL_COST_MAP=True HOME=/home/flightpath
+WORKDIR /app
+RUN useradd --create-home --uid 10001 flightpath
+COPY atlas/ atlas/
+COPY data/ data/
+COPY --from=ui /app/dist dist/
+COPY --from=ui /app/public/graph.json /app/public/archive.json public/
+# Some checkouts use a private umask. Keep runtime code root-owned but readable.
+RUN chmod -R a+rX atlas data public dist
+COPY --from=dependencies /app/artifacts/minilm artifacts/minilm/
+COPY --from=dependencies /app/.venv .venv/
+USER flightpath
+EXPOSE 3000
+HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 \
+    CMD ["python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:3000/api/health',timeout=5).read()"]
+CMD ["python", "-m", "atlas.server", "--host", "0.0.0.0"]

@@ -1,0 +1,15 @@
+**
+!Dockerfile
+!package.json
+!package-lock.json
+!index.html
+!tsconfig.json
+!vite.config.ts
+!src/**
+!public/**
+!pyproject.toml
+!uv.lock
+!atlas/**
+!data/**
+**/__pycache__
+**/*.pyc
