@@ -150,3 +150,25 @@ def test_connected_path_uses_only_edges_in_the_retrieved_context(web):
     assert result["trace"]["path"] == ["R113", "R115"]
     assert result["trace"]["path"] == [b["edge"] for b in result["blocks"]]
     assert set(result["trace"]["path"]) <= set(result["trace"]["edges"])
+
+
+def test_quote_attribution_preserves_a_retrieved_call(web):
+    result = ask(web, "Who said “let’s everybody keep cool”?")
+    block = result["blocks"][0]
+    assert block["quote"] == "056:10:45 · Flight director"
+    assert "let's everybody keep cool" in block["text"]
+    assert block["refs"] == ["F850"]
+    assert "F850" in result["trace"]["units"]
+
+
+def test_ship_name_in_answer_not_only_in_citation(web):
+    result = ask(web, "Which ship picked up the astronauts?")
+    assert any("USS Iwo Jima" in b["text"] for b in result["blocks"])
+
+
+def test_global_can_abstain_when_a_fact_is_missing_from_group_reports(web):
+    q = "Who was asking for an income tax extension?"
+    assert ask(web, q, "local")["blocks"]
+    result = ask(web, q, "global")
+    assert result["trace"]["groups"]
+    assert not result["blocks"]

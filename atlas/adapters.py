@@ -18,8 +18,9 @@ from graphrag_llm.utils import create_completion_response
 from graphrag_vectors import VectorStoreDocument, VectorStoreSearchResult
 from tokenizers import Tokenizer
 
+from atlas.corpus import SPEAKERS
 from atlas.embeddings import MODEL
-from atlas.ranking import Archive, terms, top
+from atlas.ranking import Archive, normalize, phrase, terms, top
 
 
 class TokenBudget:
@@ -150,11 +151,17 @@ class EvidenceModel:
 
     def select(self, allowed, limit=3, *, diverse=False, scores=None):
         """Keep related findings, removing repetition from overlapping sources."""
+        final = scores is None
         scores = scores or self.main.edges
         ids = top(scores, len(allowed), allowed)
         if not ids:
             return []
         best = scores[ids[0]]
+        # A report may share only generic language with the question. Do
+        # not force its least-bad finding into an answer when it has no
+        # strong match. Leave the trace intact for the visitor to inspect.
+        if final and best < max(0.35, 0.44 * max(self.main.edges.values())):
+            return []
         chosen = []
         covered = set()
         while ids and len(chosen) < limit:
@@ -175,7 +182,16 @@ class EvidenceModel:
 
             key = max(ids, key=utility)
             ids.remove(key)
-            if chosen and scores[key] < max(0.36, best * 0.42):
+            if (
+                final
+                and key not in self.main.focused
+                and self.main.focused
+                and scores[key] < best * 0.68
+            ):
+                continue
+            if final and not self.main.focused and chosen and scores[key] < best * 0.76:
+                continue
+            if chosen and scores[key] < max(0.36, best * 0.39):
                 continue
             if any(
                 set(self.archive.edges[key]["refs"]) == set(self.archive.edges[eid]["refs"])
@@ -194,14 +210,17 @@ class EvidenceModel:
         for key in top(self.main.units, len(refs), refs):
             unit = self.archive.units[key]
             if "rows" in unit:
-                lines = [(r[2], f"{r[0]} · {r[1]}") for r in unit["rows"]]
+                lines = [(r[2], f"{r[0]} · {SPEAKERS.get(r[1], r[1])}") for r in unit["rows"]]
             else:
                 lines = [
                     (part.strip(), unit["section"])
                     for part in re.split(r"(?<=[.!?])\s+(?=[A-Z])|\n\n", unit["text"])
                 ]
             for line, label in lines:
-                if len(line) < 28:
+                if self.main.quote:
+                    if not phrase(normalize(line), self.main.quote):
+                        continue
+                elif len(line) < 28:
                     continue
                 overlap = terms(line) & words
                 strength = sum(1 / (1 + self.archive.frequency[w] / 100) for w in overlap)
@@ -211,7 +230,7 @@ class EvidenceModel:
         for _, key, label, line in sorted(candidates, reverse=True):
             if key in {b["refs"][0] for b in blocks}:
                 continue
-            if len(line) > 420:
+            if len(line) > 420 and not self.main.quote:
                 line = line[:416].rsplit(" ", 1)[0] + "…"
             blocks.append({"text": line, "quote": label, "refs": [key]})
             if len(blocks) >= 2:
@@ -277,7 +296,7 @@ class EvidenceModel:
         else:
             phase, _, context = messages[0]["content"].partition("\n")
             edges, refs = self.record(phase, context)
-            if phase == "Passages":
+            if phase == "Passages" or (phase == "Neighborhood" and self.main.quote):
                 content = json.dumps(self.excerpt(refs))
             elif phase == "Map reports":
                 points = [

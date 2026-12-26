@@ -128,6 +128,8 @@ class Ranking:
     graph_match: bool
     terms: set[str]
     route: list[str]
+    focused: set[str]
+    quote: str
 
 
 class Archive:
@@ -171,6 +173,14 @@ class Archive:
         self.edge_terms = {
             k: terms(e["description"] + " " + e["relation"]) for k, e in self.edges.items()
         }
+        # Rare technical vocabulary and concrete nouns deserve more weight
+        # than words such as "crew". Include aliases for both endpoints.
+        labels = {key: terms(" ".join(aliases)) for key, aliases in self.aliases.items()}
+        self.link_terms = {
+            k: self.edge_terms[k] | labels[e["source"]] | labels[e["target"]]
+            for k, e in self.edges.items()
+        }
+        self.link_frequency = Counter(w for words in self.link_terms.values() for w in words)
         self.unit_terms = {k: terms(txt) for k, txt in self.texts.items()}
         self.frequency = Counter(w for words in self.unit_terms.values() for w in words)
         self.vocabulary = set.union(*self.edge_terms.values())
@@ -353,13 +363,41 @@ class Archive:
                 boosts[key] += strength * (0.93 - 0.105 * i)
         for key in trail:
             boosts[key] += 1.4
+        # Explicit quotations can identify a passage even when its vocabulary
+        # has little in common with the wording of a reviewed statement.
+        quote = ""
+        quoted = re.search(r'["“]([^"“”]+)["”]', question)
+        if quoted and re.search(r"\b(said|say|spoke|quote|speaker|words|line)\b", text):
+            sought = normalize(quoted.group(1))
+            if len(sought.split()) >= 2:
+                matching = {
+                    uid
+                    for uid, u in self.units.items()
+                    if "rows" in u
+                    and any(phrase(normalize(line), sought) for _, _, line in u["rows"])
+                }
+                if matching:
+                    quote = sought
+                    for key, e in self.edges.items():
+                        if matching.intersection(e["refs"]):
+                            boosts[key] += 1.8
         edges = {}
         for key, sim in zip(self.edges, self.similarities("edges", vector), strict=True):
             e = self.edges[key]
             hits = len(useful & self.edge_terms[key]) / max(len(useful), 1)
             exact = len({e["source"], e["target"]} & literal)
             named = exact_name in (e["source"], e["target"])
-            edges[key] = float(sim) + 0.22 * hits + 0.14 * exact + boosts[key] + 0.48 * named
+            rare = sum(
+                1 / (1 + self.link_frequency[word] / 6) for word in useful & self.link_terms[key]
+            )
+            edges[key] = (
+                float(sim)
+                + 0.22 * hits
+                + 0.14 * exact
+                + boosts[key]
+                + 0.48 * named
+                + 0.31 * min(1.7, rare)
+            )
         nodes = {}
         for key, sim in zip(self.nodes, self.similarities("nodes", vector), strict=True):
             nodes[key] = float(sim) * 0.57 + 0.32 * (key in literal)
@@ -371,7 +409,7 @@ class Archive:
         raw = self.similarities("units", vector)
         units = {k: float(v) for k, v in zip(self.units, raw, strict=True)}
         graph_match = bool(
-            matched or literal or (useful & self.vocabulary and max(edges.values()) > 0.43)
+            boosts or literal or (useful & self.vocabulary and max(edges.values()) > 0.43)
         )
         overlap = any(self.frequency[w] for w in useful)
         passage_hits = [useful & self.unit_terms[k] for k in top(units, 8)]
@@ -426,5 +464,14 @@ class Archive:
         if not words:
             supported = False
         return Ranking(
-            nodes, edges, units, matched, bool(supported), bool(graph_match), words, trail
+            nodes,
+            edges,
+            units,
+            matched,
+            bool(supported),
+            bool(graph_match),
+            words,
+            trail,
+            set(boosts),
+            quote,
         )

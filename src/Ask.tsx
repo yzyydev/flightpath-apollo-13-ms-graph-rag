@@ -151,7 +151,7 @@ export function MethodTrace({ answer }: { answer: Answer }) {
             {modes[engine].subtitle}{" "}
             {engine === "basic"
               ? "These excerpts come from the closest passages in MiniLM vector space."
-              : "A local extractive model selects reviewed statements from the retrieved context."}
+              : "A local extractive model selects reviewed statements or matching quotes from the retrieved context."}
           </p>
           {!!trace.topics.length && (
             <p>
@@ -267,8 +267,8 @@ export function AnswerText({ answer }: { answer: Answer }) {
           <>
             <h3>No supporting evidence</h3>
             <p>
-              I couldn’t find reliable evidence for that in the Apollo 13
-              archive. Try a mission event, person, or spacecraft.
+              This search didn’t find enough evidence to answer. Try a different
+              method or check the original records.
             </p>
             <button className="text-button" onClick={() => go("archive")}>
               Search the source material <ArrowRight size={14} />
