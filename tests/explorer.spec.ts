@@ -616,6 +616,15 @@ test("Model audit checks a report against its source and follows evidence into l
   await expect(page.locator(".audit-recipe article")).toHaveCount(11);
   await page.getByText("How to reproduce these runs").click();
   await expect(page.locator(".audit-recipe ol li")).toHaveCount(10);
+  const zip = page.waitForEvent("download");
+  await page.getByRole("link", { name: "Tables and vectors (ZIP)" }).click();
+  const download = await zip;
+  expect(download.suggestedFilename()).toBe("standard-indexes.zip");
+  expect(
+    readFileSync(await download.path()).equals(
+      readFileSync("public/standard-indexes.zip"),
+    ),
+  ).toBe(true);
   await audit(page);
   await button(page, "See reviewed answer").click();
   await expect(page.locator(".answers")).toContainText("arch");

@@ -68,6 +68,10 @@ npm run index:standard -- --require-pairs --query-only --question "Which supplie
 
 ## Inspect the files
 
+Download [the portable indexes](../public/standard-indexes.zip) from this repository or **Tables and vectors (ZIP)** in the audit. Each run includes its original six Parquet tables, the `id` and 384-dimensional `vector` columns of all three LanceDB collections as Parquet, and a `result.json` mapping native records to the archive. Creation dates and periods in the tables describe indexing time. Read the text of the transmissions for mission time. The generated descriptions and summaries contain errors.
+
+After building both indexes locally, `npm run pack:standard` writes your own `artifacts/standard-indexes.zip`. It checks every document against the source archive, matches the tables to the run summary and verifies that the vectors cover each table’s IDs. Internal UUIDs and timestamps vary across rebuilds. The tests compare the published archive against the complete browser study.
+
 Look in `artifacts/standard/` and `artifacts/standard-required/`.
 
 | Path | Contents |

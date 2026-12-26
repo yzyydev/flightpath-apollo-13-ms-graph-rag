@@ -415,7 +415,11 @@ function Runs({ runs }: { runs: AuditData }) {
           </a>
           <a className="text-button" href="/model-study.json" download>
             <ArrowDownToLine size={15} />
-            Download both runs
+            Results (JSON)
+          </a>
+          <a className="text-button" href="/standard-indexes.zip" download>
+            <ArrowDownToLine size={15} />
+            Tables and vectors (ZIP)
           </a>
         </div>
       </section>

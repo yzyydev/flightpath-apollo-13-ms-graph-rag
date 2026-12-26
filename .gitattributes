@@ -1,5 +1,6 @@
 * text=auto eol=lf
 *.npz -text
+*.zip -text
 *.webp -text
 *.jpg -text
 *.png -text

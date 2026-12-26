@@ -6,6 +6,7 @@ from hashlib import sha256
 from importlib.metadata import version
 from pathlib import Path
 from unittest.mock import AsyncMock
+from zipfile import ZipFile
 
 import pytest
 from graphrag.index.operations.extract_graph.graph_extractor import GraphExtractor
@@ -13,6 +14,7 @@ from graphrag.index.workflows.factory import PipelineFactory
 from graphrag_llm.utils import create_completion_response
 
 from atlas import llama
+from atlas.bundle import BUNDLE, check_run, read_run
 from atlas.corpus import PUBLIC, as_text, passages
 from atlas.standard import (
     LOOKUP,
@@ -144,6 +146,21 @@ def test_frozen_runs_have_traceable_context_and_current_inputs(tmp_path):
             assert set(map(int, context["entities"])) <= node_ids
             assert set(map(int, context["relationships"])) <= {e["id"] for e in r["edges"]}
             assert set(map(int, context["reports"])) <= {g["community"] for g in r["reports"]}
+
+
+def test_published_parquet_tables_vectors_and_ui_agree():
+    with ZipFile(BUNDLE) as bundle:
+        assert bundle.testzip() is None
+        assert len(bundle.namelist()) == 21
+        for i, published in enumerate(
+            json.loads((PUBLIC / "model-study.json").read_text(encoding="utf-8")), 1
+        ):
+            tables, vectors, run = read_run(bundle, i)
+            assert run == published
+            check_run(tables, vectors, run)
+            vectors["entity_description"] = vectors["entity_description"].slice(1)
+            with pytest.raises(ValueError, match="wrong entities"):
+                check_run(tables, vectors, run)
 
 
 def test_the_audit_exercise_still_matches_the_model_outputs():

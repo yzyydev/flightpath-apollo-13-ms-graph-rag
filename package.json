@@ -19,7 +19,8 @@
     "verify": "npm run check && npm test && npm run evaluate && npm run test:e2e",
     "index:lab": "uv run --locked python -m atlas.lab",
     "evaluate": "uv run --locked python -m atlas.evaluate",
-    "index:standard": "uv run --locked python -m atlas.standard"
+    "index:standard": "uv run --locked python -m atlas.standard",
+    "pack:standard": "uv run --locked python -m atlas.bundle"
   },
   "dependencies": {
     "@fontsource-variable/inter": "6.0.0",
