@@ -73,9 +73,9 @@ function excerpt(p: Passage, term: string, filter: string) {
   };
 }
 
-export function ArchivePage() {
+export function ArchivePage({ initialTerm = "" }: { initialTerm?: string }) {
   const { archive, units, graph, openSource } = useMission();
-  const [search, change] = useState("");
+  const [search, change] = useState(initialTerm.slice(0, 150));
   const [kind, pick] = useState<Book | "">("");
   const [filter, narrow] = useState("");
   const [cited, only] = useState(false);

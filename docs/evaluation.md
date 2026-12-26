@@ -11,7 +11,7 @@ This is a small, deliberately transparent **development set** for this particula
 | Requested setting | Targets available in context | Targets cited in answer | All targets cited | Declined outside scope | Basic fallbacks |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Local | 42/42 | 39/42 | 22/24 | 6/6 | 2 |
-| Global | 30/42 | 30/42 | 14/24 | 6/6 | 2 |
+| Global | 30/42 | 29/42 | 13/24 | 6/6 | 2 |
 | DRIFT | 40/42 | 37/42 | 20/24 | 6/6 | 2 |
 | Basic | 15/42 | 9/42 | 4/24 | 6/6 | 0 |
 
@@ -27,7 +27,9 @@ Citation coverage can miss an excellent answer that uses a different valid sourc
 
 The methods have different information and answer budgets. Graph modes benefit from reviewed facts, curated aliases, mission-specific topic weights and potentially many citations per statement. Basic uses raw MiniLM neighbors and displays at most two short excerpts. A question with three targets cannot earn full coverage under that limit. The comparison does not isolate a causal effect of graph structure, measure hallucination rates or score the quality of generated prose.
 
-Try “How did Mission Control use people and equipment to get the crew back?” Local cites two of the three target areas. It sees evidence for the other area during retrieval but omits it from the final answer. Open its search records to see where material was lost. A different failure occurs with the income tax question. The top-level reports do not cover the joke, so Global appropriately declines.
+Try “How did Mission Control use people and equipment to get the crew back?” Local cites two of the three target areas. It sees evidence for the other area during retrieval but omits it from the final answer. Open its search records to see where material was lost.
+
+Now ask who said “let’s everybody keep cool”. Global sees a statement citing the flight director’s instructions in `F850`. The report paraphrases those instructions and omits the requested words. Global declines. Local and DRIFT retrieve the original line, including the time and speaker label. Basic misses this line in its eight nearest passages. You can still search the complete transcript directly in Sources.
 
 ## Reproduce
 
@@ -38,3 +40,5 @@ npm run evaluate
 [The evaluator](../atlas/evaluate.py) reruns the real search engines and saves full responses under `artifacts/evaluation.json`. It checks the reference IDs, coverage and engine choices against [the saved run](../public/evaluation.json). Response times are excluded from equality checks. Differences in dependencies, CPU behavior or ranking changes can affect selection. After inspecting changed results, use `npm run evaluate -- --publish` to regenerate the tracked snapshot and update this table.
 
 The interactive chart measures only the Explorer’s extractive answers. It excludes the separate generative model experiment.
+
+The [starter question checks](../tests/prompts.spec.ts) exercise 12 questions from the Explorer and 22 from Timeline through the production HTTP API. Some questions recur in both places. These are regression tests for the classroom experience. Each requires a reference and an expected phrase in a Local answer. They do not form an independent benchmark.

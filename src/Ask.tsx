@@ -224,6 +224,7 @@ export function MethodTrace({ answer }: { answer: Answer }) {
 
 export function AnswerText({ answer }: { answer: Answer }) {
   const refs = unique(answer.blocks.flatMap((b) => b.refs));
+  const speech = answer.trace.speech;
   const { go, select } = useMission();
   return (
     <>
@@ -247,7 +248,12 @@ export function AnswerText({ answer }: { answer: Answer }) {
               {block.quote ? "“" + block.text + "”" : block.text}{" "}
               <span className="citation-set">
                 {block.refs.map((r) => (
-                  <Citation key={r} uid={r} number={refs.indexOf(r) + 1} />
+                  <Citation
+                    key={r}
+                    uid={r}
+                    number={refs.indexOf(r) + 1}
+                    highlight={block.quote ? block.text.replace(/…$/, "") : ""}
+                  />
                 ))}
                 {block.edge && (
                   <button
@@ -267,10 +273,16 @@ export function AnswerText({ answer }: { answer: Answer }) {
           <>
             <h3>No supporting evidence</h3>
             <p>
-              This search didn’t find enough evidence to answer. Try a different
-              method or check the original records.
+              {speech
+                ? answer.engine === "global"
+                  ? "Community reports could not establish the speaker’s exact words. Try Local search or check the transcripts."
+                  : "No matching transmission appeared in the passages this search retrieved. You can check the full archive."
+                : "This search didn’t find enough evidence to answer. Try a different method or check the original records."}
             </p>
-            <button className="text-button" onClick={() => go("archive")}>
+            <button
+              className="text-button"
+              onClick={() => go("archive", speech?.words)}
+            >
               Search the source material <ArrowRight size={14} />
             </button>
           </>
@@ -362,15 +374,26 @@ export function Ask({
                 <GitCompareArrows size={16} />
                 Compare methods
               </button>
-              <CopyButton
-                value={
-                  answer.question +
-                  "\n\n" +
-                  answer.blocks
-                    .map((b) => b.text + " [" + b.refs.join(", ") + "]")
-                    .join("\n\n")
-                }
-              />
+              {answer.blocks.length > 0 && (
+                <CopyButton
+                  value={
+                    answer.question +
+                    " · " +
+                    modes[answer.engine].title +
+                    " search" +
+                    "\n\n" +
+                    answer.blocks
+                      .map(
+                        (b) =>
+                          (b.quote ? b.quote + "\n“" + b.text + "”" : b.text) +
+                          " [" +
+                          b.refs.join(", ") +
+                          "]",
+                      )
+                      .join("\n\n")
+                  }
+                />
+              )}
             </div>
             <MethodTrace answer={answer} />
             {refs.length > 0 && (

@@ -533,3 +533,25 @@ test("Model audit checks a report against its source and follows evidence into l
     "communication tool",
   );
 });
+
+test("a missing radio quote can be checked in the complete transcript", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await ask(page, "Who said “let’s everybody keep cool”?");
+  await page.locator(".answers .citation").click();
+  await expect(page.locator(".reader mark")).toContainText(
+    "let's everybody keep cool",
+  );
+  await page.keyboard.press("Escape");
+  await button(page, "Global").click();
+  await expect(page.locator(".answers")).toContainText("speaker’s exact words");
+  await button(page, "Search the source material").click();
+  await expect(page.getByLabel("Search passages")).toHaveValue(
+    "let’s everybody keep cool",
+  );
+  await expect(page.locator(".result-table")).toContainText("F850");
+  await expect(page.locator(".result-table mark").first()).toHaveText(
+    "let's everybody keep cool",
+  );
+});

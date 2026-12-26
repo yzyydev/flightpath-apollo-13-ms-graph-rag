@@ -111,6 +111,28 @@ def phrase(text, term):
     return " " + term + " " in " " + text + " "
 
 
+def requested_speakers(text: str) -> set[str]:
+    """Constrain direct requests for a particular voice to transcript role codes."""
+    speaker = re.search(
+        r"(?:^|\b(?:what|when|where) )did (?:the )?([a-z ]{2,24}?) (?:say|ask|mention|tell|report)\b",
+        text,
+    )
+    if not speaker:
+        return set()
+    name = speaker[1]
+    for names, roles in [
+        ({"houston", "capcom", "mission control"}, {"CC", "CAPCOM"}),
+        ({"crew", "astronauts"}, {"CDR", "CMP", "LMP", "SC"}),
+        ({"lovell", "jim lovell", "commander", "jim"}, {"CDR"}),
+        ({"swigert", "jack swigert", "jack"}, {"CMP"}),
+        ({"haise", "fred haise", "fred"}, {"LMP"}),
+        ({"flight director"}, {"F", "FLIGHT"}),
+    ]:
+        if name in names:
+            return roles
+    return set()
+
+
 def top(scores, limit, allowed=None):
     ranked = sorted(
         (key for key in scores if allowed is None or key in allowed), key=scores.get, reverse=True
@@ -130,6 +152,8 @@ class Ranking:
     route: list[str]
     focused: set[str]
     quote: str
+    speakers: set[str]
+    original_words: str
 
 
 class Archive:
@@ -366,21 +390,29 @@ class Archive:
         # Explicit quotations can identify a passage even when its vocabulary
         # has little in common with the wording of a reviewed statement.
         quote = ""
+        original_words = ""
+        quote_links = set()
+        speakers = requested_speakers(text)
         quoted = re.search(r'["“]([^"“”]+)["”]', question)
         if quoted and re.search(r"\b(said|say|spoke|quote|speaker|words|line)\b", text):
             sought = normalize(quoted.group(1))
             if len(sought.split()) >= 2:
+                # Preserve the constraint even when these words were never spoken.
+                quote = sought
+                original_words = quoted.group(1).strip()
                 matching = {
                     uid
                     for uid, u in self.units.items()
                     if "rows" in u
-                    and any(phrase(normalize(line), sought) for _, _, line in u["rows"])
+                    and any(
+                        (not speakers or role in speakers) and phrase(normalize(line), sought)
+                        for _, role, line in u["rows"]
+                    )
                 }
-                if matching:
-                    quote = sought
-                    for key, e in self.edges.items():
-                        if matching.intersection(e["refs"]):
-                            boosts[key] += 1.8
+                for key, e in self.edges.items():
+                    if matching.intersection(e["refs"]):
+                        boosts[key] += 1.8
+                        quote_links.add(key)
         edges = {}
         for key, sim in zip(self.edges, self.similarities("edges", vector), strict=True):
             e = self.edges[key]
@@ -411,6 +443,8 @@ class Archive:
         graph_match = bool(
             boosts or literal or (useful & self.vocabulary and max(edges.values()) > 0.43)
         )
+        if quote:
+            graph_match = bool(quote_links)
         overlap = any(self.frequency[w] for w in useful)
         passage_hits = [useful & self.unit_terms[k] for k in top(units, 8)]
         supported = graph_match or (
@@ -474,4 +508,6 @@ class Archive:
             trail,
             set(boosts),
             quote,
+            speakers,
+            original_words,
         )

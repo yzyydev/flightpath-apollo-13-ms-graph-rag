@@ -106,7 +106,15 @@ export function Back({
   );
 }
 
-export function Citation({ uid, number }: { uid: string; number?: number }) {
+export function Citation({
+  uid,
+  number,
+  highlight = "",
+}: {
+  uid: string;
+  number?: number;
+  highlight?: string;
+}) {
   const { openSource, units } = useMission();
   const p = units[uid];
   const info = sources[book(uid)];
@@ -117,7 +125,7 @@ export function Citation({ uid, number }: { uid: string; number?: number }) {
         "Open source " + uid + (number ? " · citation " + number : "")
       }
       title={info.name + " · " + (p ? locationOf(p) : uid)}
-      onClick={() => openSource(uid)}
+      onClick={() => openSource(uid, highlight)}
     >
       {number ?? uid}
     </button>
@@ -210,6 +218,21 @@ export function SourceReader({
   const i = archive.findIndex((p) => p.id === uid);
   const current = units[uid],
     source = sources[book(uid)];
+  const body = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!current || !highlight) return;
+    const frame = requestAnimationFrame(() => {
+      const el = body.current;
+      const match = el?.querySelector("mark");
+      if (el && match) {
+        const top =
+          match.getBoundingClientRect().top - el.getBoundingClientRect().top;
+        if (top + match.getBoundingClientRect().height > el.clientHeight - 24)
+          el.scrollTop = Math.max(0, top - 75);
+      }
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [current, highlight]);
   const links = graph.edges.filter((e) => e.refs.includes(uid));
   const href =
     book(uid) === "B"
@@ -222,7 +245,7 @@ export function SourceReader({
     <Modal title="Source passage" onClose={close} className="reader">
       {current ? (
         <>
-          <div className="scroll-dialog" key={uid}>
+          <div className="scroll-dialog" ref={body} key={uid}>
             <div className="source-heading">
               <span className={"ref-code " + book(uid)}>{uid}</span>
               <span className="micro">{source.publisher}</span>

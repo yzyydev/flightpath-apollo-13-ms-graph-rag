@@ -22,6 +22,8 @@ from atlas.corpus import SPEAKERS
 from atlas.embeddings import MODEL
 from atlas.ranking import Archive, normalize, phrase, terms, top
 
+VOICE_LABELS = {**SPEAKERS, "F": "Flight director", "SC": "Crew", "R": "Recovery"}
+
 
 class TokenBudget:
     """Count WordPiece tokens without the 256-token limit used for embedding."""
@@ -206,11 +208,32 @@ class EvidenceModel:
         # Basic uses only the top-k original passages supplied by BasicSearch.
         # Rank a whole line or sentence within each passage for readability.
         words = self.main.terms - {"apollo", "13", "crew", "mission", "astronauts"}
+        voices = self.main.speakers
+        if voices:
+            words = words - {
+                "ask",
+                "mention",
+                "tell",
+                "report",
+                "say",
+                "said",
+                "flight",
+                "director",
+                "control",
+            }
+            for role in voices:
+                words -= terms(VOICE_LABELS.get(role, role))
         candidates = []
         for key in top(self.main.units, len(refs), refs):
             unit = self.archive.units[key]
             if "rows" in unit:
-                lines = [(r[2], f"{r[0]} · {SPEAKERS.get(r[1], r[1])}") for r in unit["rows"]]
+                lines = [
+                    (line, f"{stamp} · {VOICE_LABELS.get(role, role)}")
+                    for stamp, role, line in unit["rows"]
+                    if not voices or role in voices
+                ]
+            elif voices or self.main.quote:
+                continue
             else:
                 lines = [
                     (part.strip(), unit["section"])
@@ -220,9 +243,11 @@ class EvidenceModel:
                 if self.main.quote:
                     if not phrase(normalize(line), self.main.quote):
                         continue
-                elif len(line) < 28:
+                elif len(line) < 28 and not voices:
                     continue
                 overlap = terms(line) & words
+                if voices and words and not self.main.quote and not overlap:
+                    continue
                 strength = sum(1 / (1 + self.archive.frequency[w] / 100) for w in overlap)
                 score = self.main.units[key] + 0.19 * strength - 0.0003 * max(0, len(line) - 230)
                 candidates.append((score, key, label, line))
@@ -296,8 +321,22 @@ class EvidenceModel:
         else:
             phase, _, context = messages[0]["content"].partition("\n")
             edges, refs = self.record(phase, context)
-            if phase == "Passages" or (phase == "Neighborhood" and self.main.quote):
+            spoken = self.main.quote or self.main.speakers
+            if phase == "Passages" or (phase == "Neighborhood" and spoken):
                 content = json.dumps(self.excerpt(refs))
+            elif phase == "Synthesize" and spoken:
+                content = json.dumps(self.excerpt(self.sources))
+            elif phase == "Reduce reports" and spoken:
+                # A topic match cannot establish who spoke the words.
+                # Only quote a report if it reproduces the requested line.
+                matching = {
+                    key
+                    for key in edges
+                    if self.main.quote
+                    and not self.main.speakers
+                    and phrase(normalize(self.archive.edges[key]["description"]), self.main.quote)
+                }
+                content = self.render(self.select(matching, limit=1))
             elif phase == "Map reports":
                 points = [
                     {

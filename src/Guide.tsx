@@ -54,9 +54,9 @@ const steps = [
 ];
 const lessons: Record<Mode, { question: string; detail: string }> = {
   basic: {
-    question: "What did Houston say about gray tape?",
+    question: "Who said “that roll of gray tape”?",
     detail:
-      "Search the eight nearest text passages and quote the closest lines. Try this when exact wording matters.",
+      "Search the eight nearest text passages. Quotation marks narrow the excerpts to those exact words. A close passage can still miss the line.",
   },
   local: {
     question: "What caused the explosion?",

@@ -13,9 +13,9 @@
     },
     "global": {
       "available": 30,
-      "covered": 30,
+      "covered": 29,
       "total": 42,
-      "allCovered": 14,
+      "allCovered": 13,
       "answeredSet": 24,
       "abstained": 6,
       "missingSet": 6,
@@ -176,9 +176,7 @@
         "local": {
           "engine": "local",
           "cited": [
-            "A2197",
-            "B4490",
-            "B4621"
+            "A2197"
           ],
           "available": [
             true
@@ -200,8 +198,7 @@
         "drift": {
           "engine": "drift",
           "cited": [
-            "A2197",
-            "B4621"
+            "A2197"
           ],
           "available": [
             true
@@ -317,21 +314,17 @@
         },
         "global": {
           "engine": "global",
-          "cited": [
-            "F6341",
-            "F850"
-          ],
+          "cited": [],
           "available": [
             true
           ],
           "covered": [
-            true
+            false
           ]
         },
         "drift": {
           "engine": "drift",
           "cited": [
-            "F6341",
             "F850"
           ],
           "available": [
@@ -497,11 +490,8 @@
         "local": {
           "engine": "local",
           "cited": [
-            "A2190",
-            "B4581",
-            "B4621",
-            "B5623",
-            "B5794"
+            "A1932",
+            "A2190"
           ],
           "available": [
             true
@@ -523,11 +513,8 @@
         "drift": {
           "engine": "drift",
           "cited": [
-            "A2190",
-            "B4581",
-            "B4621",
-            "B5623",
-            "B5794"
+            "A1932",
+            "A2190"
           ],
           "available": [
             true
@@ -538,10 +525,7 @@
         },
         "basic": {
           "engine": "basic",
-          "cited": [
-            "A317",
-            "A5580"
-          ],
+          "cited": [],
           "available": [
             false
           ],

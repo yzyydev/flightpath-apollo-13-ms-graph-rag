@@ -176,6 +176,7 @@ const stops = [
 ];
 export default function App({ graph }: { graph: Graph }) {
   const [archive, load] = useState<Passage[]>([]);
+  const [archiveTerm, setArchiveTerm] = useState("");
   const [missing, fail] = useState(false);
   const [view, setView] = useState<View>(currentView);
   const [focus, setFocus] = useState<Focus>(null);
@@ -269,7 +270,8 @@ export default function App({ graph }: { graph: Graph }) {
     openSource("");
     compare("");
   }
-  function go(v: View) {
+  function go(v: View, term = "") {
+    if (v === "archive") setArchiveTerm(term);
     if (v === "explorer" && view === "explorer") {
       clear();
       resetMap((n) => n + 1);
@@ -433,7 +435,7 @@ export default function App({ graph }: { graph: Graph }) {
       ) : view === "timeline" ? (
         <Timeline />
       ) : view === "archive" ? (
-        <ArchivePage />
+        <ArchivePage initialTerm={archiveTerm} />
       ) : view === "lab" ? (
         <IndexLab />
       ) : (

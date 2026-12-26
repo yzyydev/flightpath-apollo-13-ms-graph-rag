@@ -59,12 +59,14 @@ Follow the Vite URL, normally [localhost:3000](http://localhost:3000). The encod
 
 ## Verify and rebuild
 
+For a complete local check, have Chromium available and run `npm run verify`. This checks formatting, Python and data tests, all 120 evaluation searches, the production build and the Playwright suite on port 4173. The browser tests exercise the main interactions, check accessibility with axe and verify the answers to every suggested Explorer and Timeline question. To run individual stages, use the commands below.
+
 ```sh
 npm run evaluate                # check citation coverage over 120 real queries
 npm test                        # Python, data contracts, native queries and API
 npx playwright install chromium # skip if /usr/bin/chromium or CHROMIUM_PATH is set
 npm run test:e2e                # builds, starts the production API and tests the UI
-uv run --locked ruff check atlas tests scripts
+npm run check                   # Ruff and Prettier
 ```
 
 Rebuilding indexes is optional. These commands refresh tracked data files. Run them in order when reproducing the whole corpus.

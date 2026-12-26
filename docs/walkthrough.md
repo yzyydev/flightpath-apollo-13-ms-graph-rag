@@ -20,7 +20,7 @@ Choose **Compare methods** and expand **Compare citations**. Select a passage ID
 
 ![A matrix of citations for all four methods](citations.jpg)
 
-- **Basic** starts with the eight closest text passages and extracts up to two quotes. Try it for “What did Houston say about gray tape?”
+- **Basic** starts with the eight closest text passages and extracts up to two quotes. Ask who said “that roll of gray tape” and check `A5940` for the answer.
 - **Local** follows named people, events and equipment. Try “How did oxygen loss affect power?”
 - **Global** looks across summaries of communities, the tightly linked groups on the map. Try “What were the main challenges of Apollo 13?”
 - **DRIFT** starts from reports and asks smaller questions. Try “How did the astronauts get home?” Open **How this answer was found** to see which questions it asked.

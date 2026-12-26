@@ -172,3 +172,40 @@ def test_global_can_abstain_when_a_fact_is_missing_from_group_reports(web):
     result = ask(web, q, "global")
     assert result["trace"]["groups"]
     assert not result["blocks"]
+
+
+@pytest.mark.parametrize("mode", ["local", "global", "drift", "basic"])
+def test_direct_speech_uses_only_the_named_speaker(web, mode):
+    answer = ask(web, "What did Houston say about gray tape?", mode)
+    blocks = answer["blocks"]
+    assert answer["trace"]["speech"]["roles"] == ["CAPCOM", "CC"]
+    assert all(b["quote"].endswith(" · Houston") for b in blocks)
+    if mode in {"local", "drift"}:
+        assert blocks and "gray tape" in blocks[0]["text"].lower()
+        assert blocks[0]["refs"] == ["A5934"]
+    else:
+        assert not blocks
+
+
+@pytest.mark.parametrize("mode", ["local", "global", "drift", "basic"])
+def test_never_substitute_a_similar_sounding_quote(web, mode):
+    assert not ask(web, 'Who said "let us go home"?', mode)["blocks"]
+    answer = ask(web, "Who said “that roll of gray tape”?", mode)
+    assert answer["engine"] == "basic"
+    assert answer["trace"]["speech"]["words"] == "that roll of gray tape"
+    assert answer["blocks"] == [
+        {
+            "text": "... that roll of gray tape.",
+            "quote": "090:11:28 · Jim Lovell",
+            "refs": ["A5940"],
+        }
+    ]
+
+
+def test_reports_without_requested_words_are_insufficient(web):
+    answer = ask(web, "Who said “let’s everybody keep cool”?", "global")
+    assert "R16" in answer["trace"]["edges"]
+    assert not answer["blocks"]
+    drift = ask(web, answer["question"], "drift")
+    assert drift["blocks"][0]["refs"] == ["F850"]
+    assert "F850" in drift["trace"]["units"]

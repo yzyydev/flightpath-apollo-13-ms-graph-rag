@@ -96,6 +96,7 @@ export type Answer = {
   elapsed: number;
   blocks: { text: string; edge?: string; quote?: string; refs: string[] }[];
   trace: {
+    speech?: { words: string; roles: string[] } | null;
     topics: string[];
     path: string[];
     nodes: string[];
@@ -199,7 +200,7 @@ export type Data = {
   openSource: (ref: string, term?: string) => void;
   select: (focus: Focus) => void;
   ask: (question: string, mode?: Mode) => void;
-  go: (view: View) => void;
+  go: (view: View, term?: string) => void;
   compare: (question: string) => void;
 };
 export const Mission = createContext<Data | null>(null);

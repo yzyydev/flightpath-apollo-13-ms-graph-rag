@@ -78,6 +78,8 @@ Explorer answers are extractive. The adapter returns whole reviewed statements o
 
 The archive has scope checks for unsupported questions. If no graph match is found, the query uses Basic. An empty answer means the system did not find sufficient evidence. This heuristic can miss real answers and let through unrelated requests. Inspect the sources, particularly for negative claims and quoted speech.
 
+For direct requests such as “What did Houston say about gray tape?”, the excerpt selector checks the speaker code on individual transmissions. For quote attribution, put two or more words in double quotation marks and ask who said them. Matching ignores punctuation and case. A quote disconnected from reviewed links can fall back to Basic. Only matching lines within the chosen search context qualify. Local and DRIFT can use retrieved radio turns. Global requires the wording in the report itself and cannot verify individual speaker codes. On a miss, the Sources button carries the quoted words into the full archive’s substring search. Check punctuation there.
+
 ## API
 
 With either server running, inspect `GET /api/health` and submit a search to `POST /api/ask`.

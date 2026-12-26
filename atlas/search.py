@@ -211,14 +211,33 @@ class Search:
         for block in blocks:
             if not set(block["refs"]) <= self.archive.units.keys():
                 raise RuntimeError("Unknown source identifier")
-            if "edge" in block and block["edge"] not in model.edges:
-                raise RuntimeError("Relationship absent from retrieved context")
+            if "edge" in block:
+                edge = self.archive.edges[block["edge"]]
+                if (
+                    edge["id"] not in model.edges
+                    or edge["refs"] != block["refs"]
+                    or edge["description"] != block["text"]
+                ):
+                    raise RuntimeError("Statement inconsistent with retrieved context")
+            else:
+                (uid,) = block["refs"]
+                if (
+                    uid not in model.sources
+                    or block["text"].removesuffix("…") not in self.archive.texts[uid]
+                ):
+                    raise RuntimeError("Quote inconsistent with retrieved context")
         return {
             "question": question,
             "mode": mode,
             "engine": actual,
             "blocks": blocks,
             "trace": {
+                "speech": {
+                    "words": model.main.original_words,
+                    "roles": sorted(model.main.speakers),
+                }
+                if model.main.quote or model.main.speakers
+                else None,
                 "topics": model.main.topics if actual != "basic" else [],
                 "path": model.main.route
                 if model.main.route == [b.get("edge") for b in blocks]
