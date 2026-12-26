@@ -63,7 +63,7 @@ def test_study_inputs_are_bounded_and_generation_is_opt_in(web):
     assert web.post("/api/study", json={**question, "generate": True}).status_code == 404
     assert web.post("/api/draft", json=TAPE).status_code == 404
     assert web.post("/api/ask", content=b"q").status_code == 415
-    for route in ["ask", "study", "draft"]:
+    for route in ["ask", "study", "draft", "radio"]:
         reply = web.post(
             "/api/" + route,
             content=iter([b" " * 4000, b" " * 4001]),

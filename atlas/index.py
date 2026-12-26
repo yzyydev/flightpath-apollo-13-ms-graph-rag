@@ -3,11 +3,8 @@
 import asyncio
 import hashlib
 import json
-import os
 from collections import defaultdict
 from importlib.metadata import version
-
-os.environ.setdefault("LITELLM_LOCAL_MODEL_COST_MAP", "True")
 
 import numpy as np
 import pandas as pd

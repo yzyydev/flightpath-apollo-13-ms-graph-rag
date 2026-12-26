@@ -6,7 +6,6 @@ The normal web server reads the checked-in JSON. It never loads spaCy.
 
 import asyncio
 import json
-import os
 from collections import Counter
 from hashlib import sha256
 from importlib.metadata import version
@@ -14,8 +13,6 @@ from itertools import combinations
 from pathlib import Path
 from urllib.request import urlopen
 from zipfile import ZipFile
-
-os.environ.setdefault("LITELLM_LOCAL_MODEL_COST_MAP", "True")
 
 import pandas as pd
 from graphrag.api import build_index

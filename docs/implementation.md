@@ -10,6 +10,10 @@ flowchart TD
   A --> N[FastGraphRAG NLP at two unit sizes]
   F --> N
   N --> I[Index lab]
+  A --> T[Keep calls up to a chosen time]
+  F --> T
+  T --> X[Re-embed partial passages]
+  X --> R[Radio search with BasicSearchContext]
   P --> S[Seven passages about the filters]
   S --> M[Two Standard GraphRAG runs with Qwen3]
   M --> D[Local search with LanceDB]
@@ -101,6 +105,20 @@ The question must contain 1–400 characters after trimming. The mode is `local`
 | `trace.nodes`, `edges`, `groups`, `units` | Distinct mapped entity seeds, relationships, community reports and directly retrieved passages. |
 | `trace.path`, `topics`, `followups` | Matched path, topic labels and DRIFT questions when applicable. |
 | `trace.tokens` and `elapsed` | The engine’s reported prompt count with a WordPiece budget and server-side elapsed milliseconds. These diagnostic figures use local token counts and timing. |
+
+### Search the radio record at a point in the flight
+
+`POST /api/radio` accepts a `question`, `until` in whole seconds after liftoff (0–514512 inclusive) and an optional `channel` of `A`, `F` or `both`. Try Lovell’s call at `055:55:35`, then subtract one second.
+
+```sh
+curl -fsS http://127.0.0.1:3000/api/radio \
+  -H 'Content-Type: application/json' \
+  -d '{"question":"MAIN B BUS UNDERVOLT","until":201335,"channel":"both"}' | python -m json.tool
+```
+
+[radio.py](../atlas/radio.py) filters individual lines by **start time**. It preserves source order, even when timestamps are out of sequence. It converts the three nonstandard time fields arithmetically to seconds while preserving the original labels. Whole eligible passages reuse checked-in MiniLM vectors. A passage spanning the cutoff gets a fresh embedding of only the eligible lines. No post-flight report, reviewed relationship or entity enters this search. It is an application of Microsoft’s `BasicSearchContext` to a changing collection. It does not rebuild a historical knowledge graph.
+
+The response describes the eligible `calls` and `passages`. `clipped` counts passages containing both eligible and later lines, and `excluded` counts the later lines **in those passages**. `results` gives the top three records retained by the native context builder ordered by cosine similarity, with their actual filtered text rows. At `201335` the two affected passages lose eight lines in total. `A2197` ends on the warning, seven seconds before Houston repeats it. Results can be topically related yet refer to a different incident.
 
 ### Compare the two Standard indexes
 

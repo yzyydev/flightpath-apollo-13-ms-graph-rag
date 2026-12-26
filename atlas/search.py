@@ -3,10 +3,7 @@
 from __future__ import annotations
 
 import json
-import os
 from time import perf_counter
-
-os.environ.setdefault("LITELLM_LOCAL_MODEL_COST_MAP", "True")
 
 from graphrag.config.models.drift_search_config import DRIFTSearchConfig
 from graphrag.data_model.community import Community

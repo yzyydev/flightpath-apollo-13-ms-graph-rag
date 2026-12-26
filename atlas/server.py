@@ -37,6 +37,11 @@ class Experiment(Prompt):
     generate: bool = False
 
 
+class RadioQuery(Prompt):
+    until: int = Field(ge=0, le=142 * 3600 + 55 * 60 + 12)
+    channel: Literal["A", "F", "both"] = "both"
+
+
 class BoundedJSON:
     """Bound even chunked requests before FastAPI decodes the JSON."""
 
@@ -71,11 +76,13 @@ class BoundedJSON:
 
 @asynccontextmanager
 async def lifespan(app):
+    from atlas.radio import RadioIndex
     from atlas.search import Search
     from atlas.study import load_studies
 
     state = app.state
     state.search = Search()
+    state.radio = RadioIndex(state.search)
     state.limit = asyncio.Semaphore(3)
     state.generation = asyncio.Lock()
     with ExitStack() as stack:
@@ -151,6 +158,15 @@ async def retrieve(state, question):
 @app.post("/api/ask")
 async def ask(body: Question, request: Request):
     return await retrieve(request.app.state, body)
+
+
+@app.post("/api/radio")
+async def radio(body: RadioQuery, request: Request):
+    state = request.app.state
+    async with state.limit:
+        return await asyncio.to_thread(
+            state.radio.retrieve, body.question, body.until, body.channel
+        )
 
 
 @app.post("/api/study")

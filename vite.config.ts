@@ -49,7 +49,7 @@ function nativeApi(): Plugin {
     });
     const base = "http://127.0.0.1:" + port;
     server.middlewares.use("/api", async (req, res) => {
-      if (!["/ask", "/health", "/study"].includes(req.url ?? "")) {
+      if (!["/ask", "/health", "/study", "/radio"].includes(req.url ?? "")) {
         res.writeHead(404).end();
         return;
       }
