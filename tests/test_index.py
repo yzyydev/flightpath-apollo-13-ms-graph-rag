@@ -17,7 +17,7 @@ def test_complete_archive():
     assert UNITS[0]["rows"][0][2] == "The clock is running."
     telemetry = json.loads((PUBLIC / "telemetry.json").read_text())
     assert len(telemetry) == 247 and all(len(r) == 8 for r in telemetry)
-    assert [r[0] for r in telemetry] == sorted(set(r[0] for r in telemetry))
+    assert [r[0] for r in telemetry] == sorted({r[0] for r in telemetry})
 
 
 def test_reviewed_evidence_and_native_memberships():
