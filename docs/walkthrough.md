@@ -1,0 +1,56 @@
+# Give a five-minute Flightpath demo
+
+Start the [local app](../README.md#run-it). The **Guided tour** on the home screen gives a shorter version. For a live audience, try the sequence below.
+
+## 0:00 · A human problem
+
+> Three people are breathing in a spacecraft built for two. Spare filters are just a few feet away, but the parts don’t fit. What would you ask Houston for?
+
+Select **How did duct tape save lives?** The highlighted links show that the tape helped build an adapter called the mailbox. Lithium hydroxide inside the filters removed the carbon dioxide.
+
+![A Local answer highlighting the mailbox, gray tape, scrubbers and carbon dioxide](answer.jpg)
+
+Open **A5934** in Sources under the answer. NASA’s transcript says **gray tape**. This demo maps the phrase “duct tape” to the same entity. Close the passage, expand the sources list and open **B7367**. The Review Board reports that carbon dioxide partial pressure dropped from 7.5 to about 0.1 mm Hg.
+
+**Ask the room** which record tells us how to build the device and which record establishes the outcome. A citation next to a sentence lets us check whether it supports that particular claim.
+
+## 1:15 · Try four searches
+
+Choose **Compare methods** and expand **Compare citations**. Select a passage ID to read its source. In the checked-in demo the three graph methods cite B7367. Basic finds other radio calls that mention the tape. Look at the actual wording before deciding which result is useful.
+
+![A matrix of citations for all four methods](citations.jpg)
+
+- **Basic** starts with the eight closest text passages and extracts up to two quotes. Try it for “What did Houston say about gray tape?”
+- **Local** follows named people, events and equipment. Try “How did oxygen loss affect power?”
+- **Global** looks across summaries of communities, the tightly linked groups on the map. Try “What were the main challenges of Apollo 13?”
+- **DRIFT** starts from reports and asks smaller questions. Try “How did the astronauts get home?” Open **How this answer was found** to see which questions it asked.
+
+Click **Inspect search records**. Switch from the whole search to one phase. Check marks distinguish the items used in the answer. **Export JSON** saves the answer, record IDs and timing. Multiple methods can agree because they used the same underlying evidence.
+
+## 2:30 · Rewind the flight
+
+Open **Timeline**, then **Jump to accident**. Read the next event at `055:55:35`. The transcript records “Houston, we’ve had a problem” and a low-voltage warning. It took investigators much longer to explain the likely ignition source.
+
+![The accident in the 22-event interactive timeline](timeline.jpg)
+
+Scroll down to **Inside the failure**, switch to **Main buses** and scrub the readings. What would you infer if telemetry briefly showed zero? Look at the timing of the signal interruption. These are reconstructed teaching data. A gap or a dropped signal cannot, by itself, prove that a tank was empty.
+
+Open **Sources** and look up `F850`. Compare the flight director’s instructions with `B5623`, written after the flight. The different records preserve different perspectives on the same emergency.
+
+## 3:30 · Change one indexing choice
+
+Open **Index lab**. Ask whether **Roger** is one of the people Houston kept talking to. Read the exchange at `000:00:16`. “Roger” often acknowledges a message.
+
+![A comparison of noun phrase co-occurrences in individual calls and grouped passages](lab.jpg)
+
+The two columns show how often both words occur in the same unit. The number jumps from 28 single calls to 321 groups of calls. A grouped passage can link things said by different people. Turn on **Only in passages**, select a neighbor and read the full passage. Use the crosshair to start from that neighbor. The extracted pairs are an experiment. They are never treated as reviewed links in an answer.
+
+## 4:30 · Try to break it
+
+Ask “What was Fred Haise’s favorite song?” The app should decline to answer. Try a question of your own, then check its sources. The filter can miss unsupported requests. The demo has no general-purpose model filling gaps from memory.
+
+Finish with **Sources → A829**. In the middle of an extraordinary voyage, Jack Swigert still needed help with an income tax extension.
+
+## Controls
+
+On desktop, drag to pan, scroll to zoom, or use the controls at the lower right. Press `/` to search entities. Tab to a graph node, use arrow keys to move, Home to return to the mission and Enter to inspect a node. Escape closes an open dialog or steps out of the selected view. On a touch screen use the graph controls or pinch, then scroll through details. The **How it works** lesson can also be followed without manipulating the map.

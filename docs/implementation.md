@@ -1,0 +1,107 @@
+# Implementation and reproducibility
+
+Flightpath has two separate indexes. Only the reviewed graph feeds the answers. The automatic phrase graphs show what an extraction algorithm can find before human review. See [the research rationale](research.md) and [the source manifest](../data/README.md).
+
+```mermaid
+flowchart TD
+  A[Air to ground] --> P[2,545 passages]
+  F[Flight director loop] --> P
+  B[Review Board] --> P
+  A --> N[FastGraphRAG NLP at two unit sizes]
+  F --> N
+  N --> I[Index lab]
+  P --> H[Reviewed entities and links]
+  H --> L[GraphRAG hierarchical Leiden]
+  L --> C[Reviewed community reports]
+  P --> V[MiniLM vectors]
+  C --> V
+  H --> V
+  V --> Q[Basic, Local, Global or DRIFT search]
+  C --> Q
+  H --> Q
+  Q --> E[Extractive completion and record trace]
+  E --> U[Answer, highlighted graph and citations]
+  P --> U
+```
+
+## Rebuild the graph
+
+Run the [three rebuild commands](../README.md#verify-and-rebuild) from the project root. Lockfiles pin the JavaScript and Python environments. All expensive workflows run ahead of time. A normal app start reads the snapshot.
+
+1. [fetch_archive.py](../scripts/fetch_archive.py) verifies the four source files. A radio passage ends before the next transmission when the gap exceeds 90 seconds, the accumulated word count has reached 110 or there are 12 lines. Review Board passages follow paragraphs and sections. The reader preserves the original words, elapsed time and speaker label. The source manifest lists transformations and gaps.
+2. [corpus.py](../atlas/corpus.py) validates the reviewed graph against these stable passage IDs. A relationship has two named endpoints, a label, a weight, a description and references. Entity references include the sources for incident relationships.
+3. [index.py](../atlas/index.py) writes upstream schemas and runs `graphrag.api.build_index` with `create_communities`. The seed is 13, maximum cluster size is 11 and the largest-component filter is disabled. A large top-level community can be partitioned into smaller children. Matching a reviewed report requires its anchor and all highlighted links to belong to the community. Recheck the reports if membership changes.
+4. [embeddings.py](../atlas/embeddings.py) runs a verified quantized ONNX version of all-MiniLM-L6-v2 on CPU. It pools over unmasked tokens and normalizes 384-dimensional vectors. The embedding tokenizer truncates to 256 tokens. The complete passage remains available in the reader. The stored float16 vectors include hashes of their input text. Different CPU instruction sets may produce small numerical changes.
+5. [lab.py](../atlas/lab.py) uses the upstream `extract_graph_nlp` workflow on just the radio dialogue. It checks every reconstructed pair against the Parquet output, including weight and source IDs. The browser builds a selected phrase’s neighborhood on demand from the compact incidence lists.
+
+### Where to look
+
+| File or directory | Purpose |
+| --- | --- |
+| `public/archive.json` | All source passages. `A`, `F` and `B` distinguish the three records. |
+| `public/graph.json` | Entity, relationship and community records shared between Python and React. |
+| `public/phrases.json` | Both automatic indexes, with references to exact transmissions or groups. |
+| `public/telemetry.json` | Chart samples in elapsed seconds. Missing measurements are null. |
+| `data/*.psv` | Human-readable entity list, links, community summaries and term vocabulary. |
+| `data/vectors.npz` | Normalized passage, entity, relationship and report vectors. |
+| `artifacts/index/` | Rebuilt `documents`, `text_units`, `entities`, `relationships`, `communities` and `community_reports` Parquet files. |
+| `artifacts/lab/{turns,passages}/` | NLP text units, entities and relationships, created by `npm run index:lab`. |
+
+For instance, after rebuilding, inspect the statement behind the carbon dioxide reading.
+
+```sh
+uv run --locked python -c "import pandas as pd; df = pd.read_parquet('artifacts/index/relationships.parquet'); print(df[df.id == 'R115'].T)"
+```
+
+The checked-in layout and report prose are specific to Apollo 13. Adding a new entity means updating the entity file, links, [map coordinates](../src/layout.ts), related topic vocabulary and possibly report assignments. Preserve existing relationship row order because it determines the `R` IDs. Rebuild and rerun tests after changing the data.
+
+## Follow a search
+
+[search.py](../atlas/search.py) creates the Microsoft GraphRAG data models and query engines. [ranking.py](../atlas/ranking.py) scores candidates and [adapters.py](../atlas/adapters.py) implements the model, tokenizer and read-only vector search interfaces. This application uses library imports pinned to 3.3.0. Upstream internals can change across releases.
+
+| Requested mode | Native implementation | What the local adapter does |
+| --- | --- | --- |
+| Basic | `BasicSearch` and `BasicSearchContext` | Return the eight nearest source passages by cosine similarity. Choose up to two representative sentences or radio lines with a preference for distinctive terms. |
+| Local | `LocalSearch` and `LocalSearchMixedContext` | Rank entities with MiniLM, term matches and the weights of relevant incident links. Request four mapped entities. Select findings from the neighborhood, community reports and associated evidence. |
+| Global | `GlobalSearch` and `GlobalCommunityContext` | Partition the seven top-level reports into batches. The adapter returns scored findings in the map step and reduces repeated evidence in the final selection. |
+| DRIFT | `DRIFTSearch` and `DRIFTSearchContextBuilder` | Expand the query using entity names. Select three follow-up questions from the report primer. Run one level of Local searches. Synthesize the resulting findings. |
+
+For graph searches, [topics.psv](../data/topics.psv) gives extra weight to relevant links for Apollo-specific vocabulary. For explicit connections between two known entities the ranker can boost a shortest undirected path. The path is reported only when all its links are present in order in the answer. The separate **Find path** tool traverses the reviewed graph directly.
+
+Answers are extractive. The adapter returns whole reviewed statements or source excerpts from records present in the search context. It does not generate free-form claims. The graph statements cite the underlying records used to curate the links. A Global search can therefore cite a passage without retrieving its raw text during the query. A citation in the final answer and a record in the search context mean different things.
+
+The archive has scope checks for unsupported questions. If no graph match is found, the query uses Basic. An empty answer means the system did not find sufficient evidence. This heuristic can miss real answers and let through unrelated requests. Inspect the sources, particularly for negative claims and quoted speech.
+
+## API
+
+With either server running, inspect `GET /api/health` and submit a search to `POST /api/ask`.
+
+```sh
+curl -fsS http://127.0.0.1:3000/api/health
+curl -fsS http://127.0.0.1:3000/api/ask \
+  -H 'Content-Type: application/json' \
+  -d '{"question":"How did duct tape save lives?","mode":"local"}' | python -m json.tool
+```
+
+The question must contain 1–400 characters after trimming. The mode is `local` by default. Other valid values are `global`, `drift` and `basic`. Extra fields are rejected. Inspect these response fields.
+
+| Field | Meaning |
+| --- | --- |
+| `mode` and `engine` | Requested method and actual engine, including fallback. |
+| `blocks` | Answer statements or excerpts with `refs` and either `edge` or `quote`. An empty list means no answer. |
+| `trace.steps` | Per-stage counts and IDs observed in the native search context. A DRIFT follow-up includes its question. |
+| `trace.nodes`, `edges`, `groups`, `units` | Distinct mapped entity seeds, relationships, community reports and directly retrieved passages. |
+| `trace.path`, `topics`, `followups` | Matched path, topic labels and DRIFT questions when applicable. |
+| `trace.tokens` and `elapsed` | The engine’s reported prompt count with a WordPiece budget and server-side elapsed milliseconds. These diagnostic figures use local token counts and timing. |
+
+## Operations and privacy
+
+- The React app needs the Python API for search. Static file hosting alone supports only the prebuilt data views. The Vite plugin forwards requests to a loopback process. The production FastAPI service serves same-origin assets and limits simultaneous query execution to three.
+- The server sends no question to a hosted model. Browser history holds up to 20 successful searches. Clear it from **Question history**. The server may retain a bounded in-memory embedding cache until restart. Exported JSON contains the question. Treat it accordingly.
+- The local demo has no accounts, authentication or per-client rate limits. Keep it on loopback or use a properly secured service boundary. The Compose configuration binds only to `127.0.0.1`.
+- If a network uses a private certificate authority, supply the trusted CA bundle only during the Docker build. For example, on a machine whose system bundle already includes that CA, run the following. BuildKit keeps the secret out of the image layers.
+
+```sh
+docker build --secret id=ca-bundle,src=/etc/ssl/certs/ca-certificates.crt --tag flightpath-graphrag:local .
+docker compose up --no-build
+```
