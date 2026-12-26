@@ -13,6 +13,8 @@ Mission aborted|abort,aborted,abandoned,cancelled,canceled,failed landing,land o
 Lunar refuge|aquarius,lifeboat,life boat,shelter,lander,refuge,lm activation,lunar module|R40 R93 R89 R95
 Command module|odyssey,command module,capsule|R39 R95 R136
 Air supply|breathe,breathing,carbon dioxide,co2,filter,lithium hydroxide,canisters,scrubber,scrubbers,co₂,cartridges,clean air,carbon dioxide filters,co 2,co2 buildup,air filters,breathable air|R107 R112 R115 R113
+Carbon dioxide limit|partial pressure,allowable,limit,limits,maximum,ceiling,threshold,mm hg,upper bound|R108
+Scrubber performance|drop,dropped,fall,fell,lower,below,reduced,reduce,reduction,lowered,decrease,effective,worked,modification,installed,fit the adapter,pressure after|R115
 Makeshift adapter|gray tape,tape,mailbox,duct tape,mail box,plastic bags,square peg,homemade,improvised,adapter,contraption,duct-tape,duck tape,cardboard,plastic bag,cue card|R112 R113 R115
 Power savings|power down,powered down,save power,powerdown,power management,conserve,conserved,conservation,save water,cooling,water,ration,supplies,resources,consumables|R96 R97 R101 R95
 Entry power|recharge,battery,batteries,charge,umbilical|R102 R105 R106

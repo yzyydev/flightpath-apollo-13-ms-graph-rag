@@ -43,6 +43,18 @@ def test_local_source_recall(web, question, required):
     assert set(required) <= evidence, answer["blocks"]
 
 
+@pytest.mark.parametrize("mode", ["local", "global", "drift"])
+def test_co2_operating_rule_and_filter_result_are_separate(web, mode):
+    limit = ask(web, "What was the maximum allowable carbon dioxide partial pressure?", mode)
+    effect = ask(web, "How much did CO2 drop?", mode)
+    assert limit["blocks"][0]["edge"] == "R108"
+    assert "limited its partial pressure to 7.5 mm Hg" in limit["blocks"][0]["text"]
+    assert effect["blocks"][0]["edge"] == "R115"
+    assert "0.1 mm Hg" in effect["blocks"][0]["text"]
+    oxygen = ask(web, "What was the oxygen pressure limit?", mode)
+    assert "Carbon dioxide limit" not in oxygen["trace"]["topics"]
+
+
 @pytest.mark.parametrize("mode", ["basic", "local", "global", "drift"])
 def test_query_engines(web, mode):
     answer = ask(web, "How did the astronauts get home?", mode)

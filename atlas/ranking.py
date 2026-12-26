@@ -311,6 +311,15 @@ class Archive:
                 {"filter", "mailbox", "solution", "adapter", "co2", "canisters", "tape", "scrubber"}
             ):
                 continue
+            if title in {"Carbon dioxide limit", "Scrubber performance"}:
+                # Oxygen, water and power have their own distinct limits. Keep
+                # the operating rule separate from the observed drop in CO2.
+                if not (
+                    literal & {"co2", "filter", "mailbox"}
+                    or words & {"filter", "scrubber", "scrubbers", "canisters"}
+                ):
+                    continue
+                strength *= 1.65
             if title == "Ignition" and asks_when and not asks_cause:
                 strength *= 0.28
             if title == "Mission overview" and "tell me about apollo 13" in hits and useful:
