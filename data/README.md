@@ -18,3 +18,16 @@ The U.S. federal material is used for education. NASA does not endorse this inde
 The pipe-delimited files are part of the index and can be inspected with a text editor. `entities.psv` provides names and aliases. `relationships.psv` is a table of reviewed factual links between them. The 1-based position of a row after the header is its stable relationship number. Weights from 1 to 10 express editorial emphasis for clustering. They do not measure truth or statistical confidence. `reports.psv` contains short editorial summaries and supporting relationships within the communities returned by Microsoft's algorithm. `topics.psv` is a retrieval vocabulary. It boosts concepts and their associated links inside matching native query contexts, including cases like “duct tape” where the astronaut actually said “gray tape”. The Basic baseline ignores these boosts.
 
 `vectors.npz` contains only normalized MiniLM vectors and input digests. The upstream [all-MiniLM-L6-v2 encoder](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2) is Apache-2.0 licensed. The local setup verifies a pinned [ONNX distribution](https://www.npmjs.com/package/@ryanstark24/sfgraph-models/v/1.10.0) and both files inside it. The model weights, notice and license are cached outside Git in `artifacts/minilm`.
+
+## Index lab
+
+`npm run index:lab` runs the Microsoft GraphRAG 3.3.0 `extract_graph_nlp` workflow twice. It uses spaCy’s [en_core_web_sm 3.8.0](https://github.com/explosion/spacy-models/releases/tag/en_core_web_sm-3.8.0) syntactic parser with named entities and raw co-occurrence weights. The verified model, logs and intermediate Parquet tables stay in `artifacts/`. The experiment uses only spoken text, with the same words at both scales.
+
+| Unit | Units | Extracted phrases | Distinct pairs |
+| --- | ---: | ---: | ---: |
+| Radio transmission | 15,143 | 8,413 | 32,760 |
+| Group of transmissions | 2,125 | 8,499 | 82,358 |
+
+The lab stores an incidence list in `public/phrases.json`. Each integer in a unit points to its entry in that index’s sorted phrase list. The suffix in `A1.3` means the fourth line in passage `A1`. Units without phrases are counted but omitted from the list. Rebuilding checks every pair, weight and set of references against the native GraphRAG outputs. A pair scores once per unit, regardless of repeated mentions within the unit. The display offers phrases that have at least one neighbor.
+
+These are two automatic extractions. Grouping changes both what the parser recognizes and which phrases are counted together. For example, “Houston” and “Roger” occur together in 28 single transmissions and 321 grouped passages. A high count can reflect radio procedure. The lab’s unreviewed connections never enter the evidence used by the Explorer.

@@ -329,7 +329,7 @@ test("core views pass automated accessibility checks", async ({ page }) => {
   await expect(page.locator(".reader")).toBeVisible();
   await audit(page);
   await page.keyboard.press("Escape");
-  for (const key of ["timeline", "archive", "guide"]) {
+  for (const key of ["timeline", "archive", "lab", "guide"]) {
     await page.goto("/#" + key);
     await expect(page.locator(".page-content")).toBeVisible();
     await audit(page);
@@ -364,7 +364,7 @@ test.describe("touchscreen", () => {
     await page.locator(".answers .citation").first().tap();
     await expect(page.locator(".reader")).toBeInViewport();
     await button(page, "Close dialog").tap();
-    for (const route of ["Sources", "Timeline", "How it works"]) {
+    for (const route of ["Sources", "Timeline", "Index lab", "How it works"]) {
       await button(page, "Menu").tap();
       await page.locator("nav").getByText(route).tap();
       await expect(page.locator(".page-content h1")).toBeInViewport();
@@ -405,4 +405,46 @@ test("the inspector exports real retrieved IDs and navigates to their evidence",
   await expect(
     page.locator(".overlap tr").filter({ hasText: "B7367" }).getByText("Cited"),
   ).toHaveCount(3);
+});
+
+test("Index lab compares FastGraphRAG units and opens matching radio turns", async ({
+  page,
+}) => {
+  await page.goto("/#lab");
+  await expect(page.locator(".lab-plot h2")).toHaveText("Houston");
+  await page.locator(".pair-plot button").filter({ hasText: "Roger" }).click();
+  await expect(page.locator(".pair-takeaway")).toContainText("acknowledges");
+  await expect(page.locator(".pair-detail .tab-buttons button")).toHaveText([
+    "Transmissions (28)",
+    "Passages (321)",
+  ]);
+  await expect(page.locator(".call-sample mark")).toHaveText([
+    "Houston",
+    "Roger",
+  ]);
+  await expect(page.locator(".plot-footer")).toContainText(
+    "3,409 linked phrases",
+  );
+  const links = page.getByLabel("Filter linked phrases");
+  await links.fill("zero-match-zzzz");
+  await expect(page.locator(".pair-detail")).toHaveCount(0);
+  await links.fill("aquarius");
+  await expect(page.locator(".pair-name h2")).toContainText("Aquarius");
+  await button(page, "Clear phrase filter").click();
+  await page.locator(".lab-plot .control").click();
+  await expect(page.locator(".pair-takeaway strong")).toHaveText(
+    "Only in grouped passages",
+  );
+  await button(page, "Gray Tape").click();
+  await expect(page.locator(".lab-plot h2")).toHaveText("Gray Tape");
+  const field = page.getByLabel("Find an extracted phrase");
+  await field.fill("Aquarius");
+  await field.press("Enter");
+  await expect(page.locator(".lab-plot h2")).toHaveText("Aquarius");
+  const code = await page.locator(".sample-nav .ref-code").innerText();
+  await button(page, "Read the full passage").click();
+  await expect(page.locator(".reader .ref-code")).toHaveText(code);
+  await page.keyboard.press("Escape");
+  await page.locator(".pair-name button").click();
+  await expect(page.locator(".lab-plot h2")).not.toHaveText("Aquarius");
 });

@@ -177,7 +177,7 @@ function Example({ step }: { step: number }) {
 }
 
 export function Guide() {
-  const { graph, ask, compare } = useMission();
+  const { graph, ask, compare, go } = useMission();
   const [step, choose] = useState(0);
   const stats = [
     [graph.units.toLocaleString("en-US"), "Passages"],
@@ -302,6 +302,21 @@ export function Guide() {
               Local, Global and DRIFT engines build the search context and run
               the queries.
             </p>
+          </details>
+          <details>
+            <summary>
+              Could a computer find these links on its own?
+              <ChevronDown size={17} />
+            </summary>
+            <p>
+              Try Microsoft’s FastGraphRAG extractor in the Index lab. The same
+              radio traffic produced 32,760 phrase pairs when split by
+              transmission and 82,358 when grouped into passages. Open the calls
+              behind a pair to see why sharing a passage can be misleading.
+            </p>
+            <button className="text-button" onClick={() => go("lab")}>
+              Explore both indexes <ArrowRight size={15} />
+            </button>
           </details>
           <details>
             <summary>

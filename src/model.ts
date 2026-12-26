@@ -59,7 +59,7 @@ export type Passage = {
   section?: string;
   rows?: Row[];
 };
-export type View = "explorer" | "timeline" | "archive" | "guide";
+export type View = "explorer" | "timeline" | "archive" | "lab" | "guide";
 export type Focus =
   { kind: "node" | "edge"; id: string } | { kind: "group"; id: number } | null;
 export const modes = {

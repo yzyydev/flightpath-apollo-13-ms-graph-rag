@@ -14,7 +14,8 @@
     "index": "uv run --locked python -m atlas.index",
     "test": "uv run --locked python -m pytest -q",
     "test:e2e": "npm run build && playwright test",
-    "format": "prettier --write src tests/*.ts *.ts index.html"
+    "format": "prettier --write src tests/*.ts *.ts index.html",
+    "index:lab": "uv run --locked python -m atlas.lab"
   },
   "dependencies": {
     "@fontsource-variable/inter": "6.0.0",

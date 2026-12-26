@@ -3,6 +3,7 @@ import {
   ArrowUpRight,
   BookOpen,
   CalendarClock,
+  FlaskConical,
   Library,
   Network,
   Play,
@@ -34,12 +35,14 @@ import { SourceReader } from "./ui";
 import { Compare } from "./Compare";
 import { Timeline } from "./Timeline";
 import { ArchivePage } from "./ArchivePage";
+import { IndexLab } from "./IndexLab";
 import { Guide } from "./Guide";
 
 const destinations = [
   { id: "explorer", icon: Network, label: "Explorer" },
   { id: "timeline", icon: CalendarClock, label: "Timeline" },
   { id: "archive", icon: Library, label: "Sources" },
+  { id: "lab", icon: FlaskConical, label: "Index lab" },
   { id: "guide", icon: BookOpen, label: "How it works" },
 ] as const;
 const historyKey = "flightpath-history-v1";
@@ -431,6 +434,8 @@ export default function App({ graph }: { graph: Graph }) {
         <Timeline />
       ) : view === "archive" ? (
         <ArchivePage />
+      ) : view === "lab" ? (
+        <IndexLab />
       ) : (
         <Guide />
       )}

@@ -51,3 +51,32 @@ def test_vectors_match_their_inputs():
             np.testing.assert_allclose(
                 np.linalg.norm(vectors[key].astype(np.float32), axis=1), 1, atol=0.001
             )
+
+
+def test_fastgraphrag_units_and_pairs():
+    from itertools import combinations
+
+    data = json.loads((PUBLIC / "phrases.json").read_text())
+    assert data["version"] == GRAPH["version"]
+    assert data["model"] == "en_core_web_sm-3.8.0"
+    for kind in ("turns", "passages"):
+        graph = data[kind]
+        expected = set()
+        for p in UNITS:
+            if "rows" not in p:
+                continue
+            if kind == "passages":
+                expected.add(p["id"])
+            else:
+                expected.update(p["id"] + "." + str(i) for i in range(len(p["rows"])))
+        assert graph["records"] == len(expected)
+        assert set(graph["units"]) <= expected
+        assert graph["phrases"] == sorted(set(graph["phrases"]))
+        assert {k for row in graph["units"].values() for k in row} == set(
+            range(len(graph["phrases"]))
+        )
+        pairs = set()
+        for row in graph["units"].values():
+            assert row == sorted(set(row))
+            pairs.update(combinations(row, 2))
+        assert len(pairs) == graph["pairs"]

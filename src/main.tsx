@@ -5,6 +5,7 @@ import "./style.css";
 import "./panels.css";
 import "./graph.css";
 import "./pages.css";
+import "./lab.css";
 
 const root = createRoot(document.getElementById("root")!);
 fetchJSON<Graph>("/graph.json")
