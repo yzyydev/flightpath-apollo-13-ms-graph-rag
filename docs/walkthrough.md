@@ -57,7 +57,9 @@ Finish with **Sources → A829**. In the middle of an extraordinary voyage, Jack
 
 In **Index lab → Model audit**, ask the audience to check the model’s report against the Review Board paragraph. Which gas was measured? What did the crew add? Compare **Explain the fix** with **Look up a time**. The second graph retrieved the exact instructions in `A5995`. The free-form answer still misunderstood the cue card. Open **See reviewed answer** to check what the Explorer finds in the larger archive.
 
-The [language model guide](standard.md) explains how to rerun the seven-passage experiment, inspect the generated files and ask new questions.
+Select **Ask your own** and leave the pressure question in the box. Set **Starting entities** to one, then choose **Search both**. Repeat with five. Select **Hide shared names and passages**. With five, the second run also reaches `B5328`. Does this extra record help establish the actual limit? Open `B7354` for the mission rule, then `B7367` for the outcome. **Inspect context** shows the tables available to each answer.
+
+The [language model guide](standard.md) explains how to enable live generation, rerun the seven-passage experiment and inspect the generated files.
 
 ## Controls
 

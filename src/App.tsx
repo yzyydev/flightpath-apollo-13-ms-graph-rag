@@ -190,6 +190,7 @@ export default function App({ graph }: { graph: Graph }) {
   const [error, setError] = useState("");
   const [reader, setReader] = useState("");
   const [activeSource, markSource] = useState("");
+  const [languageModel, setModel] = useState<string | null>(null);
   const [highlight, setHighlight] = useState("");
   function openSource(uid: string, term = "") {
     markSource("");
@@ -214,6 +215,9 @@ export default function App({ graph }: { graph: Graph }) {
   );
   const pathNodes = paths ? through(pair[0], path) : [];
   useEffect(() => {
+    fetchJSON<{ languageModel: string | null }>("/api/health")
+      .then((health) => setModel(health.languageModel))
+      .catch(() => setModel(null));
     fetchJSON<Passage[]>("/archive.json")
       .then(load)
       .catch(() => fail(true));
@@ -369,6 +373,7 @@ export default function App({ graph }: { graph: Graph }) {
         openSource,
         activeSource,
         markSource,
+        languageModel,
         select,
         ask,
         go,

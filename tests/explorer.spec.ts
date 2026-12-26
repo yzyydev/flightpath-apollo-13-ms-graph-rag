@@ -654,3 +654,124 @@ test("a missing radio quote can be checked in the complete transcript", async ({
     "let's everybody keep cool",
   );
 });
+
+test("live Standard retrieval responds to questions, starting entities and difference filters", async ({
+  page,
+}) => {
+  await page.goto("/#lab");
+  await button(page, "Model audit").click();
+  await button(page, "Ask your own").click();
+  const submit = button(page, "Search both");
+  const input = page.getByRole("textbox", {
+    name: "Question about the seven filter passages",
+  });
+  await submit.click();
+  const cards = page.locator(".live-results article");
+  await expect(cards).toHaveCount(2);
+  await expect(page.locator(".study-caption")).toContainText(
+    "5 starting entities",
+  );
+  await expect(
+    page.getByRole("button", { name: /Generate with Qwen3/ }),
+  ).toHaveCount(0);
+  await expect(cards.first().locator(".run-metrics b")).toHaveText([
+    "9",
+    "5",
+    "4",
+    "2",
+  ]);
+  await expect(cards.last().locator(".run-refs .citation")).toHaveText([
+    "B7354",
+    "B7367",
+    "B5328",
+  ]);
+  const differences = page.getByLabel("Hide shared names and passages");
+  await differences.check();
+  await expect(cards.first()).toContainText(
+    "All passages appear in both results.",
+  );
+  await expect(cards.last().locator(".run-refs .citation")).toHaveText([
+    "B5328",
+  ]);
+  await expect(cards.last().locator(".retrieved-entities span")).toHaveText([
+    "LIOH CANNISTERS",
+    "WATER",
+  ]);
+  await button(page, "Inspect context for run 2").click();
+  const dialog = page.locator(".study-context");
+  await expect(dialog.locator("pre")).toContainText("-----Sources-----");
+  await expect(dialog.getByRole("button", { name: /Open source/ })).toHaveCount(
+    3,
+  );
+  await audit(page);
+  const download = page.waitForEvent("download");
+  await button(page, "Export JSON").click();
+  const result = JSON.parse(
+    readFileSync(await (await download).path(), "utf8"),
+  );
+  expect(result.answer).toBeNull();
+  expect(result.seeds).toBe(5);
+  expect(result.context).toEqual(await dialog.locator("pre").textContent());
+  await dialog.getByRole("button", { name: "Open source B7354" }).click();
+  await expect(page.locator(".reader")).toContainText("7.5");
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeVisible();
+  await page.keyboard.press("Escape");
+  await differences.uncheck();
+  const seeds = page.getByRole("combobox", { name: "Starting entities" });
+  await seeds.selectOption("1");
+  await expect(page.locator(".new-settings")).toBeVisible();
+  await submit.click();
+  await expect(page.locator(".study-caption")).toContainText(
+    "1 starting entity",
+  );
+  await expect(cards.last().locator(".run-metrics b")).toHaveText([
+    "2",
+    "2",
+    "2",
+    "2",
+  ]);
+  await seeds.selectOption("5");
+  await input.fill(
+    "How did the crew use tape and a cue card to adapt the carbon dioxide filters?",
+  );
+  await input.press("Enter");
+  await expect(page.locator(".study-caption")).toContainText(
+    "5 starting entities",
+  );
+  await expect(page.locator(".diff-grid .included").first()).toContainText(
+    "Passage retrieved",
+  );
+  await expect(cards.last()).toContainText("A5995");
+  await expect(cards.first()).not.toContainText("A5995");
+  await audit(page);
+  await button(page, "Look up a time").click();
+  await expect(page.locator(".live-results")).toHaveCount(0);
+  await button(page, "Ask your own").click();
+  await expect(cards.last()).toContainText("A5995");
+  await page.setViewportSize({ width: 320, height: 760 });
+  await expect
+    .poll(() => page.evaluate(() => document.documentElement.scrollWidth))
+    .toBe(320);
+  await button(page, "Ask the Explorer").click();
+  await expect(page.locator(".answers")).toContainText("arch");
+  await expect(button(page, "Draft with Qwen3")).toHaveCount(0);
+});
+
+test("live index errors preserve saved examples and allow a fresh search", async ({
+  page,
+}) => {
+  await page.goto("/#lab");
+  await button(page, "Model audit").click();
+  await button(page, "Ask your own").click();
+  await page.route("**/api/study", (r) => r.fulfill({ status: 500 }), {
+    times: 1,
+  });
+  await button(page, "Search both").click();
+  await expect(page.getByRole("alert")).toBeVisible();
+  await button(page, "Explain the fix").click();
+  await expect(page.locator(".run-cards")).toContainText("communication tool");
+  await button(page, "Ask your own").click();
+  await button(page, "Search both").click();
+  await expect(page.locator(".live-results article")).toHaveCount(2);
+});

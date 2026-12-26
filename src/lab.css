@@ -896,3 +896,209 @@
     margin-top: 30px;
   }
 }
+
+/* Inspect or generate from either published Standard index. */
+.study-form {
+  margin: 14px 0 25px;
+  padding: 21px 24px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 135px auto;
+  align-items: end;
+  gap: 12px;
+}
+.study-form label {
+  display: grid;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 540;
+  color: var(--ink);
+  min-width: 0;
+}
+.study-form textarea,
+.study-form select {
+  display: block;
+  line-height: 1;
+  background: #0c0f15;
+  width: 100%;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  padding: 0 12px;
+  font-size: 14px;
+  font-weight: 460;
+  color: var(--white);
+}
+.study-form textarea,
+.study-form select,
+.study-form button {
+  height: 42px;
+}
+.study-form textarea {
+  line-height: 20px;
+  padding-block: 10px;
+  resize: vertical;
+  min-height: 42px;
+}
+.study-form textarea:focus {
+  border-color: var(--orange-soft);
+}
+.model-audit .study-form p,
+.study-caption {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.study-form p {
+  grid-column: 1 / -1;
+}
+.query-experiment > h3 {
+  overflow-wrap: anywhere;
+}
+.study-caption {
+  margin-top: -9px;
+  margin-bottom: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.study-caption label {
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+.model-audit .new-settings {
+  color: var(--orange-soft);
+  margin-bottom: 12px;
+  font-size: 13px;
+}
+.live-results .micro,
+.study-actions,
+.model-progress,
+.draft-result .micro {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.live-results .micro svg {
+  color: var(--blue);
+}
+.retrieved-entities {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+.retrieved-entities span {
+  font: 500 11.5px/1.5 var(--mono);
+  color: #c0dcff;
+  background: #172639;
+  border-radius: 6px;
+  padding: 4px 8px;
+  overflow-wrap: anywhere;
+}
+.live-results .run-refs {
+  flex: 1;
+  align-content: flex-start;
+}
+.study-actions {
+  gap: 12px;
+  margin-top: 22px;
+  flex-wrap: wrap;
+}
+.study-actions .button {
+  font-size: 12px;
+}
+.audit-insight a {
+  color: var(--mint);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.audit-insight a svg {
+  vertical-align: -2px;
+}
+.live-answer {
+  padding-top: 18px;
+  margin-top: 18px;
+  border-top: 1px solid var(--border);
+}
+.live-results article .live-answer p {
+  margin: 8px 0;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.study-context {
+  width: min(820px, 95vw);
+}
+.study-context .run-refs {
+  font-size: 12px;
+  color: var(--muted);
+  gap: 8px 15px;
+}
+.study-context h3 {
+  overflow-wrap: anywhere;
+}
+.model-audit .study-context p {
+  margin: 13px 0 17px;
+  font-size: 13px;
+}
+.study-context pre {
+  padding: 18px;
+  background: #090c12;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  color: #ccdcf3;
+  font: 500 12px/1.7 var(--mono);
+  margin: 20px 0 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 760px) {
+  .query-choice.tab-buttons {
+    width: 100%;
+  }
+  .query-choice.tab-buttons button {
+    flex: 1;
+    font-size: 12px;
+    padding-inline: 4px;
+  }
+  .study-form {
+    padding: 16px;
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .study-form label:first-child {
+    grid-column: 1 / -1;
+  }
+  .study-form textarea,
+  .study-form select {
+    font-size: 16px;
+  }
+  .study-form .button {
+    padding-inline: 10px;
+  }
+  .study-form textarea {
+    min-height: 82px;
+  }
+  .live-results .run-metrics {
+    gap: 10px;
+    justify-content: space-between;
+  }
+  .study-context pre {
+    padding: 11px;
+    font-size: 11px;
+  }
+}
+@media (max-width: 370px) {
+  .study-form {
+    grid-template-columns: 100%;
+  }
+  .live-results .run-metrics {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .live-results .micro {
+    line-height: 1.55;
+  }
+}

@@ -58,9 +58,17 @@ npm run index:standard -- --require-pairs --query-only --question "Which supplie
 
 ## Ask new questions without rebuilding
 
+Open **Index lab → Model audit → Ask your own** in the default app. Enter a question, choose one to eight starting entities and click **Search both**. Each search runs the native Local context builder over the corresponding seven-passage index. The displayed counts describe the selected context. Changing the number of starting entities changes the neighborhood. **Hide shared names and passages** compares exact strings and source IDs, leaving the full counts intact. **Inspect context** reveals the actual prompt tables. The JSON export includes those tables, the question, selected records and original source IDs.
+
 For browser generation, use the local tools setup and put `llama-server` on your PATH as above. Stop any other server using port 3000 and run `npm run start:model`. You can also specify a different port with `npm run start:model -- --port 4279`. This starts the same private CPU model and uses the [published tables](../public/standard-indexes.zip). There is no need to run `index:standard` first. The first launch downloads the verified weights. Use the loopback address in the console.
 
 The [study and draft endpoints](implementation.md#compare-the-two-standard-indexes) serve different experiments. Study uses the native Microsoft `LocalSearch` class to retrieve and generate on the unreviewed indexes. Draft summarizes the selected evidence from any Explorer method after retrieval. Both can make mistakes. The service uses a temporary folder for the live LanceDB collections and llama.cpp log. Stop it with Ctrl+C. The default Docker, Vite and Python servers leave generation off.
+
+![A real local model run comparing two GraphRAG contexts for the pressure limit](live-answers.jpg)
+
+In this example, **Generate with Qwen3** returned 7.5 mm Hg on both indexes. Run 2 included an extra source, `B5328`, and spent more tokens to produce the same answer. The common `B7354` passage sets that limit. The similar number in `B7367` describes a measurement. You can also use **Ask the Explorer** to search the full archive.
+
+To check the real model service, run `npm run test:model` after the local model setup and Chromium installation. Playwright starts an isolated server on port 4174, generates one Explorer draft, opens an original passage and generates a new answer from each of the two published Standard indexes. The test verifies the integration, context IDs, token usage and accessibility. It does not assert a particular generated sentence. Like the CLI, this test may download the model if missing.
 
 ## Follow the workflow
 

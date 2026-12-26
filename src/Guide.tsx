@@ -334,7 +334,9 @@ export function Guide() {
               this answer was found” to inspect the search. If there is no close
               graph match, the app tries Basic search. It can miss relevant
               facts or select a related passage that doesn’t answer your
-              question.
+              question. When you start the optional local Qwen3 service, “Draft
+              with Qwen3” rewrites the selected passages in a separate panel.
+              You can check the generated text against every input and source.
             </p>
           </details>
           <details>

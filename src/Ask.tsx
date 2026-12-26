@@ -30,6 +30,7 @@ import {
 } from "./model";
 import { Back, Citation, CopyButton, Modal, SourceList } from "./ui";
 import { Retrieval } from "./Retrieval";
+import { DraftButton } from "./Generation";
 import { suggestions } from "./questions";
 
 type ComposerProps = {
@@ -395,6 +396,7 @@ export function Ask({
                 />
               )}
             </div>
+            <DraftButton key={answer.mode + answer.question} answer={answer} />
             <MethodTrace answer={answer} />
             {refs.length > 0 && (
               <>

@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { fetchJSON, useMission, github } from "./model";
 import { Citation, Marked } from "./ui";
+import { Study, type StudyPair } from "./Study";
 
 type Claim = { source: string; target: string; description: string };
 type ModelQuery = {
@@ -25,7 +26,7 @@ type Generated = {
   model: string;
   passages: string[];
   workflows: string[];
-  nodes: { name: string }[];
+  nodes: { id: number; name: string }[];
   edges: (Claim & { refs: string[]; id: number })[];
   reports: {
     community: number;
@@ -153,7 +154,15 @@ function Runs({ runs }: { runs: AuditData }) {
   const { units, ask, openSource } = useMission();
   const [uid, choose] = useState("A5995");
   const [raw, showRaw] = useState(false);
-  const [kind, select] = useState<"query" | "lookup">("query");
+  const [kind, select] = useState<"query" | "lookup" | "live">("query");
+  const [results, setResults] = useState<StudyPair | null>(null);
+  const live = kind === "live";
+  const queries = kind === "live" ? results : runs.map((r) => r[kind]);
+  const subject = live
+    ? "your question"
+    : kind === "lookup"
+      ? "the time question"
+      : "the filter question";
   const lookup = kind === "lookup";
   const [first, second] = runs;
   const p = units[uid];
@@ -168,186 +177,213 @@ function Runs({ runs }: { runs: AuditData }) {
           from Local search for each question.
         </p>
         <div className="tab-buttons query-choice">
-          <button aria-pressed={!lookup} onClick={() => select("query")}>
+          <button
+            aria-pressed={kind === "query"}
+            onClick={() => select("query")}
+          >
             Explain the fix
           </button>
           <button aria-pressed={lookup} onClick={() => select("lookup")}>
             Look up a time
           </button>
+          <button aria-pressed={live} onClick={() => select("live")}>
+            Ask your own
+          </button>
         </div>
-        <h3 aria-live="polite">{first[kind].question}</h3>
-        <div className="run-cards">
-          {runs.map((run, i) => (
-            <article className="surface" key={i}>
-              <div className="micro">
-                Run {i + 1} · {runSubtitles[i]}
-              </div>
-              <div className="run-metrics">
-                {[
-                  [run.nodes.length, "Entities"],
-                  [run.edges.length, "Links"],
-                  [run.reports.length, "Reports"],
-                ].map(([value, label]) => (
-                  <span key={label}>
-                    <b>{value}</b>
-                    {label}
-                  </span>
-                ))}
-              </div>
-              <div className="micro unverified">
-                Generated answer · Unverified
-              </div>
-              <p className={lookup ? "lookup-answer" : ""}>
-                <Marked
-                  s={run[kind].answer}
-                  term={
-                    lookup ? "93 hours" : i ? "communication tool" : "carriages"
-                  }
-                />
-              </p>
-              <div className="record-label">Passages in the search context</div>
-              <div className="run-refs">
-                {run[kind].sources.map((uid) => (
-                  <Citation key={uid} uid={uid} />
-                ))}
-              </div>
-            </article>
-          ))}
-        </div>
-        {lookup ? (
-          <div className="audit-insight">
-            <div>
-              <h3>Both answers match the report.</h3>
-              <p>
-                Both searches retrieved <Citation uid="B7367" />. The Review
-                Board gives the time in one sentence. Explaining the fix takes
-                another step. The model has to connect the materials to the
-                instructions in a different record.
-              </p>
-            </div>
-            <button
-              className="button secondary"
-              onClick={() => openSource("B7367")}
-            >
-              Inspect the record <ArrowRight size={16} />
-            </button>
-          </div>
+        {kind === "live" ? (
+          <Study
+            pair={results}
+            show={setResults}
+            nodes={runs.map((r) => r.nodes)}
+          />
         ) : (
-          <div className="audit-insight">
-            <div>
-              <h3>What was the cue card for?</h3>
-              <p>
-                The first search missed the assembly instructions. The second
-                retrieved <Citation uid="A5995" /> but still described the card
-                as a communication tool. Swigert repeated the instructions to
-                bend it into an arch and anchor it with tape. Adding more
-                evidence didn’t guarantee a correct explanation.
-              </p>
-            </div>
-            <button
-              className="button secondary"
-              onClick={() => ask(first.query.question, "local")}
-            >
-              See reviewed answer <ArrowUpRight size={16} />
-            </button>
-          </div>
-        )}
-      </section>
-      <section className="model-records">
-        <h2>Follow a passage into the graph</h2>
-        <p>
-          Pick a record. Each column shows the model’s proposals, the links kept
-          after filtering, and whether Local search retrieved the text for the{" "}
-          {lookup ? "time" : "filter"} question. Self-links, empty names and
-          duplicate pairs within a passage are filtered out.
-        </p>
-        <div className="chips">
-          {first.passages.map((id) => (
-            <button
-              key={id}
-              onClick={() => choose(id)}
-              aria-pressed={id === uid}
-            >
-              {id}
-            </button>
-          ))}
-        </div>
-        <div className="surface source-diff">
-          <div className="diff-source">
-            <div className="micro">
-              <FileText size={14} />
-              {p?.section ?? "Air to ground"} <Citation uid={uid} />
-            </div>
-            <p>{p?.text ?? p?.rows?.[0][2] ?? "Loading passage…"}</p>
-            {p?.rows && <small>First transmission · {p.rows[0][0]}</small>}
-          </div>
-          <div className="row diff-controls">
-            <h3>Compare links</h3>
-            <div className="tab-buttons">
-              {["Kept", "Proposed"].map((s, i) => (
-                <button
-                  key={s}
-                  onClick={() => showRaw(!!i)}
-                  aria-pressed={raw === !!i}
-                >
-                  {s}
-                </button>
+          <>
+            <h3 aria-live="polite">{first[kind].question}</h3>
+            <div className="run-cards">
+              {runs.map((run, i) => (
+                <article className="surface" key={i}>
+                  <div className="micro">
+                    Run {i + 1} · {runSubtitles[i]}
+                  </div>
+                  <div className="run-metrics">
+                    {[
+                      [run.nodes.length, "Entities"],
+                      [run.edges.length, "Links"],
+                      [run.reports.length, "Reports"],
+                    ].map(([value, label]) => (
+                      <span key={label}>
+                        <b>{value}</b>
+                        {label}
+                      </span>
+                    ))}
+                  </div>
+                  <div className="micro unverified">
+                    Generated answer · Unverified
+                  </div>
+                  <p className={lookup ? "lookup-answer" : ""}>
+                    <Marked
+                      s={run[kind].answer}
+                      term={
+                        lookup
+                          ? "93 hours"
+                          : i
+                            ? "communication tool"
+                            : "carriages"
+                      }
+                    />
+                  </p>
+                  <div className="record-label">
+                    Passages in the search context
+                  </div>
+                  <div className="run-refs">
+                    {run[kind].sources.map((uid) => (
+                      <Citation key={uid} uid={uid} />
+                    ))}
+                  </div>
+                </article>
               ))}
             </div>
-          </div>
-          <div className="diff-grid">
-            {runs.map((run, i) => {
-              const edges = run.edges.filter((e) => e.refs.includes(uid));
-              const list = raw ? run.proposals[uid] : edges;
-              const seen = run[kind].sources.includes(uid);
-              return (
-                <div key={i}>
-                  <h3>
-                    Run {i + 1} · {runNames[i]}
-                  </h3>
+            {lookup ? (
+              <div className="audit-insight">
+                <div>
+                  <h3>Both answers match the report.</h3>
                   <p>
-                    {run.proposals[uid].length} proposed · {edges.length} kept
+                    Both searches retrieved <Citation uid="B7367" />. The Review
+                    Board gives the time in one sentence. Explaining the fix
+                    takes another step. The model has to connect the materials
+                    to the instructions in a different record.
                   </p>
-                  <div className={"context-status" + (seen ? " included" : "")}>
-                    {seen ? (
-                      <>
-                        <Check size={15} /> Passage retrieved
-                      </>
-                    ) : (
-                      "Passage absent from search"
+                </div>
+                <button
+                  className="button secondary"
+                  onClick={() => openSource("B7367")}
+                >
+                  Inspect the record <ArrowRight size={16} />
+                </button>
+              </div>
+            ) : (
+              <div className="audit-insight">
+                <div>
+                  <h3>What was the cue card for?</h3>
+                  <p>
+                    The first search missed the assembly instructions. The
+                    second retrieved <Citation uid="A5995" /> but still
+                    described the card as a communication tool. Swigert repeated
+                    the instructions to bend it into an arch and anchor it with
+                    tape. Adding more evidence didn’t guarantee a correct
+                    explanation.
+                  </p>
+                </div>
+                <button
+                  className="button secondary"
+                  onClick={() => ask(first.query.question, "local")}
+                >
+                  See reviewed answer <ArrowUpRight size={16} />
+                </button>
+              </div>
+            )}
+          </>
+        )}
+      </section>
+      {queries && (
+        <section className="model-records">
+          <h2>Follow a passage into the graph</h2>
+          <p>
+            Pick a record. Each column shows the model’s proposals, the links
+            kept after filtering, and whether Local search retrieved the text
+            for {subject}. Self-links, empty names and duplicate pairs within a
+            passage are filtered out.
+          </p>
+          <div className="chips">
+            {first.passages.map((id) => (
+              <button
+                key={id}
+                onClick={() => choose(id)}
+                aria-pressed={id === uid}
+              >
+                {id}
+              </button>
+            ))}
+          </div>
+          <div className="surface source-diff">
+            <div className="diff-source">
+              <div className="micro">
+                <FileText size={14} />
+                {p?.section ?? "Air to ground"} <Citation uid={uid} />
+              </div>
+              <p>{p?.text ?? p?.rows?.[0][2] ?? "Loading passage…"}</p>
+              {p?.rows && <small>First transmission · {p.rows[0][0]}</small>}
+            </div>
+            <div className="row diff-controls">
+              <h3>Compare links</h3>
+              <div className="tab-buttons">
+                {["Kept", "Proposed"].map((s, i) => (
+                  <button
+                    key={s}
+                    onClick={() => showRaw(!!i)}
+                    aria-pressed={raw === !!i}
+                  >
+                    {s}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="diff-grid">
+              {runs.map((run, i) => {
+                const edges = run.edges.filter((e) => e.refs.includes(uid));
+                const list = raw ? run.proposals[uid] : edges;
+                const seen = queries[i].sources.includes(uid);
+                return (
+                  <div key={i}>
+                    <h3>
+                      Run {i + 1} · {runNames[i]}
+                    </h3>
+                    <p>
+                      {run.proposals[uid].length} proposed · {edges.length} kept
+                    </p>
+                    <div
+                      className={"context-status" + (seen ? " included" : "")}
+                    >
+                      {seen ? (
+                        <>
+                          <Check size={15} /> Passage retrieved
+                        </>
+                      ) : (
+                        "Passage absent from search"
+                      )}
+                    </div>
+                    {list.map((link, n) => (
+                      <div className="proposal" key={n}>
+                        <div>
+                          {link.source}
+                          <ArrowRight size={14} />
+                          {link.target}
+                        </div>
+                        <p>{link.description}</p>
+                        {"id" in link &&
+                          queries[i].records.relationships?.includes(
+                            String(link.id),
+                          ) && (
+                            <small className="context-status included">
+                              <Check size={14} /> Link retrieved
+                            </small>
+                          )}
+                      </div>
+                    ))}
+                    {!list.length && (
+                      <p className="no-links">
+                        {raw
+                          ? "No links proposed."
+                          : "No links kept for this record."}
+                      </p>
                     )}
                   </div>
-                  {list.map((link, n) => (
-                    <div className="proposal" key={n}>
-                      <div>
-                        {link.source}
-                        <ArrowRight size={14} />
-                        {link.target}
-                      </div>
-                      <p>{link.description}</p>
-                      {"id" in link &&
-                        run[kind].records.relationships.includes(
-                          String(link.id),
-                        ) && (
-                          <small className="context-status included">
-                            <Check size={14} /> Link retrieved
-                          </small>
-                        )}
-                    </div>
-                  ))}
-                  {!list.length && (
-                    <p className="no-links">
-                      {raw
-                        ? "No links proposed."
-                        : "No links kept for this record."}
-                    </p>
-                  )}
-                </div>
-              );
-            })}
+                );
+              })}
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
       <section className="audit-recipe surface">
         <details>
           <summary>
@@ -363,11 +399,13 @@ function Runs({ runs }: { runs: AuditData }) {
                 <article key={g.community}>
                   <div className="micro">
                     Report {g.community} ·{" "}
-                    {r[kind].records.reports.includes(String(g.community))
-                      ? "Retrieved for " +
-                        (lookup ? "time" : "filter") +
-                        " question"
-                      : "Not retrieved"}
+                    {!queries
+                      ? "Run a search to check retrieval"
+                      : queries[i].records.reports?.includes(
+                            String(g.community),
+                          )
+                        ? "Retrieved for " + subject
+                        : "Not retrieved"}
                   </div>
                   <p>{g.summary}</p>
                   <div className="run-refs">

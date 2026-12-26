@@ -200,6 +200,7 @@ export type Data = {
   openSource: (ref: string, term?: string) => void;
   activeSource: string;
   markSource: (ref: string) => void;
+  languageModel: string | null;
   select: (focus: Focus) => void;
   ask: (question: string, mode?: Mode) => void;
   go: (view: View, term?: string) => void;
