@@ -1,0 +1,100 @@
+import { spawn } from "node:child_process";
+import { existsSync } from "node:fs";
+import { createServer } from "node:net";
+import { defineConfig, type Plugin } from "vite";
+import react from "@vitejs/plugin-react";
+
+// The production server serves dist/ itself. Dev and preview use a private
+// loopback port and the same API with no separate terminal or CORS settings.
+function nativeApi(): Plugin {
+  async function attach(
+    server: import("vite").ViteDevServer | import("vite").PreviewServer,
+  ) {
+    const port = await new Promise<number>((resolve, reject) => {
+      const socket = createServer();
+      socket.on("error", reject).listen(0, "127.0.0.1", () => {
+        const address = socket.address();
+        if (typeof address === "object" && address)
+          socket.close(() => resolve(address.port));
+      });
+    });
+    const python =
+      process.platform === "win32"
+        ? ".venv/Scripts/python.exe"
+        : ".venv/bin/python";
+    const command = existsSync(python)
+      ? [python]
+      : ["uv", "run", "--locked", "python"];
+    const api = spawn(
+      command[0],
+      [...command.slice(1), "-m", "atlas.server", "--port", String(port)],
+      { stdio: "inherit" },
+    );
+    let stopped = false;
+    const shutdown = () => {
+      stopped = true;
+      api.kill();
+    };
+    api.on("error", () => {
+      stopped = true;
+      console.warn("Install uv to enable live GraphRAG searches.");
+    });
+    api.on("exit", () => {
+      stopped = true;
+    });
+    process.once("exit", shutdown);
+    server.httpServer?.once("close", () => {
+      shutdown();
+      process.removeListener("exit", shutdown);
+    });
+    const base = "http://127.0.0.1:" + port;
+    server.middlewares.use("/api", async (req, res) => {
+      if (!["/ask", "/health"].includes(req.url ?? "")) {
+        res.writeHead(404).end();
+        return;
+      }
+      let body = "";
+      for await (const chunk of req) {
+        body += chunk;
+        if (body.length > 8000) {
+          res.writeHead(413).end();
+          return;
+        }
+      }
+      const deadline = Date.now() + 25000;
+      do {
+        try {
+          const reply = await fetch(base + "/api" + req.url, {
+            method: req.method,
+            body: body || undefined,
+            headers: { "Content-Type": "application/json" },
+          });
+          res
+            .writeHead(reply.status, { "Content-Type": "application/json" })
+            .end(await reply.text());
+          return;
+        } catch {
+          if (stopped) break;
+          await new Promise((resolve) => setTimeout(resolve, 250));
+        }
+      } while (Date.now() < deadline);
+      res
+        .writeHead(503, { "Content-Type": "application/json" })
+        .end('{"error":"GraphRAG is starting or unavailable."}');
+    });
+  }
+  return {
+    name: "flightpath-api",
+    configureServer: attach,
+    configurePreviewServer: attach,
+  };
+}
+
+export default defineConfig({
+  plugins: [react(), nativeApi()],
+  server: {
+    watch: {
+      ignored: ["**/.venv/**", "**/artifacts/**", "**/test-results/**"],
+    },
+  },
+});

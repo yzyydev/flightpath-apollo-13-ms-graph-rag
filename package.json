@@ -1,0 +1,38 @@
+{
+  "name": "flightpath-graphrag",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "dev": "vite --port 3000 --strictPort",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview --port 3000 --strictPort",
+    "start": "uv run --locked python -m atlas.server",
+    "index": "uv run --locked python -m atlas.index",
+    "test": "uv run --locked python -m pytest -q",
+    "test:e2e": "playwright test",
+    "format": "prettier --write src tests/*.ts *.ts index.html"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "6.0.0",
+    "@fontsource-variable/space-grotesk": "6.0.0",
+    "@fontsource/ibm-plex-mono": "6.0.0",
+    "lucide-react": "1.96.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.66.1",
+    "@types/node": "26.6.12",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.4.0",
+    "prettier": "3.10.3",
+    "typescript": "7.1.2",
+    "vite": "8.4.6"
+  }
+}

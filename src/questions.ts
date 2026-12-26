@@ -1,0 +1,36 @@
+import {
+  Zap,
+  Orbit,
+  Wrench,
+  Radio,
+  UserRound,
+  Moon,
+  Waves,
+  ShieldCheck,
+  BatteryCharging,
+  Satellite,
+  Rocket,
+  Droplets,
+} from "lucide-react";
+export const suggestions = [
+  { q: "What caused the explosion?", icon: Zap, type: "event" },
+  { q: "How did the crew get home?", icon: Orbit, type: "people" },
+  { q: "How did duct tape save lives?", icon: Wrench, type: "system" },
+  { q: "Who reported the problem?", icon: Radio, type: "craft" },
+  { q: "Who replaced Ken Mattingly?", icon: UserRound, type: "people" },
+  { q: "Why was Aquarius a lifeboat?", icon: Satellite, type: "craft" },
+  {
+    q: "What did the investigation recommend?",
+    icon: ShieldCheck,
+    type: "system",
+  },
+  { q: "Where did Apollo 13 splash down?", icon: Waves, type: "place" },
+  { q: "How did they conserve water?", icon: Droplets, type: "people" },
+  {
+    q: "How did oxygen loss affect power?",
+    icon: BatteryCharging,
+    type: "system",
+  },
+  { q: "What was the original landing site?", icon: Moon, type: "place" },
+  { q: "What happened during launch?", icon: Rocket, type: "event" },
+] as const;
