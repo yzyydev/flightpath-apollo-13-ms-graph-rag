@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import {
   ArrowRight,
+  Layers3,
+  Network,
   ArrowUp,
   ArrowUpRight,
   ChevronDown,
@@ -27,6 +29,7 @@ import {
   type Mode,
 } from "./model";
 import { Back, Citation, CopyButton, Modal, SourceList } from "./ui";
+import { Retrieval } from "./Retrieval";
 import { suggestions } from "./questions";
 
 type ComposerProps = {
@@ -129,6 +132,7 @@ export function Composer({ mode, changeMode, value, setValue }: ComposerProps) {
 
 export function MethodTrace({ answer }: { answer: Answer }) {
   const { trace, engine } = answer;
+  const [inspecting, inspect] = useState(false);
   const [open, show] = useState(false);
   const { nodes, select, graph } = useMission();
   return (
@@ -170,6 +174,13 @@ export function MethodTrace({ answer }: { answer: Answer }) {
               </li>
             ))}
           </ol>
+          <button className="button secondary" onClick={() => inspect(true)}>
+            <Layers3 size={15} />
+            Inspect search records
+          </button>
+          {inspecting && (
+            <Retrieval answer={answer} close={() => inspect(false)} />
+          )}
           {!!trace.followups.length && (
             <div>
               <b>DRIFT follow-ups</b>
@@ -213,7 +224,7 @@ export function MethodTrace({ answer }: { answer: Answer }) {
 
 export function AnswerText({ answer }: { answer: Answer }) {
   const refs = unique(answer.blocks.flatMap((b) => b.refs));
-  const { go } = useMission();
+  const { go, select } = useMission();
   return (
     <>
       {answer.engine !== answer.mode && answer.blocks.length > 0 && (
@@ -222,15 +233,33 @@ export function AnswerText({ answer }: { answer: Answer }) {
           search.
         </p>
       )}
+      {!!answer.trace.path.length && (
+        <p className="note">
+          These links form a shortest path between the two entities. Each
+          describes a documented association.
+        </p>
+      )}
       <div className="answers" aria-live="polite">
         {answer.blocks.map((block, i) => (
           <div key={i}>
             {block.quote && <div className="quote-label">{block.quote}</div>}
             <p>
               {block.quote ? "“" + block.text + "”" : block.text}{" "}
-              {block.refs.map((r) => (
-                <Citation key={r} uid={r} number={refs.indexOf(r) + 1} />
-              ))}
+              <span className="citation-set">
+                {block.refs.map((r) => (
+                  <Citation key={r} uid={r} number={refs.indexOf(r) + 1} />
+                ))}
+                {block.edge && (
+                  <button
+                    className="link-inspect"
+                    aria-label={"Inspect relationship " + block.edge}
+                    title={"Open relationship " + block.edge}
+                    onClick={() => select({ kind: "edge", id: block.edge! })}
+                  >
+                    <Network size={13} />
+                  </button>
+                )}
+              </span>
             </p>
           </div>
         ))}

@@ -290,6 +290,7 @@ class EvidenceModel:
                 content = json.dumps({"points": points})
             elif phase == "Follow up":
                 query = messages[-1]["content"]
+                self.steps[-1]["question"] = query
                 rank = self.rank(query)
                 scores = {k: (0.55 * self.main.edges[k] + 0.45 * rank.edges[k]) for k in edges}
                 choices = self.select(edges, limit=4, scores=scores)

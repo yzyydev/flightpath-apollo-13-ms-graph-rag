@@ -9,6 +9,7 @@ import {
   type Answer,
   type Mode,
 } from "./model";
+import { EvidenceOverlap } from "./Retrieval";
 import { Modal } from "./ui";
 import { AnswerText, MethodTrace } from "./Ask";
 
@@ -46,6 +47,7 @@ export function Compare({
         <p className="muted">
           Same archive, same question. Check the evidence behind each result.
         </p>
+        <EvidenceOverlap answers={answers} />
         <div className="compare-grid">
           {modeKeys.map((mode) => {
             const Icon = modes[mode].icon;

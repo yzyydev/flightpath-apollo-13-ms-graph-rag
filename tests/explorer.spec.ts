@@ -372,3 +372,37 @@ test.describe("touchscreen", () => {
     }
   });
 });
+
+test("the inspector exports real retrieved IDs and navigates to their evidence", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await ask(page, tape);
+  await button(page, "How this answer was found").click();
+  await button(page, "Inspect search records").click();
+  const records = page.getByRole("dialog", { name: "Search records" });
+  await expect(records.locator(".inspected-items .included")).toHaveCount(3);
+  await records.getByRole("combobox").selectOption("0");
+  await records.getByRole("button", { name: /Passages \(/ }).click();
+  const download = page.waitForEvent("download");
+  await button(page, "Export JSON").click();
+  const path = await (await download).path();
+  const trace = JSON.parse(readFileSync(path, "utf8")) as Answer;
+  expect(trace.question).toBe(tape);
+  expect(trace.trace.steps[0].phase).toBe("Neighborhood");
+  expect(trace.trace.steps[0].edgeIds).toContain("R115");
+  const entry = records.locator(".inspected-items button").first();
+  const id = await entry.locator(".ref-code").innerText();
+  await entry.click();
+  await expect(page.locator(".reader .ref-code")).toHaveText(id);
+  await page.keyboard.press("Escape");
+  await page.keyboard.press("Escape");
+  await button(page, "Inspect relationship R115").click();
+  await expect(page.locator(".link-description")).toContainText("7.5");
+  await button(page, "Back to answer").click();
+  await button(page, "Compare methods").click();
+  await page.getByText("Compare citations").click();
+  await expect(
+    page.locator(".overlap tr").filter({ hasText: "B7367" }).getByText("Cited"),
+  ).toHaveCount(3);
+});

@@ -97,6 +97,7 @@ export type Answer = {
   blocks: { text: string; edge?: string; quote?: string; refs: string[] }[];
   trace: {
     topics: string[];
+    path: string[];
     nodes: string[];
     edges: string[];
     units: string[];
@@ -105,9 +106,13 @@ export type Answer = {
     tokens: number;
     steps: {
       phase: string;
+      question?: string;
       relationships: number;
       reports: number;
       passages: number;
+      edgeIds?: string[];
+      groupIds?: number[];
+      passageIds?: string[];
     }[];
   };
 };
