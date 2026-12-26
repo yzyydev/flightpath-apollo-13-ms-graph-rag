@@ -60,6 +60,7 @@ def prepare():
 
 class Encoder:
     def __init__(self):
+        ort.disable_telemetry_events()
         prepare()
         options = ort.SessionOptions()
         options.intra_op_num_threads = min(os.cpu_count() or 1, 3)

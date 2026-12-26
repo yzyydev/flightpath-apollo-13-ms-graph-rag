@@ -1,8 +1,8 @@
 topic|phrases|links
-Mission overview|overview,summary,summarize,main themes,story of,what was apollo 13,what is apollo 13,what happened to apollo 13,mission about,biggest challenge,main challenge,most important,major events|R30 R68 R40 R141
-Returning alive|survive,survival,survived,bring them home,get back,get home,get back to earth,make it back,return home,saved the crew,rescue mission,make it home,save the crew,save the astronauts,save apollo 13,bring the crew home|R120 R40 R136 R141
-Accident sequence|what happened,what went wrong,accident,disaster,blast,bang,failed,go wrong|R68 R67 R79 R85
-Ignition|exploded,explode,explosion,ignite,fire,ignition,caused,cause,root cause,blew up,rupture|R67 R53 R54
+Mission overview|overview,summary,summarize,summarise,main themes,themes,story of,what was apollo 13,what is apollo 13,what happened to apollo 13,mission about,biggest challenge,main challenge,most important,major events,describe apollo 13,describe the apollo 13,tell me about apollo 13,history of apollo 13,overview of the flight,recap,major themes,main events,main points,story of the mission,about the mission|R30 R68 R40 R141
+Returning alive|survive,survival,survived,bring them home,get back,get home,get back to earth,make it back,return home,saved the crew,rescue mission,make it home,save the crew,save the astronauts,save apollo 13,bring the crew home,come home,got home,returned safely,return safely,returned to earth,how did they return,how did they make it,brought apollo 13 home,make it back alive,what saved them,what saved the crew,how were they saved,get the crew home,save them|R40 R120 R136 R141
+Accident sequence|what happened,what went wrong,accident,disaster,blast,bang,failed,go wrong,main problem,major failure,crisis,cascade,chain of events,sequence of failures,failures,malfunction,things went wrong,emergency|R68 R67 R79 R85
+Ignition|exploded,explode,explosion,ignite,fire,ignition,caused,cause,root cause,blew up,rupture,failed tank,tank fail,tank failure,tank malfunction,go wrong with the tank,ruptured,blow up,fire start|R67 R53 R54
 Pad damage|heater,wiring,overheat,overheated,thermostat,detanking,ground test,drain,65 volts,preflight,before launch|R51 R52 R54 R53 R56
 Early warning|gauge,gage,sensor,warning signs,bad reading,instrument problem,off scale|R60 R61 R74
 Cryogenic mixing|stir,cryo,fans,stirring,cryo stir,stirred|R62 R63 R66
@@ -12,24 +12,30 @@ Venting|vent,venting,leaking,leak,gas,look out,see out|R77 R75 R76
 Mission aborted|abort,aborted,abandoned,cancelled,canceled,failed landing,land on the moon,why didn t they land|R85 R30 R87
 Lunar refuge|aquarius,lifeboat,life boat,shelter,lander,refuge,lm activation,lunar module|R40 R93 R89 R95
 Command module|odyssey,command module,capsule|R39 R95 R136
-Air supply|breathe,breathing,carbon dioxide,co2,filter,lithium hydroxide,canisters,scrubber,scrubbers,co₂,cartridges,clean air|R107 R112 R115 R113
-Makeshift adapter|gray tape,tape,mailbox,duct tape,mail box,plastic bags,square peg,homemade,improvised,adapter,contraption|R112 R115 R113
+Air supply|breathe,breathing,carbon dioxide,co2,filter,lithium hydroxide,canisters,scrubber,scrubbers,co₂,cartridges,clean air,carbon dioxide filters,co 2,co2 buildup,air filters,breathable air|R107 R112 R115 R113
+Makeshift adapter|gray tape,tape,mailbox,duct tape,mail box,plastic bags,square peg,homemade,improvised,adapter,contraption,duct-tape,duck tape,cardboard,plastic bag,cue card|R112 R113 R115
 Power savings|power down,powered down,save power,powerdown,power management,conserve,conserved,conservation,save water,cooling,water,ration,supplies,resources,consumables|R96 R97 R101 R95
 Entry power|recharge,battery,batteries,charge,umbilical|R102 R105 R106
 Cold and sleep|cold,sleep,freeze,temperature inside,freezing,warm|R98 R97
 Ground team|mission control,controllers,flight director,houston help,teamwork,collaboration,team work,decisions,coordination|R16 R89 R23 R130
 Director loop|flight director,internal loop,ground loop,eecom,telmu|R22 R17 R19 R18
-Personnel|crew members,crew member,astronauts,people aboard,crew,who flew,who was on,who went,commander,pilots,who commanded,who piloted|R1 R2 R3
-Replacement|replaced,replace,mattingly,duke,measles,rubella,crew change,substitute,substitution,backup pilot|R5 R4 R2
+Personnel|crew members,crew member,astronauts,people aboard,crew,who flew,who was on,who went,commander,pilots,who commanded,who piloted,men on board,on board,onboard,who was aboard,who were the three,pilot,roles,crew names,who was in charge,three men,how many people,how many astronauts,crew of apollo 13|R1 R2 R3
+Replacement|replaced,replace,mattingly,duke,measles,rubella,crew change,substitute,substitution,backup pilot,replacing,took the place,stood in,took over for|R5 R4 R2
 Taxes|income tax,taxes,tax return,extension,file taxes|R7
-Mission objectives|mission goal,goals,planned,objective,objectives,original mission,fra mauro,landing site,mission purpose,meant to,original plan|R30 R31 R32
-Launch|launch,launched,liftoff,saturn v,rocket,take off|R25 R26 R27 R28
+Mission objectives|mission goal,goals,planned,objective,objectives,original mission,fra mauro,landing site,mission purpose,meant to,original plan,goal,goal of the mission,purpose,where were they going,meant to land,where was the spacecraft headed,where were they headed,destination,planned to land,intended to land|R30 R31 R32
+Launch|launch,launched,liftoff,saturn v,rocket,take off,leave earth,lift off,launch date|R25 R26 R27 R28
 Seismic experiment|experiment,seismometer,crash,impact,science,moonquake|R33 R31
 Return route|trajectory,free return,free-return,flight path,route,around the moon,course corrections,course correction,flyby|R118 R120 R125 R128
 PC+2|burn,pc 2,pc+2,shorten,shorter,faster,nine hours,engine firing|R125 R126 R128 R129
 Lunar propulsion|descent engine,propulsion,main engine,descent stage,dps|R121 R120 R126
 Separation|separation,separate,jettison,jettisoned,damage,missing,photograph|R134 R135 R69
 Coming home|reentry,re entry,atmosphere,entry procedures|R136 R133 R132 R139
-Recovery|splashdown,splash down,splashed down,landed,landing date,recovery,recovered,return to earth,how long,mission duration,how many days,iwo jima,when did they land,where did they land,where did apollo 13 land,when did apollo 13 land,where did the crew land|R141 R142 R143
+Recovery|splashdown,splash down,splashed down,landed,landing date,recovery,recovered,return to earth,how long,mission duration,how many days,iwo jima,when did they land,where did they land,where did apollo 13 land,when did apollo 13 land,where did the crew land,touched down,returned alive,died,die,deaths,safe,alive,anyone hurt,anyone killed,come back alive|R141 R142 R143
 Safety recommendations|recommendations,recommend,recommended,lessons,changes,prevent,improvements,learn,learned,safer,safety measures|R58 R59 R117
 Landing outcome|moon landing,land on the moon,reach the moon|R30 R85 R141
+Mission challenges|main challenges,biggest challenges,key challenges,primary challenges,main problems,major problems,difficulties,what problems,obstacles,critical issues,main threats,challenges did,threats to survival,problems and solutions|R85 R40 R97 R115 R120 R136
+Accident timing|when was the explosion,when did the explosion,when did it explode,what time did the explosion,time of the explosion,time did the tank,when did the tank explode,when did the oxygen tank,when did the accident,how far into the flight,when did things go wrong|R70 R68 R66
+Mission dates|when was apollo 13,dates of apollo 13,when did apollo 13 happen,when did apollo 13 fly,what year|R25 R141
+Power failure sequence|cascade of failures,chain reaction,how did one,chain of failures,sequence of failures|R67 R79 R80 R83 R85
+Filter design|who designed,who devised,who came up with,who invented,who built the mailbox,who made the adapter|R110 R111 R114
+Survival outcome|how many died,how many astronauts died,anyone die,anyone killed,did everyone survive,any survivors,three astronauts survive,what happened to the three astronauts,what happened to the crew|R141 R143 R144

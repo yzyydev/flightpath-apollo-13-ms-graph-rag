@@ -5,7 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 import re
-from collections import Counter
+from collections import Counter, defaultdict, deque
 from dataclasses import dataclass
 
 import numpy as np
@@ -127,6 +127,7 @@ class Ranking:
     supported: bool
     graph_match: bool
     terms: set[str]
+    route: list[str]
 
 
 class Archive:
@@ -157,12 +158,60 @@ class Archive:
             key: {normalize(t) for t in [n["name"], *n["aliases"].split(",")]}
             for key, n in self.nodes.items()
         }
+        # Surnames and common names such as "power" can be queried on
+        # their own. Avoid generic flight and mission aliases for paths.
+        for key in ["lovell", "swigert", "haise", "duke"]:
+            self.aliases[key].add(self.nodes[key]["name"].split()[-1].lower())
+        self.aliases["power"].add("power")
+        self.neighbors = defaultdict(list)
+        for key, edge in sorted(self.edges.items(), key=lambda item: -item[1]["weight"]):
+            a, b = edge["source"], edge["target"]
+            self.neighbors[a].append((b, key))
+            self.neighbors[b].append((a, key))
         self.edge_terms = {
             k: terms(e["description"] + " " + e["relation"]) for k, e in self.edges.items()
         }
         self.unit_terms = {k: terms(txt) for k, txt in self.texts.items()}
         self.frequency = Counter(w for words in self.unit_terms.values() for w in words)
         self.vocabulary = set.union(*self.edge_terms.values())
+
+        self.known_terms = self.vocabulary | set(self.frequency)
+        for _, aliases, _ in self.topics:
+            for tag in aliases:
+                self.known_terms.update(terms(tag))
+        for aliases in self.aliases.values():
+            for tag in aliases:
+                self.known_terms.update(terms(tag))
+
+    def resolve(self, text):
+        """Longest distinct names first, so 'oxygen tank 2' is one entity."""
+        hits = []
+        for key, aliases in self.aliases.items():
+            for label in aliases:
+                if label in {"mission", "flight", "nasa", "rescue"}:
+                    continue
+                i = (" " + text + " ").find(" " + label + " ")
+                if i != -1:
+                    hits.append((i, i + len(label), key))
+        matches = []
+        for i, j, key in sorted(hits, key=lambda hit: hit[0] - hit[1]):
+            if not any(i < end and start < j for start, end, _ in matches):
+                matches.append((i, j, key))
+        return list(dict.fromkeys(key for _, _, key in sorted(matches)))
+
+    def route(self, start, end):
+        """Mirror the map's shortest path, prioritizing heavier links on ties."""
+        queue = deque([(start, [])])
+        seen = {start}
+        while queue:
+            node, path = queue.popleft()
+            if node == end:
+                return path
+            for other, key in self.neighbors[node]:
+                if other not in seen:
+                    seen.add(other)
+                    queue.append((other, [*path, key]))
+        return []
 
     def similarities(self, kind, vector):
         # BLAS thread startup costs more than these small matrix products.
@@ -188,23 +237,72 @@ class Archive:
         }
         if "apollo" in literal and useful:
             literal.remove("apollo")
+        names = self.resolve(text)
+        trail = []
+        if len(names) == 2 and re.search(
+            r"\b(connect|connected|connection|relation|related|relationship|link|linked|path)\b",
+            text,
+        ):
+            trail = self.route(*names)
+        asks_when = bool(re.search(r"\b(when|time|hour|hours|how far into)\b", text))
+        asks_cause = bool(re.search(r"\b(cause|caused|why|because|reason|ignite)\b", text))
+        # A specific question about a named entity should outrank an incidental
+        # mention of the crew, a failure, or the mission as a whole.
+        query_is_name = re.sub(
+            r"^(tell me about|explain|describe|what is|what was|who is|who was) (the )?", "", text
+        )
+        exact_name = next((k for k in names if query_is_name in self.aliases[k]), None)
         # A controlled vocabulary resolves abbreviations and engineering terms.
         # It boosts relevant *relationships*, never returns a stored answer.
         boosts = Counter()
         matched = []
         for title, aliases, links in self.topics:
-            hits = [tag for tag in aliases if phrase(text, tag)]
+            hits = sorted(tag for tag in aliases if phrase(text, tag))
+            if title == "Accident timing" and asks_when and "accident" in names and not asks_cause:
+                hits = ["accident time"]
             if not hits:
                 continue
             strength = 1 if max(len(h.split()) for h in hits) > 1 else 0.83
             if title == "Personnel" and not re.search(
-                r"\b(who|names?|crew members|pilots|commander)\b", text
+                r"\b(who|names?|crew members|pilots?|commander|roles|onboard|aboard|how many|on board)\b",
+                text,
+            ):
+                continue
+            if title == "Personnel" and (
+                words & {"replaced", "replace", "died", "die", "killed", "reported", "survived"}
+                or "what did" in text
+            ):
+                continue
+            if title == "Filter design" and not words.intersection(
+                {"filter", "mailbox", "solution", "adapter", "co2", "canisters", "tape", "scrubber"}
+            ):
+                continue
+            if title == "Ignition" and asks_when and not asks_cause:
+                strength *= 0.28
+            if title == "Mission overview" and "tell me about apollo 13" in hits and useful:
+                continue
+            if title == "Mission overview" and "what was apollo 13" in hits and useful:
+                strength *= 0.18
+            if title == "Survival outcome":
+                strength *= 1.4
+            if (
+                title == "Recovery"
+                and set(hits) <= {"safe", "alive"}
+                and not re.search(
+                    r"\b(crew|they|survive|astronauts|men|everyone|all three)\b", text
+                )
             ):
                 continue
             if (
                 title == "Recovery"
                 and "how long" in hits
                 and useful - {"long", "last", "take", "duration", "days", "trip"}
+            ):
+                continue
+            if (
+                title == "Accident sequence"
+                and hits == ["what happened"]
+                and "what happened to apollo 13" in text
             ):
                 continue
             if title == "Accident sequence" and useful - {
@@ -215,6 +313,11 @@ class Archive:
                 "bang",
                 "blast",
                 "failed",
+                "failures",
+                "problem",
+                "main",
+                "emergency",
+                "malfunction",
             }:
                 strength *= 0.28
             if (
@@ -248,12 +351,15 @@ class Archive:
             matched.append(title)
             for i, key in enumerate(links):
                 boosts[key] += strength * (0.93 - 0.105 * i)
+        for key in trail:
+            boosts[key] += 1.4
         edges = {}
         for key, sim in zip(self.edges, self.similarities("edges", vector), strict=True):
             e = self.edges[key]
             hits = len(useful & self.edge_terms[key]) / max(len(useful), 1)
             exact = len({e["source"], e["target"]} & literal)
-            edges[key] = float(sim) + 0.22 * hits + 0.14 * exact + boosts[key]
+            named = exact_name in (e["source"], e["target"])
+            edges[key] = float(sim) + 0.22 * hits + 0.14 * exact + boosts[key] + 0.48 * named
         nodes = {}
         for key, sim in zip(self.nodes, self.similarities("nodes", vector), strict=True):
             nodes[key] = float(sim) * 0.57 + 0.32 * (key in literal)
@@ -280,6 +386,45 @@ class Archive:
         # superficial overlap with "crew", "flight" or "land".
         if words & {"mars", "jupiter", "pluto", "venus", "neptune", "mercury", "exoplanet"}:
             supported = False
+        # An entity match alone cannot answer a request for facts outside
+        # the indexed scope. For instance, the Board lists crew jobs, not ages.
+        if re.search(
+            r"\b(how old|age of|born|birthday|married|ages|height of|favorite|wife|husband|net worth|biography)\b",
+            text,
+        ):
+            supported = False
+        novel = (
+            useful
+            - self.known_terms
+            - {
+                "related",
+                "describe",
+                "summarise",
+                "names",
+                "relationship",
+                "connection",
+                "connect",
+                "link",
+                "connections",
+                "part",
+            }
+        )
+        proper = {w.lower() for w in re.findall(r"(?<=\s)[A-Z][A-Za-z]{2,}", question)}
+        if novel & proper or (len(novel) >= 2 and not matched and not trail):
+            supported = False
+        # No maximum distance from Earth, training biographies or supplier
+        # details for personal equipment are given in these three sources.
+        if (
+            re.search(r"\b(farthest|furthest|how far|maximum distance)\b", text)
+            and "earth" in names
+        ):
+            supported = False
+        if "tape" in names and re.search(
+            r"\b(brand|manufacturer|manufactured|who made the duct tape)\b", text
+        ):
+            supported = False
         if not words:
             supported = False
-        return Ranking(nodes, edges, units, matched, bool(supported), bool(graph_match), words)
+        return Ranking(
+            nodes, edges, units, matched, bool(supported), bool(graph_match), words, trail
+        )

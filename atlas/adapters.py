@@ -142,6 +142,10 @@ class EvidenceModel:
         e = self.archive.edges[key]
         a = self.archive.nodes[e["source"]]["name"]
         b = self.archive.nodes[e["target"]]["name"]
+        if a.startswith("The "):
+            a = "the " + a[4:]
+        if b.startswith("The "):
+            b = "the " + b[4:]
         return f"How are {a} and {b} connected?"
 
     def select(self, allowed, limit=3, *, diverse=False, scores=None):
@@ -240,6 +244,9 @@ class EvidenceModel:
                 "relationships": len(edges),
                 "reports": len(groups),
                 "passages": len(refs),
+                "edgeIds": top(self.main.edges, len(edges), edges),
+                "groupIds": sorted(groups),
+                "passageIds": top(self.main.units, len(refs), refs),
             }
         )
         return edges, refs
@@ -295,6 +302,10 @@ class EvidenceModel:
                 )
             else:
                 limit = 4 if phase in ("Reduce reports", "Synthesize") else 3
+                if {"Mission overview", "Mission challenges", "Returning alive"} & set(
+                    self.main.topics
+                ):
+                    limit = 4
                 choices = self.select(edges, limit, diverse=phase == "Reduce reports")
                 # Put strongly matched facets in the order of the underlying
                 # process when the query maps cleanly to one topic.
@@ -309,6 +320,10 @@ class EvidenceModel:
                         choices = sorted(
                             choices, key=lambda k: tags.index(k) if k in tags else len(tags)
                         )
+                # A relation question needs an ordered chain, and only if
+                # every link survived the native context budget.
+                if self.main.route and set(self.main.route) <= edges:
+                    choices = self.main.route
                 content = self.render(choices)
         if stream:
             return stream_content(content)

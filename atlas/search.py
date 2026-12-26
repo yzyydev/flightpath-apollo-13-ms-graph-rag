@@ -220,6 +220,9 @@ class Search:
             "blocks": blocks,
             "trace": {
                 "topics": model.main.topics if actual != "basic" else [],
+                "path": model.main.route
+                if model.main.route == [b.get("edge") for b in blocks]
+                else [],
                 "nodes": top(model.main.nodes, len(model.seeds), model.seeds),
                 "edges": top(model.main.edges, len(model.edges), model.edges),
                 "units": top(model.main.units, len(model.sources), model.sources),

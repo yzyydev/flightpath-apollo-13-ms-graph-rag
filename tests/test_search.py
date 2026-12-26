@@ -88,3 +88,65 @@ def test_bounded_inputs(web):
     ]:
         assert web.post("/api/ask", json=body).status_code == 422
     assert web.get("/api/health").json()["graphrag"] == "3.3.0"
+
+
+@pytest.mark.parametrize(
+    ("question", "expected"),
+    [
+        ("When did the tank explode?", "R70"),
+        ("Why did the tank fail?", "R67"),
+        ("Why was the mission aborted?", "R85"),
+        ("Describe the Apollo 13 mission", "R30"),
+        ("How many astronauts died on Apollo 13?", "R141"),
+        ("Who replaced whom on the crew?", "R5"),
+        ("How did duct tape save lives?", "R115"),
+        ("What was the mission’s goal?", "R31"),
+        ("What were the roles of the astronauts?", "R1"),
+        ("How did the astronauts return safely to Earth?", "R136"),
+        ("What were the main problems and their solutions?", "R85"),
+    ],
+)
+def test_questions_retrieve_the_requested_facet(web, question, expected):
+    result = ask(web, question)
+    assert expected in [b["edge"] for b in result["blocks"]]
+
+
+@pytest.mark.parametrize(
+    "question",
+    [
+        "How old was Jim Lovell?",
+        "What was Fred Haise's favorite song?",
+        "What is the connection between Apollo 13 and the Titanic?",
+        "Who stars in the movie Apollo 13?",
+        "What was the maximum distance from Earth?",
+        "Where did Apollo 13 land on Mars?",
+    ],
+)
+def test_mixed_mission_and_missing_facts_abstain(web, question):
+    assert not ask(web, question)["blocks"]
+
+
+@pytest.mark.parametrize("mode", ["local", "global", "drift", "basic"])
+def test_observed_records_in_every_search_phase(web, mode):
+    result = ask(web, "How did duct tape save lives?", mode)
+    trace = result["trace"]
+    for phase in trace["steps"]:
+        for qty, name, union in [
+            ("relationships", "edgeIds", "edges"),
+            ("reports", "groupIds", "groups"),
+            ("passages", "passageIds", "units"),
+        ]:
+            ids = phase.get(name, [])
+            assert phase[qty] == len(ids)
+            assert set(ids) <= set(trace[union])
+    if mode != "basic":
+        assert {"A5934", "B7367"} <= {r for b in result["blocks"] for r in b["refs"]}
+    else:
+        assert all(b["refs"][0] in trace["units"] for b in result["blocks"])
+
+
+def test_connected_path_uses_only_edges_in_the_retrieved_context(web):
+    result = ask(web, "How are duct tape and carbon dioxide connected?")
+    assert result["trace"]["path"] == ["R113", "R115"]
+    assert result["trace"]["path"] == [b["edge"] for b in result["blocks"]]
+    assert set(result["trace"]["path"]) <= set(result["trace"]["edges"])
