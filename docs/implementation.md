@@ -62,7 +62,7 @@ The checked-in layout and report prose are specific to Apollo 13. Adding a new e
 | Requested mode | Native implementation | What the local adapter does |
 | --- | --- | --- |
 | Basic | `BasicSearch` and `BasicSearchContext` | Return the eight nearest source passages by cosine similarity. Choose up to two representative sentences or radio lines with a preference for distinctive terms. |
-| Local | `LocalSearch` and `LocalSearchMixedContext` | Rank entities with MiniLM, term matches and the weights of relevant incident links. Request four mapped entities. Select findings from the neighborhood, community reports and associated evidence. |
+| Local | `LocalSearch` and `LocalSearchMixedContext` | Rank entities with MiniLM, distinctive terms and scores of relevant incident links. Request four mapped entities. For quoted radio speech, look for matching words in retrieved lines. Select findings from the neighborhood, community reports and associated evidence. |
 | Global | `GlobalSearch` and `GlobalCommunityContext` | Partition the seven top-level reports into batches. The adapter returns scored findings in the map step and reduces repeated evidence in the final selection. |
 | DRIFT | `DRIFTSearch` and `DRIFTSearchContextBuilder` | Expand the query using entity names. Select three follow-up questions from the report primer. Run one level of Local searches. Synthesize the resulting findings. |
 

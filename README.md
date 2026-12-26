@@ -6,7 +6,7 @@
 
 Built with [Microsoft GraphRAG 3.3.0](https://github.com/microsoft/graphrag/tree/v3.3.0), React, TypeScript and FastAPI. The default demo needs **no API key or GPU**. The historical data, reviewed graph, phrase indexes and vectors ship with the repository. After setup, searches run locally on CPU.
 
-[Five-minute walkthrough](docs/walkthrough.md) · [Research notes](docs/research.md) · [Data and attribution](data/README.md) · [Implementation](docs/implementation.md)
+[Five-minute walkthrough](docs/walkthrough.md) · [Research notes](docs/research.md) · [Data and attribution](data/README.md) · [Implementation](docs/implementation.md) · [Evaluation](docs/evaluation.md)
 
 ## Run it
 
@@ -58,6 +58,7 @@ Follow the Vite URL, normally [localhost:3000](http://localhost:3000). The encod
 ## Verify and rebuild
 
 ```sh
+npm run evaluate                # check citation coverage over 120 real queries
 npm test                        # Python, data contracts, native queries and API
 npx playwright install chromium # skip if /usr/bin/chromium or CHROMIUM_PATH is set
 npm run test:e2e                # builds, starts the production API and tests the UI

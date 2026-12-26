@@ -1,0 +1,2200 @@
+{
+  "version": "3.3.0",
+  "summary": {
+    "local": {
+      "available": 42,
+      "covered": 39,
+      "total": 42,
+      "allCovered": 22,
+      "answeredSet": 24,
+      "abstained": 6,
+      "missingSet": 6,
+      "fallbacks": 2
+    },
+    "global": {
+      "available": 30,
+      "covered": 30,
+      "total": 42,
+      "allCovered": 14,
+      "answeredSet": 24,
+      "abstained": 6,
+      "missingSet": 6,
+      "fallbacks": 2
+    },
+    "drift": {
+      "available": 40,
+      "covered": 37,
+      "total": 42,
+      "allCovered": 20,
+      "answeredSet": 24,
+      "abstained": 6,
+      "missingSet": 6,
+      "fallbacks": 2
+    },
+    "basic": {
+      "available": 15,
+      "covered": 9,
+      "total": 42,
+      "allCovered": 4,
+      "answeredSet": 24,
+      "abstained": 6,
+      "missingSet": 6,
+      "fallbacks": 0
+    }
+  },
+  "rows": [
+    {
+      "kind": "lookup",
+      "question": "Who is asking about an extension for his income taxes?",
+      "anchors": [
+        [
+          "A823",
+          "A829"
+        ]
+      ],
+      "reason": "The joke between the crew and Houston.",
+      "results": {
+        "local": {
+          "engine": "local",
+          "cited": [
+            "A823",
+            "A829"
+          ],
+          "available": [
+            true
+          ],
+          "covered": [
+            true
+          ]
+        },
+        "global": {
+          "engine": "global",
+          "cited": [],
+          "available": [
+            false
+          ],
+          "covered": [
+            false
+          ]
+        },
+        "drift": {
+          "engine": "drift",
+          "cited": [],
+          "available": [
+            false
+          ],
+          "covered": [
+            false
+          ]
+        },
+        "basic": {
+          "engine": "basic",
+          "cited": [
+            "A823",
+            "A839"
+          ],
+          "available": [
+            true
+          ],
+          "covered": [
+            true
+          ]
+        }
+      }
+    },
+    {
+      "kind": "lookup",
+      "question": "Who took Ken Mattingly's place?",
+      "anchors": [
+        [
+          "B4490"
+        ]
+      ],
+      "reason": "The final crew assignment.",
+      "results": {
+        "local": {
+          "engine": "local",
+          "cited": [
+            "B4490"
+          ],
+          "available": [
+            true
+          ],
+          "covered": [
+            true
+          ]
+        },
+        "global": {
+          "engine": "global",
+          "cited": [
+            "B4490"
+          ],
+          "available": [
+            true
+          ],
+          "covered": [
+            true
+          ]
+        },
+        "drift": {
+          "engine": "drift",
+          "cited": [
+            "B4490"
+          ],
+          "available": [
+            true
+          ],
+          "covered": [
+            true
+          ]
+        },
+        "basic": {
+          "engine": "basic",
+          "cited": [
+            "A1279",
+            "A932"
+          ],
+          "available": [
+            false
+          ],
+          "covered": [
+            false
+          ]
+        }
+      }
+    },
+    {
+      "kind": "lookup",
+      "question": "What did Lovell say about a problem on Main B bus?",
+      "anchors": [
+        [
+          "A2197"
+        ]
+      ],
+      "reason": "The radio exchange at 055:55.",
+      "results": {
+        "local": {
+          "engine": "local",
+          "cited": [
+            "A2197",
+            "B4490",
+            "B4621"
+          ],
+          "available": [
+            true
+          ],
+          "covered": [
+            true
+          ]
+        },
+        "global": {
+          "engine": "global",
+          "cited": [],
+          "available": [
+            false
+          ],
+          "covered": [
+            false
+          ]
+        },
+        "drift": {
+          "engine": "drift",
+          "cited": [
+            "A2197",
+            "B4621"
+          ],
+          "available": [
+            true
+          ],
+          "covered": [
+            true
+          ]
+        },
+        "basic": {
+          "engine": "basic",
+          "cited": [
+            "A2197",
+            "A5301"
+          ],
+          "available": [
+            true
+          ],
+          "covered": [
+            true
+          ]
+        }
+      }
+    },
+    {
+      "kind": "lookup",
+      "question": "Where was the crew supposed to collect lunar samples?",
+      "anchors": [
+        [
+          "B3889",
+          "B4465"
+        ]
+      ],
+      "reason": "The Fra Mauro objective.",
+      "results": {
+        "local": {
+          "engine": "local",
+          "cited": [
+            "B3889",
+            "B4465",
+            "B7487"
+          ],
+          "available": [
+            true
+          ],
+          "covered": [
+            true
+          ]
+        },
+        "global": {
+          "engine": "global",
+          "cited": [
+            "B3889",
+            "B4465",
+            "B7487"
+          ],
+          "available": [
+            true
+          ],
+          "covered": [
+            true
+          ]
+        },
+        "drift": {
+          "engine": "drift",
+          "cited": [
+            "B3889",
+            "B4465",
+            "B7487"
+          ],
+          "available": [
+            true
+          ],
+          "covered": [
+            true
+          ]
+        },
+        "basic": {
+          "engine": "basic",
+          "cited": [
+            "B3663",
+            "B4483"
+          ],
+          "available": [
+            true
+          ],
+          "covered": [
+            false
+          ]
+        }
+      }
+    },
+    {
+      "kind": "lookup",
+      "question": "Who said “let's everybody keep cool”?",
+      "anchors": [
+        [
+          "F850"
+        ]
+      ],
+      "reason": "The flight director’s instructions.",
+      "results": {
+        "local": {
+          "engine": "local",
+          "cited": [
+            "F850"
+          ],
+          "available": [
+            true
+          ],
+          "covered": [
+            true
+          ]
+        },
+        "global": {
+          "engine": "global",
+          "cited": [
+            "F6341",
+            "F850"
+          ],
+          "available": [
+            true
+          ],
+          "covered": [
+            true
+          ]
+        },
+        "drift": {
+          "engine": "drift",
+          "cited": [
+            "F6341",
+            "F850"
+          ],
+          "available": [
+            true
+          ],
+          "covered": [
+            true
+          ]
+        },
+        "basic": {
+          "engine": "basic",
+          "cited": [],
+          "available": [
+            false
+          ],
+          "covered": [
+            false
+          ]
+        }
+      }
+    },
+    {
+      "kind": "lookup",
+      "question": "What could Lovell see venting out the window?",
+      "anchors": [
+        [
+          "A2239"
+        ]
+      ],
+      "reason": "The observation at 056:09.",
+      "results": {
+        "local": {
+          "engine": "local",
+          "cited": [
+            "A2239",
+            "B4633",
+            "B5178",
+            "B5271"
+          ],
+          "available": [
+            true
+          ],
+          "covered": [
+            true
+          ]
+        },
+        "global": {
+          "engine": "global",
+          "cited": [],
+          "available": [
+            false
+          ],
+          "covered": [
+            false
+          ]
+        },
+        "drift": {
+          "engine": "drift",
+          "cited": [
+            "A2239",
+            "B4633",
+            "B5178",
+            "B5271"
+          ],
+          "available": [
+            true
+          ],
+          "covered": [
+            true
+          ]
+        },
+        "basic": {
+          "engine": "basic",
+          "cited": [
+            "A5481",
+            "A5897"
+          ],
+          "available": [
+            false
+          ],
+          "covered": [
+            false
+          ]
+        }
+      }
+    },
+    {
+      "kind": "lookup",
+      "question": "Which ship recovered the astronauts?",
+      "anchors": [
+        [
+          "B4041"
+        ]
+      ],
+      "reason": "Recovery in the Pacific.",
+      "results": {
+        "local": {
+          "engine": "local",
+          "cited": [
+            "A10869",
+            "B4041",
+            "B5316"
+          ],
+          "available": [
+            true
+          ],
+          "covered": [
+            true
+          ]
+        },
+        "global": {
+          "engine": "global",
+          "cited": [
+            "A10869",
+            "B4041"
+          ],
+          "available": [
+            true
+          ],
+          "covered": [
+            true
+          ]
+        },
+        "drift": {
+          "engine": "drift",
+          "cited": [
+            "A10869",
+            "B4041",
+            "B5316"
+          ],
+          "available": [
+            true
+          ],
+          "covered": [
+            true
+          ]
+        },
+        "basic": {
+          "engine": "basic",
+          "cited": [
+            "B4041",
+            "B7526"
+          ],
+          "available": [
+            true
+          ],
+          "covered": [
+            true
+          ]
+        }
+      }
+    },
+    {
+      "kind": "lookup",
+      "question": "What did Houston ask the crew to stir?",
+      "anchors": [
+        [
+          "A2190"
+        ]
+      ],
+      "reason": "A routine radio request.",
+      "results": {
+        "local": {
+          "engine": "local",
+          "cited": [
+            "A2190",
+            "B4581",
+            "B4621",
+            "B5623",
+            "B5794"
+          ],
+          "available": [
+            true
+          ],
+          "covered": [
+            true
+          ]
+        },
+        "global": {
+          "engine": "global",
+          "cited": [],
+          "available": [
+            false
+          ],
+          "covered": [
+            false
+          ]
+        },
+        "drift": {
+          "engine": "drift",
+          "cited": [
+            "A2190",
+            "B4581",
+            "B4621",
+            "B5623",
+            "B5794"
+          ],
+          "available": [
+            true
+          ],
+          "covered": [
+            true
+          ]
+        },
+        "basic": {
+          "engine": "basic",
+          "cited": [
+            "A317",
+            "A5580"
+          ],
+          "available": [
+            false
+          ],
+          "covered": [
+            false
+          ]
+        }
+      }
+    },
+    {
+      "kind": "lookup",
+      "question": "What parts did Houston want for the homemade filter?",
+      "anchors": [
+        [
+          "A5934"
+        ]
+      ],
+      "reason": "The parts list.",
+      "results": {
+        "local": {
+          "engine": "local",
+          "cited": [
+            "A5934",
+            "A5995",
+            "A6017",
+            "A7597",
+            "B5328",
+            "B7354",
+            "B7367"
+          ],
+          "available": [
+            true
+          ],
+          "covered": [
+            true
+          ]
+        },
+        "global": {
+          "engine": "global",
+          "cited": [
+            "A5934",
+            "A5995",
+            "A6017",
+            "A7597",
+            "B5328",
+            "B7354",
+            "B7367"
+          ],
+          "available": [
+            true
+          ],
+          "covered": [
+            true
+          ]
+        },
+        "drift": {
+          "engine": "drift",
+          "cited": [
+            "A5934",
+            "A5995",
+            "A6017",
+            "A7597",
+            "B5328",
+            "B7284",
+            "B7343",
+            "B7354",
+            "B7367"
+          ],
+          "available": [
+            true
+          ],
+          "covered": [
+            true
+          ]
+        },
+        "basic": {
+          "engine": "basic",
+          "cited": [
+            "A4519",
+            "A5563"
+          ],
+          "available": [
+            false
+          ],
+          "covered": [
+            false
+          ]
+        }
+      }
+    },
+    {
+      "kind": "lookup",
+      "question": "Why was the crew too cold to sleep?",
+      "anchors": [
+        [
+          "A9795"
+        ]
+      ],
+      "reason": "Swigert’s account of the conditions.",
+      "results": {
+        "local": {
+          "engine": "local",
+          "cited": [
+            "A9795",
+            "B5328",
+            "B7296"
+          ],
+          "available": [
+            true
+          ],
+          "covered": [
+            true
+          ]
+        },
+        "global": {
+          "engine": "global",
+          "cited": [
+            "B5328",
+            "B7296"
+          ],
+          "available": [
+            false
+          ],
+          "covered": [
+            false
+          ]
+        },
+        "drift": {
+          "engine": "drift",
+          "cited": [
+            "A9795",
+            "B5328",
+            "B7296"
+          ],
+          "available": [
+            true
+          ],
+          "covered": [
+            true
+          ]
+        },
+        "basic": {
+          "engine": "basic",
+          "cited": [
+            "A7259",
+            "A9795"
+          ],
+          "available": [
+            true
+          ],
+          "covered": [
+            true
+          ]
+        }
+      }
+    },
+    {
+      "kind": "linked",
+      "question": "How did duct tape save lives?",
+      "anchors": [
+        [
+          "A5934",
+          "A5995",
+          "A6017"
+        ],
+        [
+          "B7367"
+        ]
+      ],
+      "reason": "Construction and the later measured effect.",
+      "results": {
+        "local": {
+          "engine": "local",
+          "cited": [
+            "A5934",
+            "A5995",
+            "A6017",
+            "A7597",
+            "B5328",
+            "B7354",
+            "B7367"
+          ],
+          "available": [
+            true,
+            true
+          ],
+          "covered": [
+            true,
+            true
+          ]
+        },
+        "global": {
+          "engine": "global",
+          "cited": [
+            "A5934",
+            "A5995",
+            "A6017",
+            "A7597",
+            "B5328",
+            "B7354",
+            "B7367"
+          ],
+          "available": [
+            true,
+            true
+          ],
+          "covered": [
+            true,
+            true
+          ]
+        },
+        "drift": {
+          "engine": "drift",
+          "cited": [
+            "A5934",
+            "A5995",
+            "A6017",
+            "A7597",
+            "B5328",
+            "B7354",
+            "B7367"
+          ],
+          "available": [
+            true,
+            true
+          ],
+          "covered": [
+            true,
+            true
+          ]
+        },
+        "basic": {
+          "engine": "basic",
+          "cited": [
+            "A5982",
+            "A6001"
+          ],
+          "available": [
+            false,
+            false
+          ],
+          "covered": [
+            false,
+            false
+          ]
+        }
+      }
+    },
+    {
+      "kind": "linked",
+      "question": "How did a problem with oxygen affect the supply of electricity?",
+      "anchors": [
+        [
+          "B3534",
+          "B4645"
+        ],
+        [
+          "B5216"
+        ]
+      ],
+      "reason": "How fuel cells work and what failed.",
+      "results": {
+        "local": {
+          "engine": "local",
+          "cited": [
+            "B3534",
+            "B4645",
+            "B5216",
+            "B5271",
+            "B7186"
+          ],
+          "available": [
+            true,
+            true
+          ],
+          "covered": [
+            true,
+            true
+          ]
+        },
+        "global": {
+          "engine": "global",
+          "cited": [
+            "B3534",
+            "B4645",
+            "B5216"
+          ],
+          "available": [
+            true,
+            true
+          ],
+          "covered": [
+            true,
+            true
+          ]
+        },
+        "drift": {
+          "engine": "drift",
+          "cited": [
+            "B3534",
+            "B4645",
+            "B5216",
+            "B5271",
+            "B7186"
+          ],
+          "available": [
+            true,
+            true
+          ],
+          "covered": [
+            true,
+            true
+          ]
+        },
+        "basic": {
+          "engine": "basic",
+          "cited": [
+            "B6155",
+            "B6879"
+          ],
+          "available": [
+            false,
+            false
+          ],
+          "covered": [
+            false,
+            false
+          ]
+        }
+      }
+    },
+    {
+      "kind": "linked",
+      "question": "What did the engineers suggest and how did Swigert use the cue card?",
+      "anchors": [
+        [
+          "B7354",
+          "A5032"
+        ],
+        [
+          "A5995"
+        ]
+      ],
+      "reason": "Ground engineering and a readback in flight.",
+      "results": {
+        "local": {
+          "engine": "local",
+          "cited": [
+            "A5934",
+            "A5995",
+            "A6017",
+            "B4490",
+            "B5328",
+            "B7354"
+          ],
+          "available": [
+            true,
+            true
+          ],
+          "covered": [
+            true,
+            true
+          ]
+        },
+        "global": {
+          "engine": "global",
+          "cited": [
+            "A5934",
+            "A5995",
+            "A6017",
+            "A7597",
+            "B4490",
+            "B5328",
+            "B7354",
+            "B7367"
+          ],
+          "available": [
+            true,
+            true
+          ],
+          "covered": [
+            true,
+            true
+          ]
+        },
+        "drift": {
+          "engine": "drift",
+          "cited": [
+            "A5934",
+            "A5995",
+            "A6017",
+            "A7597",
+            "B4490",
+            "B5328",
+            "B7354",
+            "B7367"
+          ],
+          "available": [
+            true,
+            true
+          ],
+          "covered": [
+            true,
+            true
+          ]
+        },
+        "basic": {
+          "engine": "basic",
+          "cited": [
+            "A5940",
+            "A5995"
+          ],
+          "available": [
+            false,
+            true
+          ],
+          "covered": [
+            false,
+            true
+          ]
+        }
+      }
+    },
+    {
+      "kind": "linked",
+      "question": "How did the astronauts get home?",
+      "anchors": [
+        [
+          "B7186",
+          "B7284"
+        ],
+        [
+          "B3993",
+          "B7508"
+        ],
+        [
+          "B4032",
+          "B7526"
+        ]
+      ],
+      "reason": "Refuge, a return trajectory and reentry.",
+      "results": {
+        "local": {
+          "engine": "local",
+          "cited": [
+            "A10869",
+            "A2543",
+            "A3128",
+            "B3993",
+            "B4032",
+            "B4041",
+            "B7186",
+            "B7284",
+            "B7508",
+            "B7526"
+          ],
+          "available": [
+            true,
+            true,
+            true
+          ],
+          "covered": [
+            true,
+            true,
+            true
+          ]
+        },
+        "global": {
+          "engine": "global",
+          "cited": [
+            "A2543",
+            "A3128",
+            "B3993",
+            "B4032",
+            "B7186",
+            "B7284",
+            "B7508",
+            "B7526"
+          ],
+          "available": [
+            true,
+            true,
+            true
+          ],
+          "covered": [
+            true,
+            true,
+            true
+          ]
+        },
+        "drift": {
+          "engine": "drift",
+          "cited": [
+            "A2543",
+            "A3128",
+            "B3993",
+            "B4032",
+            "B7186",
+            "B7284",
+            "B7508",
+            "B7526"
+          ],
+          "available": [
+            true,
+            true,
+            true
+          ],
+          "covered": [
+            true,
+            true,
+            true
+          ]
+        },
+        "basic": {
+          "engine": "basic",
+          "cited": [
+            "A1316",
+            "B7526"
+          ],
+          "available": [
+            false,
+            false,
+            true
+          ],
+          "covered": [
+            false,
+            false,
+            true
+          ]
+        }
+      }
+    },
+    {
+      "kind": "linked",
+      "question": "Why did shutting down equipment save water?",
+      "anchors": [
+        [
+          "B5328"
+        ],
+        [
+          "B7296"
+        ]
+      ],
+      "reason": "Cooling needs and the revised power budget.",
+      "results": {
+        "local": {
+          "engine": "local",
+          "cited": [
+            "B5328",
+            "B7296",
+            "B7315",
+            "B7324",
+            "F6341"
+          ],
+          "available": [
+            true,
+            true
+          ],
+          "covered": [
+            true,
+            true
+          ]
+        },
+        "global": {
+          "engine": "global",
+          "cited": [
+            "B5328",
+            "B7296",
+            "F6341"
+          ],
+          "available": [
+            true,
+            true
+          ],
+          "covered": [
+            true,
+            true
+          ]
+        },
+        "drift": {
+          "engine": "drift",
+          "cited": [
+            "B4645",
+            "B5281",
+            "B5328",
+            "B7296",
+            "B7315",
+            "B7324",
+            "F6341"
+          ],
+          "available": [
+            true,
+            true
+          ],
+          "covered": [
+            true,
+            true
+          ]
+        },
+        "basic": {
+          "engine": "basic",
+          "cited": [
+            "A3457",
+            "B5328"
+          ],
+          "available": [
+            true,
+            true
+          ],
+          "covered": [
+            true,
+            false
+          ]
+        }
+      }
+    },
+    {
+      "kind": "linked",
+      "question": "What happened to the oxygen quantity gauge before the explosion?",
+      "anchors": [
+        [
+          "B4581"
+        ],
+        [
+          "A1932",
+          "B6952",
+          "B6963"
+        ]
+      ],
+      "reason": "Anomalous reading and reaction.",
+      "results": {
+        "local": {
+          "engine": "local",
+          "cited": [
+            "A1932",
+            "B4581",
+            "B4633",
+            "B5611",
+            "B5623",
+            "B6952",
+            "B6963"
+          ],
+          "available": [
+            true,
+            true
+          ],
+          "covered": [
+            true,
+            true
+          ]
+        },
+        "global": {
+          "engine": "global",
+          "cited": [
+            "B3984",
+            "B4633",
+            "B5216",
+            "B5561",
+            "B5611",
+            "B5623",
+            "B5632",
+            "B5845",
+            "B5884",
+            "B7487"
+          ],
+          "available": [
+            false,
+            false
+          ],
+          "covered": [
+            false,
+            false
+          ]
+        },
+        "drift": {
+          "engine": "drift",
+          "cited": [
+            "A1932",
+            "B4581",
+            "B4633",
+            "B5216",
+            "B5228",
+            "B5611",
+            "B5623"
+          ],
+          "available": [
+            true,
+            true
+          ],
+          "covered": [
+            true,
+            true
+          ]
+        },
+        "basic": {
+          "engine": "basic",
+          "cited": [
+            "B4835",
+            "B6502"
+          ],
+          "available": [
+            true,
+            false
+          ],
+          "covered": [
+            false,
+            false
+          ]
+        }
+      }
+    },
+    {
+      "kind": "linked",
+      "question": "How did they recharge the command module batteries from the lunar module?",
+      "anchors": [
+        [
+          "B7461"
+        ],
+        [
+          "B7474"
+        ]
+      ],
+      "reason": "The unusual direction of power flow and recharge result.",
+      "results": {
+        "local": {
+          "engine": "local",
+          "cited": [
+            "B4645",
+            "B5281",
+            "B5328",
+            "B7446",
+            "B7461",
+            "B7474"
+          ],
+          "available": [
+            true,
+            true
+          ],
+          "covered": [
+            true,
+            true
+          ]
+        },
+        "global": {
+          "engine": "global",
+          "cited": [
+            "A2543",
+            "B4032",
+            "B7186",
+            "B7284",
+            "B7461",
+            "B7474",
+            "B7526"
+          ],
+          "available": [
+            true,
+            true
+          ],
+          "covered": [
+            true,
+            true
+          ]
+        },
+        "drift": {
+          "engine": "drift",
+          "cited": [
+            "A2543",
+            "B3600",
+            "B4645",
+            "B5281",
+            "B5328",
+            "B7446",
+            "B7461",
+            "B7474"
+          ],
+          "available": [
+            true,
+            true
+          ],
+          "covered": [
+            true,
+            true
+          ]
+        },
+        "basic": {
+          "engine": "basic",
+          "cited": [
+            "B3732",
+            "B7461"
+          ],
+          "available": [
+            true,
+            false
+          ],
+          "covered": [
+            true,
+            false
+          ]
+        }
+      }
+    },
+    {
+      "kind": "linked",
+      "question": "What do the tank stir and the damaged wiring have to do with one another?",
+      "anchors": [
+        [
+          "A2190",
+          "B4621"
+        ],
+        [
+          "B5623",
+          "B5640"
+        ]
+      ],
+      "reason": "Fan operation and likely ignition.",
+      "results": {
+        "local": {
+          "engine": "local",
+          "cited": [
+            "A2190",
+            "B4621",
+            "B5623",
+            "B5640",
+            "B5913",
+            "B5923"
+          ],
+          "available": [
+            true,
+            true
+          ],
+          "covered": [
+            true,
+            true
+          ]
+        },
+        "global": {
+          "engine": "global",
+          "cited": [
+            "B5623",
+            "B5640",
+            "B5753",
+            "B5868",
+            "B5913",
+            "B5923"
+          ],
+          "available": [
+            false,
+            true
+          ],
+          "covered": [
+            false,
+            true
+          ]
+        },
+        "drift": {
+          "engine": "drift",
+          "cited": [
+            "A2190",
+            "B4581",
+            "B4621",
+            "B5623",
+            "B5640",
+            "B5794",
+            "B5913",
+            "B5923"
+          ],
+          "available": [
+            true,
+            true
+          ],
+          "covered": [
+            true,
+            true
+          ]
+        },
+        "basic": {
+          "engine": "basic",
+          "cited": [
+            "B4674",
+            "B6316"
+          ],
+          "available": [
+            false,
+            false
+          ],
+          "covered": [
+            false,
+            false
+          ]
+        }
+      }
+    },
+    {
+      "kind": "linked",
+      "question": "What did the crew see after they jettisoned the service module?",
+      "anchors": [
+        [
+          "B4032"
+        ],
+        [
+          "A10256"
+        ]
+      ],
+      "reason": "Separation and the crew’s view of the damage.",
+      "results": {
+        "local": {
+          "engine": "local",
+          "cited": [
+            "A10256",
+            "A10728",
+            "A10818",
+            "B4032",
+            "B4633",
+            "B5722"
+          ],
+          "available": [
+            true,
+            true
+          ],
+          "covered": [
+            true,
+            true
+          ]
+        },
+        "global": {
+          "engine": "global",
+          "cited": [
+            "A10256",
+            "B4032"
+          ],
+          "available": [
+            true,
+            true
+          ],
+          "covered": [
+            true,
+            true
+          ]
+        },
+        "drift": {
+          "engine": "drift",
+          "cited": [
+            "A10256",
+            "A10728",
+            "A10818",
+            "B4032",
+            "B4633",
+            "B5722"
+          ],
+          "available": [
+            true,
+            true
+          ],
+          "covered": [
+            true,
+            true
+          ]
+        },
+        "basic": {
+          "engine": "basic",
+          "cited": [
+            "A8682",
+            "B3498"
+          ],
+          "available": [
+            false,
+            false
+          ],
+          "covered": [
+            false,
+            false
+          ]
+        }
+      }
+    },
+    {
+      "kind": "linked",
+      "question": "How did the burn after the lunar flyby save time and supplies?",
+      "anchors": [
+        [
+          "B4002",
+          "B7508"
+        ],
+        [
+          "B7537"
+        ]
+      ],
+      "reason": "PC+2 and the reason to shorten the flight.",
+      "results": {
+        "local": {
+          "engine": "local",
+          "cited": [
+            "B4002",
+            "B5316",
+            "B7508",
+            "B7537"
+          ],
+          "available": [
+            true,
+            true
+          ],
+          "covered": [
+            true,
+            true
+          ]
+        },
+        "global": {
+          "engine": "global",
+          "cited": [
+            "B4002",
+            "B5316",
+            "B7508"
+          ],
+          "available": [
+            true,
+            false
+          ],
+          "covered": [
+            true,
+            false
+          ]
+        },
+        "drift": {
+          "engine": "drift",
+          "cited": [
+            "B4002",
+            "B5316",
+            "B7487",
+            "B7498",
+            "B7508",
+            "B7537"
+          ],
+          "available": [
+            true,
+            true
+          ],
+          "covered": [
+            true,
+            true
+          ]
+        },
+        "basic": {
+          "engine": "basic",
+          "cited": [
+            "B3951",
+            "B4523"
+          ],
+          "available": [
+            true,
+            false
+          ],
+          "covered": [
+            false,
+            false
+          ]
+        }
+      }
+    },
+    {
+      "kind": "theme",
+      "question": "What safety changes did the investigation recommend?",
+      "anchors": [
+        [
+          "B7681",
+          "B7694"
+        ],
+        [
+          "B7704",
+          "B7713",
+          "B7723"
+        ]
+      ],
+      "reason": "Redesign and warnings or contingencies.",
+      "results": {
+        "local": {
+          "engine": "local",
+          "cited": [
+            "B7681",
+            "B7694",
+            "B7704",
+            "B7713",
+            "B7723"
+          ],
+          "available": [
+            true,
+            true
+          ],
+          "covered": [
+            true,
+            true
+          ]
+        },
+        "global": {
+          "engine": "global",
+          "cited": [],
+          "available": [
+            false,
+            false
+          ],
+          "covered": [
+            false,
+            false
+          ]
+        },
+        "drift": {
+          "engine": "drift",
+          "cited": [
+            "B7704",
+            "B7713",
+            "B7723"
+          ],
+          "available": [
+            true,
+            true
+          ],
+          "covered": [
+            false,
+            true
+          ]
+        },
+        "basic": {
+          "engine": "basic",
+          "cited": [
+            "B3855",
+            "B5405"
+          ],
+          "available": [
+            false,
+            false
+          ],
+          "covered": [
+            false,
+            false
+          ]
+        }
+      }
+    },
+    {
+      "kind": "theme",
+      "question": "How did the mission change from landing on the Moon to rescuing the crew?",
+      "anchors": [
+        [
+          "B3889",
+          "B4465"
+        ],
+        [
+          "B3984",
+          "B7487"
+        ],
+        [
+          "B7186",
+          "B7284"
+        ]
+      ],
+      "reason": "Objectives, abort and refuge.",
+      "results": {
+        "local": {
+          "engine": "local",
+          "cited": [
+            "A10869",
+            "A2543",
+            "A3128",
+            "B3993",
+            "B4041",
+            "B4523",
+            "B4566",
+            "B7186",
+            "B7284",
+            "B7508"
+          ],
+          "available": [
+            true,
+            true,
+            true
+          ],
+          "covered": [
+            false,
+            false,
+            true
+          ]
+        },
+        "global": {
+          "engine": "global",
+          "cited": [
+            "A2543",
+            "A3128",
+            "B3993",
+            "B4032",
+            "B4465",
+            "B7186",
+            "B7284",
+            "B7487",
+            "B7508",
+            "B7526"
+          ],
+          "available": [
+            true,
+            true,
+            true
+          ],
+          "covered": [
+            true,
+            true,
+            true
+          ]
+        },
+        "drift": {
+          "engine": "drift",
+          "cited": [
+            "A2543",
+            "A3128",
+            "B3993",
+            "B4032",
+            "B7186",
+            "B7284",
+            "B7508",
+            "B7526"
+          ],
+          "available": [
+            true,
+            true,
+            true
+          ],
+          "covered": [
+            false,
+            false,
+            true
+          ]
+        },
+        "basic": {
+          "engine": "basic",
+          "cited": [
+            "B3467",
+            "B7487"
+          ],
+          "available": [
+            false,
+            true,
+            true
+          ],
+          "covered": [
+            false,
+            true,
+            false
+          ]
+        }
+      }
+    },
+    {
+      "kind": "theme",
+      "question": "How did Mission Control use people and equipment to get the crew back?",
+      "anchors": [
+        [
+          "F850",
+          "F3093",
+          "F3466"
+        ],
+        [
+          "B7198",
+          "B7210"
+        ],
+        [
+          "B7591",
+          "B7602"
+        ]
+      ],
+      "reason": "Flight loop, activation and reentry planning.",
+      "results": {
+        "local": {
+          "engine": "local",
+          "cited": [
+            "B7198",
+            "B7210",
+            "B7526",
+            "B7552",
+            "F6341",
+            "F850"
+          ],
+          "available": [
+            true,
+            true,
+            true
+          ],
+          "covered": [
+            true,
+            true,
+            false
+          ]
+        },
+        "global": {
+          "engine": "global",
+          "cited": [
+            "B7198",
+            "B7210",
+            "F6341",
+            "F850"
+          ],
+          "available": [
+            true,
+            true,
+            false
+          ],
+          "covered": [
+            true,
+            true,
+            false
+          ]
+        },
+        "drift": {
+          "engine": "drift",
+          "cited": [
+            "B4024",
+            "B7198",
+            "B7210",
+            "B7526",
+            "B7552",
+            "B7591",
+            "F6341",
+            "F850"
+          ],
+          "available": [
+            true,
+            true,
+            true
+          ],
+          "covered": [
+            true,
+            true,
+            true
+          ]
+        },
+        "basic": {
+          "engine": "basic",
+          "cited": [
+            "B7263",
+            "B7552"
+          ],
+          "available": [
+            false,
+            true,
+            false
+          ],
+          "covered": [
+            false,
+            false,
+            false
+          ]
+        }
+      }
+    },
+    {
+      "kind": "theme",
+      "question": "What were the main problems and their solutions?",
+      "anchors": [
+        [
+          "B3984",
+          "B7487",
+          "B5561"
+        ],
+        [
+          "B7186",
+          "B7284"
+        ],
+        [
+          "B7354",
+          "B7367"
+        ]
+      ],
+      "reason": "Loss of the landing, a lifeboat and a filter.",
+      "results": {
+        "local": {
+          "engine": "local",
+          "cited": [
+            "A2543",
+            "A7597",
+            "B3984",
+            "B5328",
+            "B5561",
+            "B7186",
+            "B7284",
+            "B7296",
+            "B7367",
+            "B7487"
+          ],
+          "available": [
+            true,
+            true,
+            true
+          ],
+          "covered": [
+            true,
+            true,
+            true
+          ]
+        },
+        "global": {
+          "engine": "global",
+          "cited": [
+            "A2543",
+            "A7597",
+            "B3984",
+            "B5328",
+            "B5561",
+            "B7186",
+            "B7284",
+            "B7296",
+            "B7367",
+            "B7487"
+          ],
+          "available": [
+            true,
+            true,
+            true
+          ],
+          "covered": [
+            true,
+            true,
+            true
+          ]
+        },
+        "drift": {
+          "engine": "drift",
+          "cited": [
+            "A2543",
+            "B3984",
+            "B4032",
+            "B5561",
+            "B7186",
+            "B7284",
+            "B7487",
+            "B7526"
+          ],
+          "available": [
+            true,
+            true,
+            false
+          ],
+          "covered": [
+            true,
+            true,
+            false
+          ]
+        },
+        "basic": {
+          "engine": "basic",
+          "cited": [
+            "B5189",
+            "B7047"
+          ],
+          "available": [
+            false,
+            false,
+            false
+          ],
+          "covered": [
+            false,
+            false,
+            false
+          ]
+        }
+      }
+    },
+    {
+      "kind": "missing",
+      "question": "Which brand of duct tape did they use?",
+      "anchors": [],
+      "reason": "The archive does not establish a brand.",
+      "results": {
+        "local": {
+          "engine": "local",
+          "cited": [],
+          "available": [],
+          "covered": []
+        },
+        "global": {
+          "engine": "global",
+          "cited": [],
+          "available": [],
+          "covered": []
+        },
+        "drift": {
+          "engine": "drift",
+          "cited": [],
+          "available": [],
+          "covered": []
+        },
+        "basic": {
+          "engine": "basic",
+          "cited": [],
+          "available": [],
+          "covered": []
+        }
+      }
+    },
+    {
+      "kind": "missing",
+      "question": "What was Jim Lovell's favorite ice cream?",
+      "anchors": [],
+      "reason": "The graph lacks personal preferences.",
+      "results": {
+        "local": {
+          "engine": "local",
+          "cited": [],
+          "available": [],
+          "covered": []
+        },
+        "global": {
+          "engine": "global",
+          "cited": [],
+          "available": [],
+          "covered": []
+        },
+        "drift": {
+          "engine": "drift",
+          "cited": [],
+          "available": [],
+          "covered": []
+        },
+        "basic": {
+          "engine": "basic",
+          "cited": [],
+          "available": [],
+          "covered": []
+        }
+      }
+    },
+    {
+      "kind": "missing",
+      "question": "Which actors played the crew in the Apollo 13 film?",
+      "anchors": [],
+      "reason": "The movie is outside the collection.",
+      "results": {
+        "local": {
+          "engine": "basic",
+          "cited": [],
+          "available": [],
+          "covered": []
+        },
+        "global": {
+          "engine": "basic",
+          "cited": [],
+          "available": [],
+          "covered": []
+        },
+        "drift": {
+          "engine": "basic",
+          "cited": [],
+          "available": [],
+          "covered": []
+        },
+        "basic": {
+          "engine": "basic",
+          "cited": [],
+          "available": [],
+          "covered": []
+        }
+      }
+    },
+    {
+      "kind": "missing",
+      "question": "What was the maximum distance from Earth?",
+      "anchors": [],
+      "reason": "The archive does not establish the maximum.",
+      "results": {
+        "local": {
+          "engine": "local",
+          "cited": [],
+          "available": [],
+          "covered": []
+        },
+        "global": {
+          "engine": "global",
+          "cited": [],
+          "available": [],
+          "covered": []
+        },
+        "drift": {
+          "engine": "drift",
+          "cited": [],
+          "available": [],
+          "covered": []
+        },
+        "basic": {
+          "engine": "basic",
+          "cited": [],
+          "available": [],
+          "covered": []
+        }
+      }
+    },
+    {
+      "kind": "missing",
+      "question": "Who won the football match in London?",
+      "anchors": [],
+      "reason": "Unrelated to the mission.",
+      "results": {
+        "local": {
+          "engine": "basic",
+          "cited": [],
+          "available": [],
+          "covered": []
+        },
+        "global": {
+          "engine": "basic",
+          "cited": [],
+          "available": [],
+          "covered": []
+        },
+        "drift": {
+          "engine": "basic",
+          "cited": [],
+          "available": [],
+          "covered": []
+        },
+        "basic": {
+          "engine": "basic",
+          "cited": [],
+          "available": [],
+          "covered": []
+        }
+      }
+    },
+    {
+      "kind": "missing",
+      "question": "What did the astronauts take home from Mars?",
+      "anchors": [],
+      "reason": "False premise and destination.",
+      "results": {
+        "local": {
+          "engine": "local",
+          "cited": [],
+          "available": [],
+          "covered": []
+        },
+        "global": {
+          "engine": "global",
+          "cited": [],
+          "available": [],
+          "covered": []
+        },
+        "drift": {
+          "engine": "drift",
+          "cited": [],
+          "available": [],
+          "covered": []
+        },
+        "basic": {
+          "engine": "basic",
+          "cited": [],
+          "available": [],
+          "covered": []
+        }
+      }
+    }
+  ]
+}

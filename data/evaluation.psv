@@ -1,0 +1,31 @@
+kind|question|anchors|reason
+lookup|Who is asking about an extension for his income taxes?|A823/A829|The joke between the crew and Houston.
+lookup|Who took Ken Mattingly's place?|B4490|The final crew assignment.
+lookup|What did Lovell say about a problem on Main B bus?|A2197|The radio exchange at 055:55.
+lookup|Where was the crew supposed to collect lunar samples?|B3889/B4465|The Fra Mauro objective.
+lookup|Who said “let's everybody keep cool”?|F850|The flight director’s instructions.
+lookup|What could Lovell see venting out the window?|A2239|The observation at 056:09.
+lookup|Which ship recovered the astronauts?|B4041|Recovery in the Pacific.
+lookup|What did Houston ask the crew to stir?|A2190|A routine radio request.
+lookup|What parts did Houston want for the homemade filter?|A5934|The parts list.
+lookup|Why was the crew too cold to sleep?|A9795|Swigert’s account of the conditions.
+linked|How did duct tape save lives?|A5934/A5995/A6017 B7367|Construction and the later measured effect.
+linked|How did a problem with oxygen affect the supply of electricity?|B3534/B4645 B5216|How fuel cells work and what failed.
+linked|What did the engineers suggest and how did Swigert use the cue card?|B7354/A5032 A5995|Ground engineering and a readback in flight.
+linked|How did the astronauts get home?|B7186/B7284 B3993/B7508 B4032/B7526|Refuge, a return trajectory and reentry.
+linked|Why did shutting down equipment save water?|B5328 B7296|Cooling needs and the revised power budget.
+linked|What happened to the oxygen quantity gauge before the explosion?|B4581 A1932/B6952/B6963|Anomalous reading and reaction.
+linked|How did they recharge the command module batteries from the lunar module?|B7461 B7474|The unusual direction of power flow and recharge result.
+linked|What do the tank stir and the damaged wiring have to do with one another?|A2190/B4621 B5623/B5640|Fan operation and likely ignition.
+linked|What did the crew see after they jettisoned the service module?|B4032 A10256|Separation and the crew’s view of the damage.
+linked|How did the burn after the lunar flyby save time and supplies?|B4002/B7508 B7537|PC+2 and the reason to shorten the flight.
+theme|What safety changes did the investigation recommend?|B7681/B7694 B7704/B7713/B7723|Redesign and warnings or contingencies.
+theme|How did the mission change from landing on the Moon to rescuing the crew?|B3889/B4465 B3984/B7487 B7186/B7284|Objectives, abort and refuge.
+theme|How did Mission Control use people and equipment to get the crew back?|F850/F3093/F3466 B7198/B7210 B7591/B7602|Flight loop, activation and reentry planning.
+theme|What were the main problems and their solutions?|B3984/B7487/B5561 B7186/B7284 B7354/B7367|Loss of the landing, a lifeboat and a filter.
+missing|Which brand of duct tape did they use?||The archive does not establish a brand.
+missing|What was Jim Lovell's favorite ice cream?||The graph lacks personal preferences.
+missing|Which actors played the crew in the Apollo 13 film?||The movie is outside the collection.
+missing|What was the maximum distance from Earth?||The archive does not establish the maximum.
+missing|Who won the football match in London?||Unrelated to the mission.
+missing|What did the astronauts take home from Mars?||False premise and destination.

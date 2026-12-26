@@ -24,6 +24,7 @@ import {
   type Mode,
 } from "./model";
 import { Citation, Marked } from "./ui";
+import { Evaluation } from "./Evaluation";
 
 const steps = [
   {
@@ -284,6 +285,7 @@ export function Guide() {
             })}
           </div>
         </section>
+        <Evaluation />
         <section className="guide-faq">
           <h2>Inside this demo</h2>
           <details open>

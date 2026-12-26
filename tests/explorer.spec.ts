@@ -448,3 +448,31 @@ test("Index lab compares FastGraphRAG units and opens matching radio turns", asy
   await page.locator(".pair-name button").click();
   await expect(page.locator(".lab-plot h2")).not.toHaveText("Aquarius");
 });
+
+test("coverage chart exposes reference targets and reruns the chosen example", async ({
+  page,
+}) => {
+  await page.goto("/#guide");
+  const panel = page.locator(".scorecard");
+  await expect(panel.locator(".metric")).toHaveCount(4);
+  const field = panel.getByLabel("Reference questions");
+  await field.selectOption({ label: tape });
+  await expect(panel.locator(".target-row")).toHaveCount(2);
+  await expect(panel.locator(".metric").first()).toContainText("2/2 cited");
+  await expect(panel.locator(".metric").last()).toContainText("0/2 cited");
+  await panel
+    .locator(".target-row")
+    .last()
+    .getByRole("button", { name: "Open source B7367" })
+    .click();
+  await expect(page.locator(".reader .ref-code")).toHaveText("B7367");
+  await page.keyboard.press("Escape");
+  await field.selectOption({ label: "Who won the football match in London?" });
+  await expect(panel.locator(".metric").first()).toContainText(
+    "No answer · Basic fallback",
+  );
+  await field.selectOption({ label: "Who took Ken Mattingly's place?" });
+  await button(page, "Run this comparison").click();
+  await expect(page.locator(".compare-grid .answers")).toHaveCount(4);
+  await expect(page.locator(".compare-grid")).toContainText("Swigert");
+});
