@@ -198,6 +198,8 @@ export type Data = {
   units: Record<string, Passage>;
   archive: Passage[];
   openSource: (ref: string, term?: string) => void;
+  activeSource: string;
+  markSource: (ref: string) => void;
   select: (focus: Focus) => void;
   ask: (question: string, mode?: Mode) => void;
   go: (view: View, term?: string) => void;

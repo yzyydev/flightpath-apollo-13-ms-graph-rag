@@ -8,6 +8,8 @@ Start the [local app](../README.md#run-it). The **Guided tour** on the home scre
 
 Select **How did duct tape save lives?** The highlighted links show that the tape helped build an adapter called the mailbox. Lithium hydroxide inside the filters removed the carbon dioxide.
 
+Hover or focus a numbered citation to light up the matching passage on the graph. The same number can support two sentences. **Fit graph** shows the network around the answer. **Focus selection** frames the highlighted links again.
+
 ![A Local answer highlighting the mailbox, gray tape, scrubbers and carbon dioxide](answer.jpg)
 
 Open **A5934** in Sources under the answer. NASA’s transcript says **gray tape**. This demo maps the phrase “duct tape” to the same entity. Close the passage, expand the sources list and open **B7367**. The Review Board reports that carbon dioxide partial pressure dropped from 7.5 to about 0.1 mm Hg.

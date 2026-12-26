@@ -51,9 +51,18 @@
   stroke: #dbe8ff;
   stroke-width: 2px;
 }
-.source-dot:hover circle:last-child {
+.source-dot:hover circle:last-of-type,
+.source-dot.matched circle:last-of-type {
   stroke: white;
-  stroke-width: 2;
+  stroke-width: 2px;
+  vector-effect: non-scaling-stroke;
+}
+.source-dot.matched circle:last-of-type {
+  fill: #ff955d;
+  filter: drop-shadow(0 0 4px #ff7b42);
+}
+.source-dot.matched text {
+  fill: #21130e;
 }
 .graph-label {
   fill: #e2e7f2;

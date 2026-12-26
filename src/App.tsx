@@ -189,8 +189,10 @@ export default function App({ graph }: { graph: Graph }) {
   const [pending, wait] = useState(false);
   const [error, setError] = useState("");
   const [reader, setReader] = useState("");
+  const [activeSource, markSource] = useState("");
   const [highlight, setHighlight] = useState("");
   function openSource(uid: string, term = "") {
+    markSource("");
     setReader(uid);
     setHighlight(term);
   }
@@ -251,6 +253,7 @@ export default function App({ graph }: { graph: Graph }) {
     main.current?.scrollTo(0, 0);
   }, [view]);
   function clear() {
+    markSource("");
     request.current?.abort();
     wait(false);
     setAnswer(null);
@@ -364,6 +367,8 @@ export default function App({ graph }: { graph: Graph }) {
         units,
         archive,
         openSource,
+        activeSource,
+        markSource,
         select,
         ask,
         go,

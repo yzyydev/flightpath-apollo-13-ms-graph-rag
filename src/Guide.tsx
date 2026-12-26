@@ -346,10 +346,12 @@ export function Guide() {
               The colored circles represent people, spacecraft, systems, events
               and places. The largest icons mark landmarks. The small dots
               attached by thin lines open cited sources. Each shared passage
-              appears once, near one of its entities. The layout is
-              hand-positioned. A line represents a documented relationship. A
-              shortest path can run either way along a link and does not prove
-              causation.
+              appears once, near one of its entities. When an answer follows a
+              link, the bronze numbers match its citations. Use “Fit graph” to
+              see the whole network or “Focus selection” to zoom back in. The
+              layout is hand-positioned. A line represents a documented
+              relationship. A shortest path can run either way along a link and
+              does not prove causation.
             </p>
           </details>
           <details>

@@ -1,6 +1,37 @@
 import { type Edge, type Graph, type Category, other } from "./model";
 
 export type Point = { x: number; y: number };
+export type Camera = Point & { k: number };
+export const home: Camera = { x: 0, y: 0, k: 1 };
+
+// Keep a compact investigation in view while retaining the surrounding network.
+// The frame is independent of hover and manual pan. Leave the controls clear.
+export function framePoints(
+  points: Point[],
+  width: number,
+  height: number,
+): Camera {
+  if (!points.length || width <= 0 || height <= 0) return home;
+  const xs = points.map((p) => p.x),
+    ys = points.map((p) => p.y);
+  const left = Math.min(...xs),
+    right = Math.max(...xs);
+  const top = Math.min(...ys),
+    bottom = Math.max(...ys);
+  const small = width < 640;
+  const k = Math.min(
+    small ? 2.45 : 2.05,
+    (width - (small ? 160 : 245)) / Math.max(1, right - left),
+    (height - (small ? 200 : 290)) / Math.max(1, bottom - top),
+  );
+  if (k < 1.04) return home;
+  return {
+    x: (width - (left + right) * k) / 2 - (small ? 10 : 0),
+    y: (height - (top + bottom) * k) / 2 - 7,
+    k,
+  };
+}
+
 export type Placement = [x: number, y: number, r: number, priority?: number];
 // Fixed landmarks keep the map legible and preserve spatial memory when a
 // question, selection or filter changes. Connections come from the index.
@@ -197,3 +228,69 @@ export const stars = (() => {
     opacity: 0.1 + 0.48 * rand(),
   }));
 })();
+
+// A passage can support several edges. Show it once next to a link used by the
+// answer, even when its usual home in the full graph is several hops away.
+export function positionCitations(
+  ids: string[],
+  links: Edge[],
+  nodes: (Point & { id: string; r: number })[],
+  cam: Camera,
+  width: number,
+  height: number,
+) {
+  const placements = new Map<string, Point & { parent: string }>();
+  const compact = width < 640;
+  const scale = cam.k;
+  const selected = new Set(links.flatMap((e) => [e.source, e.target]));
+  for (const id of ids) {
+    const parents = new Set(
+      links
+        .filter((e) => e.refs.includes(id))
+        .flatMap((e) => [e.source, e.target]),
+    );
+    let cost = Infinity;
+    let best;
+    for (const anchor of nodes.filter((n) => parents.has(n.id))) {
+      // Prefer space above the entity. The first label candidate is below it.
+      for (let i = 0; i < 32; i++) {
+        const angle = (((i % 16) - 4) * Math.PI) / 8;
+        const distance =
+          anchor.r + ((compact ? 30 : 53) + 26 * Math.floor(i / 16)) / scale;
+        const x = anchor.x + distance * Math.cos(angle);
+        const y = anchor.y + distance * Math.sin(angle);
+        const px = x * scale + cam.x,
+          py = y * scale + cam.y;
+        const outside =
+          px < 14 ||
+          px > width - (compact ? 55 : 78) ||
+          py < (compact ? 64 : 84) ||
+          py > height - (compact ? 59 : 82);
+        let score =
+          (outside ? 500 : 0) + Math.floor(i / 16) * 5 + Math.sin(angle);
+        for (const n of nodes) {
+          const gap = Math.hypot(n.x - x, n.y - y) * scale - n.r * scale;
+          if (gap < 16) score += selected.has(n.id) ? 140 : 7;
+          if (
+            selected.has(n.id) &&
+            Math.abs(n.x - x) * scale < 51 &&
+            Math.abs(n.y + n.r + 15 / scale - y) * scale < 22
+          )
+            score += 12;
+        }
+        for (const p of placements.values()) {
+          const gap = Math.hypot(p.x - x, p.y - y) * scale;
+          if (gap < 25) score += 200;
+          if (gap < 38) score += 4;
+          if (p.parent === anchor.id) score += 2;
+        }
+        if (score < cost) {
+          best = { x, y, parent: anchor.id };
+          cost = score;
+        }
+      }
+    }
+    if (best) placements.set(id, best);
+  }
+  return placements;
+}

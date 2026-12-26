@@ -17,6 +17,7 @@ import {
   Earth,
   Expand,
   Flame,
+  LocateFixed,
   GitFork,
   Headphones,
   MapPin,
@@ -41,6 +42,7 @@ import {
 import {
   categories,
   kinds,
+  unique,
   useMission,
   type Answer,
   type Category,
@@ -49,16 +51,18 @@ import {
 } from "./model";
 import {
   groupCenters,
+  framePoints,
+  home,
   groupColors,
   lineBetween,
   positions,
+  positionCitations,
   sourcePoints,
   stars,
   type Point,
+  type Camera,
 } from "./layout";
 
-type Camera = { x: number; y: number; k: number };
-const home: Camera = { x: 0, y: 0, k: 1 };
 type Props = {
   focus: Focus;
   answer: Answer | null;
@@ -336,7 +340,8 @@ export function GraphMap({
   pathEdges,
   chooseNode,
 }: Props) {
-  const { graph, nodes, edges, openSource, select } = useMission();
+  const { graph, nodes, edges, openSource, select, activeSource, markSource } =
+    useMission();
   const box = useRef<HTMLDivElement>(null);
   const svg = useRef<SVGSVGElement>(null);
   const input = useRef<HTMLInputElement>(null);
@@ -430,6 +435,36 @@ export function GraphMap({
   );
   const pos = (key: string) =>
     point({ x: positions[key][0], y: positions[key][1] });
+  const framedNodes =
+    focus?.kind === "edge"
+      ? [edges[focus.id].source, edges[focus.id].target]
+      : focus
+        ? []
+        : paths
+          ? pathNodes
+          : (answer?.blocks.flatMap((b) =>
+              b.edge ? [edges[b.edge].source, edges[b.edge].target] : [],
+            ) ?? []);
+  const framed = framePoints(framedNodes.map(pos), w, h);
+  const citationIds =
+    answer && !paths && !focus && framedNodes.length
+      ? unique(answer.blocks.flatMap((block) => block.refs))
+      : [];
+  const badgeRadius = small ? 7.5 : 9.5;
+  const centerSelection = () => {
+    setHover("");
+    setTypes(kinds);
+    move(framed);
+  };
+  const evidence = new Set(
+    focus?.kind === "edge"
+      ? edges[focus.id].refs
+      : focus?.kind === "node"
+        ? nodes[focus.id].refs
+        : paths
+          ? pathEdges.flatMap((id) => edges[id].refs)
+          : answer?.blocks.flatMap((b) => b.refs),
+  );
   const radius = (id: string) =>
     (positions[id][2] * unit) / Math.pow(cam.k, 0.28);
   const reset = () => move(home);
@@ -540,6 +575,11 @@ export function GraphMap({
     }
   }, [answer, paths, focus?.kind]);
   useEffect(() => {
+    if (!groups && !paths && focus?.kind !== "node") {
+      move(framed);
+    }
+  }, [answer, paths, focus?.kind, focus?.id, w, h, groups]);
+  useEffect(() => {
     if (
       !groups &&
       current &&
@@ -584,7 +624,27 @@ export function GraphMap({
     };
   }, [popup, full, select]);
   const labels = new Set<string>();
-  const taken: { x: number; y: number; h: number; w: number }[] = [];
+  const labelOffsets = new Map<string, Point>();
+  const markers =
+    showSources && citationIds.length
+      ? positionCitations(
+          citationIds,
+          answer!.blocks.flatMap((b) => (b.edge ? [edges[b.edge]] : [])),
+          graph.nodes
+            .filter((n) => isVisible(n.id))
+            .map((n) => ({ ...pos(n.id), id: n.id, r: radius(n.id) })),
+          cam,
+          w,
+          h,
+        )
+      : new Map<string, Point & { parent: string }>();
+  const diameter = (badgeRadius * 2 + 5) / cam.k;
+  const taken = [...markers.values()].map(({ x, y }) => ({
+    x,
+    y,
+    h: diameter,
+    w: diameter,
+  }));
   const priority = (n: Node) =>
     Number(n.id === hover) * 40 +
     Number(n.id === current) * 25 +
@@ -592,7 +652,13 @@ export function GraphMap({
     (positions[n.id][3] ?? 0);
   const ordered = [...graph.nodes]
     .filter((n) => isVisible(n.id))
-    .sort((a, b) => priority(b) - priority(a));
+    .sort(
+      (a, b) =>
+        priority(b) - priority(a) ||
+        (neighborhood.strong.has(a.id)
+          ? positions[a.id][1] - positions[b.id][1]
+          : 0),
+    );
   // One stop in the Tab order. Move across the map by direction so keyboard
   // users can explore it without stepping through all 65 entities.
   const keyboardTarget = isVisible(roving) ? roving : ordered[0]?.id;
@@ -642,6 +708,69 @@ export function GraphMap({
       w: name.length * fs * 0.56 + 6,
       h: fs + 6,
     };
+    if (
+      neighborhood.strong.has(id) &&
+      (showLabels || id === hover || id === current)
+    ) {
+      const gap = radius(id) + 6 / cam.k;
+      const weak = (key: string) => !neighborhood.strong.has(key);
+      // Try four positions for the few labels that explain the current answer.
+      // A faded neighbor should never suppress a selected entity's label.
+      const options = [
+        { x: 0, y: labelY(id) },
+        { x: 0, y: -gap - fs * 0.1 },
+        { x: gap + label.w / 2, y: fs * 0.32 },
+        { x: -gap - label.w / 2, y: fs * 0.32 },
+      ].map((offset) => {
+        const x = p.x + offset.x,
+          y = p.y + offset.y - fs * 0.32;
+        const outside =
+          (x - label.w / 2) * cam.k + cam.x < 3 ||
+          (x + label.w / 2) * cam.k + cam.x > w - 3 ||
+          (y - label.h / 2) * cam.k + cam.y < top ||
+          (y + label.h / 2) * cam.k + cam.y > h - bottom;
+        const conflicts = taken.filter(
+          (other) =>
+            Math.abs(x - other.x) < (label.w + other.w) / 2 &&
+            Math.abs(y - other.y) < (label.h + other.h) / 2,
+        ).length;
+        const collisions = ordered.reduce((cost, other) => {
+          if (other.id === id) return cost;
+          const loc = pos(other.id);
+          if (
+            Math.abs(loc.x - x) < label.w / 2 + radius(other.id) &&
+            Math.abs(loc.y - y) < label.h / 2 + radius(other.id)
+          )
+            return cost + (weak(other.id) ? 1 : 16);
+          return cost;
+        }, 0);
+        const sourcesUnderLabel =
+          showSources &&
+          sources.some((s) => {
+            if (!evidence.has(s.id) || markers.has(s.id)) return false;
+            const dot = point(s);
+            return (
+              Math.abs(dot.x - x) < label.w / 2 + badgeRadius / cam.k &&
+              Math.abs(dot.y - y) < label.h / 2 + badgeRadius / cam.k
+            );
+          });
+        return {
+          offset,
+          x,
+          y,
+          cost:
+            100 * Number(outside) +
+            24 * conflicts +
+            collisions +
+            5 * Number(sourcesUnderLabel),
+        };
+      });
+      const best = options.sort((a, b) => a.cost - b.cost)[0];
+      taken.push({ ...label, x: best.x, y: best.y });
+      labels.add(id);
+      labelOffsets.set(id, best.offset);
+      continue;
+    }
     if (id !== hover && id !== current) {
       if (showLabels && id === "apollo" && !active) {
         taken.push(label);
@@ -650,7 +779,11 @@ export function GraphMap({
       }
       if (!showLabels) continue;
       if (priority(node) < (cam.k > 1.42 ? 0 : small ? 3 : 1)) continue;
-      if (label.x - label.w / 2 < 1 || label.x + label.w / 2 > w - 2) continue;
+      if (
+        (label.x - label.w / 2) * cam.k + cam.x < 1 ||
+        (label.x + label.w / 2) * cam.k + cam.x > w - 2
+      )
+        continue;
       if (cam.k < 0.82 && priority(node) < 4) continue;
       if (
         taken.some(
@@ -674,6 +807,92 @@ export function GraphMap({
     }
     taken.push(label);
     labels.add(id);
+  }
+  const plottedSources = showSources
+    ? sources.flatMap((s, i) => {
+        const marker = markers.get(s.id);
+        const parent = marker?.parent ?? s.parent;
+        if (!isVisible(parent)) return [];
+        const a = pos(parent),
+          p = marker ?? point(s);
+        const lit = evidence.has(s.id);
+        return [
+          {
+            s,
+            p,
+            lit,
+            color: categories[nodes[parent].type].color,
+            number: marker ? citationIds.indexOf(s.id) + 1 : 0,
+            opacity: lit ? 1 : active ? 0.2 : 0.88,
+            d: lineBetween(a, p, ((i % 3) - 1) * 0.067),
+          },
+        ];
+      })
+    : [];
+  // Ordinary dots go behind the nodes. Numbered citations keep their hit
+  // targets on top, clear of the transparent area around each node icon.
+  function drawSources(numbered: boolean) {
+    if (!showSources || (numbered && !markers.size)) return null;
+    return (
+      <g className="source-layer">
+        {plottedSources.map(({ s, p, lit, color, number, opacity }) => {
+          if (Boolean(number) !== numbered) return null;
+          const highlighted = number && activeSource === s.id;
+          return (
+            <g
+              key={s.id}
+              data-source={s.id}
+              data-citation={number || undefined}
+              opacity={opacity}
+              className={"source-dot" + (highlighted ? " matched" : "")}
+              onMouseEnter={() => number && markSource(s.id)}
+              onMouseLeave={() => number && markSource("")}
+              onClick={() => {
+                if (!drag.current?.moving) openSource(s.id);
+              }}
+            >
+              <title>
+                {(number ? "Citation " + number + " · " : "") +
+                  "Read passage " +
+                  s.id}
+              </title>
+              <circle
+                cx={p.x}
+                cy={p.y}
+                r={number ? 12 / cam.k : Math.max(7, s.r * unit + 4)}
+                fill="transparent"
+              />
+              <circle
+                cx={p.x}
+                cy={p.y}
+                r={
+                  number
+                    ? badgeRadius / cam.k
+                    : (lit ? (small ? 4.5 : 6) : s.r * unit) /
+                      Math.pow(cam.k, 0.53)
+                }
+                fill={number ? "#482719" : color}
+                stroke={number ? "#ff9d67" : lit ? "#fff" : "none"}
+                strokeWidth={number ? 1.15 / cam.k : 1.3}
+              />
+              {number > 0 && (
+                <text
+                  x={p.x}
+                  y={p.y + (small ? 3.25 : 4) / cam.k}
+                  fill="#ffe1ce"
+                  textAnchor="middle"
+                  fontSize={(small ? 9 : 11) / cam.k}
+                  fontWeight={650}
+                  pointerEvents="none"
+                >
+                  {number}
+                </text>
+              )}
+            </g>
+          );
+        })}
+      </g>
+    );
   }
   return (
     <div
@@ -831,54 +1050,17 @@ export function GraphMap({
                   );
                 })}
               </g>
-              {showSources && (
-                <g className="source-layer">
-                  {sources.map((s, i) => {
-                    if (!isVisible(s.parent)) return null;
-                    const a = pos(s.parent),
-                      p = point(s);
-                    const color = categories[s.type].color;
-                    const lit =
-                      (focus?.kind === "node" &&
-                        nodes[focus.id].refs.includes(s.id)) ||
-                      answer?.blocks.some((b) => b.refs.includes(s.id));
-                    return (
-                      <g
-                        key={s.id}
-                        opacity={!active || lit ? 0.88 : 0.2}
-                        className="source-dot"
-                        onClick={() => {
-                          if (!drag.current?.moving) openSource(s.id);
-                        }}
-                      >
-                        <title>{"Read passage " + s.id}</title>
-                        <path
-                          d={lineBetween(a, p, ((i % 3) - 1) * 0.067)}
-                          stroke={color}
-                          strokeWidth=".84"
-                          opacity=".43"
-                          pointerEvents="none"
-                          fill="none"
-                        />
-                        <circle
-                          cx={p.x}
-                          cy={p.y}
-                          r={Math.max(7, s.r * unit + 4)}
-                          fill="transparent"
-                        />
-                        <circle
-                          cx={p.x}
-                          cy={p.y}
-                          r={lit ? 6 : s.r * unit}
-                          fill={color}
-                          stroke={lit ? "#fff" : "none"}
-                          strokeWidth={1.3}
-                        />
-                      </g>
-                    );
-                  })}
-                </g>
-              )}
+              <g pointerEvents="none" fill="none" strokeWidth=".84">
+                {plottedSources.map(({ s, d, color, number, opacity }) => (
+                  <path
+                    key={s.id}
+                    d={d}
+                    stroke={color}
+                    opacity={opacity * (number ? 0.72 : 0.43)}
+                  />
+                ))}
+              </g>
+              {drawSources(false)}
               {ordered
                 .slice()
                 .reverse()
@@ -966,7 +1148,8 @@ export function GraphMap({
                             (id === "apollo" ? " root-label" : "")
                           }
                           fontSize={fontSize(id)}
-                          y={labelY(id)}
+                          x={labelOffsets.get(id)?.x ?? 0}
+                          y={labelOffsets.get(id)?.y ?? labelY(id)}
                         >
                           {name}
                         </text>
@@ -974,6 +1157,7 @@ export function GraphMap({
                     </g>
                   );
                 })}
+              {drawSources(true)}
             </>
           )}
         </g>
@@ -1160,6 +1344,15 @@ export function GraphMap({
         </div>
       </div>
       <div className="map-actions">
+        {!groups && framedNodes.length > 0 && (
+          <button
+            title="Focus selection"
+            aria-label="Focus selection"
+            onClick={centerSelection}
+          >
+            <LocateFixed />
+          </button>
+        )}
         <button
           title={full ? "Exit full screen" : "Expand graph"}
           aria-label={full ? "Exit full screen" : "Expand graph"}

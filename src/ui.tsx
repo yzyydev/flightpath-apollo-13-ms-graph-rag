@@ -115,12 +115,18 @@ export function Citation({
   number?: number;
   highlight?: string;
 }) {
-  const { openSource, units } = useMission();
+  const { openSource, units, activeSource, markSource } = useMission();
   const p = units[uid];
   const info = sources[book(uid)];
   return (
     <button
-      className="citation"
+      className={
+        "citation" + (number && activeSource === uid ? " matched" : "")
+      }
+      onMouseEnter={() => number && markSource(uid)}
+      onMouseLeave={() => number && markSource("")}
+      onFocus={() => number && markSource(uid)}
+      onBlur={() => number && markSource("")}
       aria-label={
         "Open source " + uid + (number ? " · citation " + number : "")
       }

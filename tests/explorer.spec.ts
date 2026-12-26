@@ -1,7 +1,15 @@
 import { test, expect, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { events } from "../src/events";
-import { pathBetween, through, positions, sourcePoints } from "../src/layout";
+import {
+  framePoints,
+  home,
+  pathBetween,
+  through,
+  positions,
+  sourcePoints,
+  positionCitations,
+} from "../src/layout";
 import { seconds, type Answer, type Graph, type Passage } from "../src/model";
 import { readFileSync } from "node:fs";
 
@@ -56,6 +64,31 @@ test("all dates, timeline quotations and plotted records resolve", () => {
     expect(graph.nodes.find((n) => n.id === dot.parent)?.refs).toContain(
       dot.id,
     );
+});
+
+test("selection framing and source anchors are valid for every graph edge", () => {
+  expect(framePoints([], 390, 400)).toEqual(home);
+  expect(framePoints([{ x: 0, y: 0 }], 0, 0)).toEqual(home);
+  const nodes = graph.nodes.map(({ id }) => {
+    const [x, y, r] = positions[id];
+    return { id, x, y: y + 72, r };
+  });
+  for (const edge of graph.edges) {
+    const endpoints = nodes.filter((n) =>
+      [edge.source, edge.target].includes(n.id),
+    );
+    const cam = framePoints(endpoints, 1000, 840);
+    const markers = positionCitations(edge.refs, [edge], nodes, cam, 1000, 840);
+    expect([...markers.keys()]).toEqual(edge.refs);
+    for (const point of [...endpoints, ...markers.values()]) {
+      const x = cam.x + point.x * cam.k,
+        y = cam.y + point.y * cam.k;
+      if (x < 0 || x > 1000 || y < 0 || y > 840 || !Number.isFinite(x + y))
+        throw new Error("Unreachable selection " + edge.id);
+    }
+    for (const { parent } of markers.values())
+      expect([edge.source, edge.target]).toContain(parent);
+  }
 });
 
 test("all 4,225 path selections form valid shortest undirected paths", () => {
@@ -136,6 +169,63 @@ test.describe("interactive explorer", () => {
     await page.keyboard.press("Enter");
     await expect(page.locator(".node-info h2")).toHaveText("Gray tape");
     await expect(page.locator(".wide-map")).toHaveCount(0);
+  });
+
+  test("focus, fit and numbered evidence connect a graph answer to the same sources on narrow screens", async ({
+    page,
+  }) => {
+    const scene = page.locator(".map > g").first();
+    await ask(page, tape);
+    const markers = page.locator(".source-dot[data-citation]");
+    await expect(markers).toHaveCount(7);
+    const initial = "translate(0 0) scale(1)";
+    await expect(scene).not.toHaveAttribute("transform", initial);
+    const selection = await scene.getAttribute("transform");
+    await button(page, "Fit graph").click();
+    await expect(scene).toHaveAttribute("transform", initial);
+    await button(page, "Focus selection").click();
+    await expect(scene).toHaveAttribute("transform", selection!);
+    const source = page.locator('.source-dot[data-source="B7367"]');
+    const citation = page.getByRole("button", { name: /Open source B7367/ });
+    await expect(source.locator("text")).toHaveText(
+      (await citation.innerText()).trim(),
+    );
+    await citation.focus();
+    await expect(source).toHaveClass(/matched/);
+    await source.locator("circle:last-of-type").hover();
+    await expect(citation).toHaveClass(/matched/);
+    await source.locator("circle:last-of-type").click();
+    await expect(page.locator(".reader .ref-code")).toHaveText("B7367");
+    await page.keyboard.press("Escape");
+    await ask(page, "How did the crew get home?");
+    await expect(markers).toHaveCount(10);
+    for (const width of [1440, 390, 320]) {
+      await page.setViewportSize({ width, height: 820 });
+      await page.mouse.move(1, 1);
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await expect
+        .poll(() =>
+          markers.evaluateAll((groups) =>
+            groups
+              .filter((g) => {
+                const c = g
+                  .querySelector("circle:last-of-type")!
+                  .getBoundingClientRect();
+                return (
+                  document
+                    .elementFromPoint(c.x + c.width / 2, c.y + c.height / 2)
+                    ?.closest("[data-citation]") !== g
+                );
+              })
+              .map((g) => g.getAttribute("data-source")),
+          ),
+        )
+        .toEqual([]);
+      await expect(page.locator('.map-node[opacity="1"] text')).toHaveCount(7);
+    }
+    await button(page, "New question").click();
+    await expect(markers).toHaveCount(0);
+    await expect(scene).toHaveAttribute("transform", initial);
   });
 
   test("question, cited report, neighboring records and local history", async ({
