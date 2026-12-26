@@ -1,0 +1,3372 @@
+{
+  "version": "3.3.0",
+  "nodes": [
+    {
+      "id": "apollo",
+      "type": "event",
+      "name": "Apollo 13",
+      "aliases": "mission,flight,rescue,apollo xiii",
+      "description": "The third planned lunar landing became a rescue mission. All three astronauts came home on April 17, 1970.",
+      "refs": [
+        "B4490",
+        "B4593",
+        "B3797",
+        "B3855",
+        "B7552",
+        "B3907",
+        "A1",
+        "B4465",
+        "B7487",
+        "B3889",
+        "B3600",
+        "A2543",
+        "B7186",
+        "B7284",
+        "B4621",
+        "A2197",
+        "B4633",
+        "B4041",
+        "A10869"
+      ],
+      "degree": 11
+    },
+    {
+      "id": "lovell",
+      "type": "people",
+      "name": "Jim Lovell",
+      "aliases": "james lovell,commander,cdr,jim",
+      "description": "Mission commander. He reported the electrical warning to Houston and spotted gas venting outside.",
+      "refs": [
+        "B4490",
+        "B4593",
+        "A2543",
+        "B5238",
+        "A2197",
+        "A2239"
+      ],
+      "degree": 5
+    },
+    {
+      "id": "haise",
+      "type": "people",
+      "name": "Fred Haise",
+      "aliases": "lunar module pilot,lmp,fred",
+      "description": "Lunar module pilot. He checked out Aquarius before the accident and helped bring it back to life afterward.",
+      "refs": [
+        "B4490",
+        "B4593",
+        "A2543",
+        "B5238",
+        "A2197"
+      ],
+      "degree": 5
+    },
+    {
+      "id": "swigert",
+      "type": "people",
+      "name": "Jack Swigert",
+      "aliases": "john swigert,command module pilot,cmp,jack",
+      "description": "Command module pilot. He joined the prime crew shortly before launch and flew home in Odyssey.",
+      "refs": [
+        "B4490",
+        "A823",
+        "A829",
+        "B5238",
+        "A2190",
+        "B4621",
+        "A9795",
+        "B5328",
+        "A5995"
+      ],
+      "degree": 8
+    },
+    {
+      "id": "mattingly",
+      "type": "people",
+      "name": "Ken Mattingly",
+      "aliases": "thomas mattingly,mattingly",
+      "description": "The original command module pilot. His lack of immunity to rubella prompted a late crew change.",
+      "refs": [
+        "B4490"
+      ],
+      "degree": 2
+    },
+    {
+      "id": "duke",
+      "type": "people",
+      "name": "Charlie Duke",
+      "aliases": "charles duke,rubella,measles",
+      "description": "A backup astronaut whose illness triggered immunity checks for the prime crew.",
+      "refs": [
+        "B4490"
+      ],
+      "degree": 1
+    },
+    {
+      "id": "ground",
+      "type": "people",
+      "name": "Mission Control",
+      "aliases": "mcc,houston,ground control,controllers",
+      "description": "Teams in Houston interpreted live data, developed procedures and relayed them to the spacecraft.",
+      "refs": [
+        "B3797",
+        "B3855",
+        "B7552",
+        "A2197",
+        "A2543",
+        "F3130",
+        "F850",
+        "F6341",
+        "B7263",
+        "F3466",
+        "B7591",
+        "B4024",
+        "B6952",
+        "B6963",
+        "A2239",
+        "B7198",
+        "B7210",
+        "A9390",
+        "A9399",
+        "B7315",
+        "B5254",
+        "B7119",
+        "B7526",
+        "B7602"
+      ],
+      "degree": 12
+    },
+    {
+      "id": "capcom",
+      "type": "people",
+      "name": "CAPCOM",
+      "aliases": "capsule communicator,cc,radio",
+      "description": "The voice linking flight controllers with the crew over the air-to-ground radio loop.",
+      "refs": [
+        "A823",
+        "A829",
+        "A2197",
+        "A2543",
+        "F3130",
+        "A2190",
+        "A5032",
+        "A5934"
+      ],
+      "degree": 5
+    },
+    {
+      "id": "director",
+      "type": "people",
+      "name": "Flight Director",
+      "aliases": "flight,flight controllers",
+      "description": "The person coordinating specialists on the ground. Several directors worked in shifts.",
+      "refs": [
+        "F3130",
+        "F850",
+        "F6341",
+        "F3466",
+        "F3093"
+      ],
+      "degree": 5
+    },
+    {
+      "id": "eecom",
+      "type": "people",
+      "name": "EECOM",
+      "aliases": "electrical controller,consumables",
+      "description": "The console tracking command and service module power and consumables, including oxygen.",
+      "refs": [
+        "F3130",
+        "F3466"
+      ],
+      "degree": 2
+    },
+    {
+      "id": "telmu",
+      "type": "people",
+      "name": "TELMU",
+      "aliases": "lunar module controller,systems specialists",
+      "description": "The console covering lunar module electrical and environmental systems.",
+      "refs": [
+        "F3093",
+        "F3466",
+        "B7263"
+      ],
+      "degree": 3
+    },
+    {
+      "id": "board",
+      "type": "people",
+      "name": "Review Board",
+      "aliases": "investigators,nasa,investigation,lessons",
+      "description": "NASA investigators who reconstructed the accident and recommended design and procedure changes.",
+      "refs": [
+        "B4280",
+        "B4296",
+        "B5623",
+        "B5753",
+        "B7681",
+        "B7694",
+        "B7704",
+        "B7713",
+        "B7723"
+      ],
+      "degree": 5
+    },
+    {
+      "id": "engineers",
+      "type": "people",
+      "name": "Ground engineers",
+      "aliases": "engineers,msc,simulator,backup crew",
+      "description": "Support teams tested improvised procedures and equipment against the hardware available to the crew.",
+      "refs": [
+        "B7591",
+        "B4024",
+        "B7354",
+        "A5032"
+      ],
+      "degree": 3
+    },
+    {
+      "id": "odyssey",
+      "type": "craft",
+      "name": "Odyssey",
+      "aliases": "command module,cm,capsule,csm",
+      "description": "The command module carried the crew at launch and was the only part of the spacecraft designed to bring them through reentry.",
+      "refs": [
+        "B5238",
+        "B4490",
+        "B3938",
+        "B3600",
+        "A10696",
+        "A2543",
+        "B3498",
+        "B4645",
+        "B5281",
+        "B5328",
+        "B7446",
+        "B7474",
+        "A5934",
+        "B4032",
+        "B7526"
+      ],
+      "degree": 10
+    },
+    {
+      "id": "aquarius",
+      "type": "craft",
+      "name": "Aquarius",
+      "aliases": "lunar module,lm,lem,lander,lifeboat",
+      "description": "The two-person lunar lander supplied power, oxygen and propulsion for the three-person rescue.",
+      "refs": [
+        "A2543",
+        "B4490",
+        "F850",
+        "B3938",
+        "B3600",
+        "B5238",
+        "B7186",
+        "B7284",
+        "B3663",
+        "B3674",
+        "B3684",
+        "B5281",
+        "B4645",
+        "B5328",
+        "B3732",
+        "B7315",
+        "B7324",
+        "B7461",
+        "B7343",
+        "B7379",
+        "B7723",
+        "A10728",
+        "A10818"
+      ],
+      "degree": 16
+    },
+    {
+      "id": "service",
+      "type": "craft",
+      "name": "Service module",
+      "aliases": "sm,damaged module",
+      "description": "The section behind the command module carried the cryogenic tanks, fuel cells and main engine.",
+      "refs": [
+        "B3498",
+        "B3534",
+        "B7087",
+        "B5306",
+        "B4032",
+        "A10256"
+      ],
+      "degree": 5
+    },
+    {
+      "id": "saturn",
+      "type": "craft",
+      "name": "Saturn V",
+      "aliases": "rocket,booster,saturn 5",
+      "description": "The three-stage launch vehicle that sent Apollo 13 toward the Moon.",
+      "refs": [
+        "B3907",
+        "B3385",
+        "B4523",
+        "B4516"
+      ],
+      "degree": 3
+    },
+    {
+      "id": "sivb",
+      "type": "craft",
+      "name": "S-IVB",
+      "aliases": "third stage,saturn ivb",
+      "description": "The upper stage of Saturn V. After separation it was aimed at the Moon for a seismic experiment.",
+      "refs": [
+        "B3385",
+        "B4523",
+        "B4547",
+        "A5680",
+        "B3938"
+      ],
+      "degree": 3
+    },
+    {
+      "id": "iwo",
+      "type": "craft",
+      "name": "USS Iwo Jima",
+      "aliases": "recovery ship,carrier,helicopter",
+      "description": "The U.S. Navy recovery carrier that took the crew aboard after splashdown.",
+      "refs": [
+        "B4041",
+        "A10869",
+        "B5316"
+      ],
+      "degree": 2
+    },
+    {
+      "id": "descent",
+      "type": "craft",
+      "name": "Descent stage",
+      "aliases": "dps,descent engine,descent propulsion",
+      "description": "The lower half of Aquarius. Its throttleable rocket engine provided the major burns for the trip home.",
+      "refs": [
+        "B3674",
+        "B3684",
+        "B3993",
+        "A3128",
+        "B7508",
+        "B5306",
+        "B4002",
+        "B4013",
+        "B7517"
+      ],
+      "degree": 5
+    },
+    {
+      "id": "tunnel",
+      "type": "craft",
+      "name": "Docking tunnel",
+      "aliases": "hatch,docking port",
+      "description": "The passage between the crew compartments of Odyssey and Aquarius.",
+      "refs": [
+        "B5238",
+        "B4490",
+        "A2543",
+        "A10696"
+      ],
+      "degree": 3
+    },
+    {
+      "id": "bay",
+      "type": "craft",
+      "name": "Bay 4",
+      "aliases": "panel,sector four,sector 4",
+      "description": "Part of the service module that housed the oxygen tanks and fuel cells. Its outer panel was lost.",
+      "refs": [
+        "B3534",
+        "B4633",
+        "B5722",
+        "A10256"
+      ],
+      "degree": 4
+    },
+    {
+      "id": "tank2",
+      "type": "system",
+      "name": "Oxygen tank 2",
+      "aliases": "o2 tank 2,oxygen tank no. 2,tank two,cryo tank",
+      "description": "The service module tank at the center of the accident. Combustion inside it caused its failure.",
+      "refs": [
+        "F3466",
+        "B3534",
+        "B4633",
+        "B5868",
+        "B5930",
+        "B7681",
+        "B7694",
+        "B4581",
+        "A1932",
+        "B5794",
+        "B5611",
+        "B5623",
+        "B5228",
+        "B5178",
+        "B4135"
+      ],
+      "degree": 10
+    },
+    {
+      "id": "tank1",
+      "type": "system",
+      "name": "Oxygen tank 1",
+      "aliases": "o2 tank 1,tank one",
+      "description": "The other cryogenic oxygen tank in the service module. Its supply slowly leaked away.",
+      "refs": [
+        "B4633",
+        "B5178",
+        "B5271",
+        "A2239",
+        "B7186",
+        "B7198"
+      ],
+      "degree": 4
+    },
+    {
+      "id": "fans",
+      "type": "system",
+      "name": "Stirring fans",
+      "aliases": "cryo stir,fan motors,stir the tanks",
+      "description": "Electric fans mixed oxygen inside each tank to help the crew measure the quantity and manage pressure.",
+      "refs": [
+        "B5623",
+        "B5640",
+        "B5794",
+        "B4581",
+        "A2190",
+        "B4621"
+      ],
+      "degree": 3
+    },
+    {
+      "id": "gauge",
+      "type": "system",
+      "name": "Quantity gauge",
+      "aliases": "sensor,gage,indicator,quantity probe",
+      "description": "The instrument that reported how much oxygen was in tank 2. It had already gone off scale before the accident.",
+      "refs": [
+        "B4581",
+        "A1932",
+        "B6952",
+        "B6963"
+      ],
+      "degree": 2
+    },
+    {
+      "id": "heater",
+      "type": "system",
+      "name": "Tank heaters",
+      "aliases": "heaters,heater assembly",
+      "description": "Electric heaters usually helped maintain tank pressure. On the launch pad they were used for hours to empty tank 2.",
+      "refs": [
+        "B5868",
+        "B5833",
+        "B5845",
+        "B5632",
+        "B5623"
+      ],
+      "degree": 3
+    },
+    {
+      "id": "switches",
+      "type": "system",
+      "name": "Thermostats",
+      "aliases": "thermostatic switches,65 volt,switch",
+      "description": "Protective switches on the heaters that failed to interrupt the higher ground voltage.",
+      "refs": [
+        "B5833",
+        "B5845",
+        "B5632",
+        "B5884",
+        "B5913",
+        "B5923"
+      ],
+      "degree": 3
+    },
+    {
+      "id": "wiring",
+      "type": "system",
+      "name": "Fan wiring",
+      "aliases": "teflon,insulation,short circuit,electrical arc",
+      "description": "Wires inside oxygen tank 2. The Board identified damaged insulation and arcing here as the most likely source of ignition.",
+      "refs": [
+        "B5913",
+        "B5923",
+        "B5632",
+        "B5623",
+        "B5640",
+        "B5753"
+      ],
+      "degree": 4
+    },
+    {
+      "id": "cells",
+      "type": "system",
+      "name": "Fuel cells",
+      "aliases": "fuel cell,hydrogen,electricity,power generation",
+      "description": "Three units in the service module that used hydrogen and oxygen to supply electricity.",
+      "refs": [
+        "B3534",
+        "B4633",
+        "B5216",
+        "B4645",
+        "B7119"
+      ],
+      "degree": 5
+    },
+    {
+      "id": "bus",
+      "type": "system",
+      "name": "Main Bus B",
+      "aliases": "bus b,undervolt,voltage alarm,electrical bus",
+      "description": "One of two main electrical distribution lines. A low voltage warning was an early sign of trouble.",
+      "refs": [
+        "A2197",
+        "B5238",
+        "B4490",
+        "B5216"
+      ],
+      "degree": 3
+    },
+    {
+      "id": "alarm",
+      "type": "system",
+      "name": "Master alarm",
+      "aliases": "warning,caution and warning",
+      "description": "The spacecraft alarm that alerted the crew to trouble on the electrical bus.",
+      "refs": [
+        "B7704",
+        "B7713",
+        "B7723",
+        "B4621",
+        "A2197",
+        "B5238",
+        "B5228"
+      ],
+      "degree": 5
+    },
+    {
+      "id": "batteries",
+      "type": "system",
+      "name": "Entry batteries",
+      "aliases": "batteries,charge,battery a,battery b",
+      "description": "The command module’s reserve power for reentry. Using it early reduced the margin for landing.",
+      "refs": [
+        "B7119",
+        "B7446",
+        "B7474",
+        "B7461",
+        "B5328"
+      ],
+      "degree": 4
+    },
+    {
+      "id": "umbilical",
+      "type": "system",
+      "name": "Power cable",
+      "aliases": "umbilical,transfer cable",
+      "description": "An electrical connection between the command and lunar modules, used in reverse during the rescue.",
+      "refs": [
+        "B7461",
+        "B7474"
+      ],
+      "degree": 2
+    },
+    {
+      "id": "power",
+      "type": "system",
+      "name": "Electrical power",
+      "aliases": "amps,amp hours,electric power,energy",
+      "description": "A limited resource shared among communications, guidance, heating and life support.",
+      "refs": [
+        "B5216",
+        "B7119",
+        "B3732",
+        "B5328",
+        "B7296",
+        "F6341",
+        "B7446"
+      ],
+      "degree": 4
+    },
+    {
+      "id": "water",
+      "type": "system",
+      "name": "Water",
+      "aliases": "coolant,drinking water,potable water",
+      "description": "The crew needed water to drink. Spacecraft systems also needed it to remove heat.",
+      "refs": [
+        "B5328",
+        "B7296",
+        "A9390",
+        "A9399",
+        "B7315",
+        "B7324",
+        "B7537",
+        "B7508"
+      ],
+      "degree": 4
+    },
+    {
+      "id": "oxygen",
+      "type": "system",
+      "name": "Oxygen",
+      "aliases": "breathing air,o2,oxygen supply",
+      "description": "Needed both by the crew to breathe and by Odyssey’s fuel cells to produce electricity.",
+      "refs": [
+        "B3534",
+        "B4645",
+        "B5271",
+        "B7186",
+        "B4135",
+        "B5328"
+      ],
+      "degree": 4
+    },
+    {
+      "id": "co2",
+      "type": "system",
+      "name": "Carbon dioxide",
+      "aliases": "co2,carbon dioxide buildup,co₂",
+      "description": "A waste gas in the crew’s breath. If cabin filters could no longer absorb it, levels would rise.",
+      "refs": [
+        "B7284",
+        "B7343",
+        "B7354",
+        "B7367",
+        "A7597"
+      ],
+      "degree": 3
+    },
+    {
+      "id": "filter",
+      "type": "system",
+      "name": "CO₂ scrubbers",
+      "aliases": "cartridges,lithium hydroxide,lioh,canister,filters",
+      "description": "Cartridges containing lithium hydroxide that removed carbon dioxide from the cabin air.",
+      "refs": [
+        "B7343",
+        "B7354",
+        "B5328",
+        "A5934"
+      ],
+      "degree": 3
+    },
+    {
+      "id": "tape",
+      "type": "system",
+      "name": "Gray tape",
+      "aliases": "duct tape,grey tape,tape",
+      "description": "Part of the improvised adapter built with canisters, bags and a cardboard cue card.",
+      "refs": [
+        "A5934",
+        "A5995",
+        "A6017",
+        "B4490"
+      ],
+      "degree": 2
+    },
+    {
+      "id": "guidance",
+      "type": "system",
+      "name": "Guidance",
+      "aliases": "alignment,platform,imu,navigation,computer",
+      "description": "The systems that established the spacecraft’s orientation and helped point the engines.",
+      "refs": [
+        "B7210",
+        "B5281",
+        "B4002"
+      ],
+      "degree": 2
+    },
+    {
+      "id": "rcs",
+      "type": "system",
+      "name": "Thrusters",
+      "aliases": "rcs,reaction control system,jets",
+      "description": "Small engines for controlling orientation and making fine changes in velocity.",
+      "refs": [
+        "B3534",
+        "B7087",
+        "B7517",
+        "B4032"
+      ],
+      "degree": 2
+    },
+    {
+      "id": "chutes",
+      "type": "system",
+      "name": "Parachutes",
+      "aliases": "chutes,drogue",
+      "description": "Drogue and main parachutes slowed the command module before it touched the Pacific.",
+      "refs": [
+        "B4041",
+        "A10857",
+        "A10869"
+      ],
+      "degree": 2
+    },
+    {
+      "id": "launch",
+      "type": "event",
+      "name": "Launch",
+      "aliases": "liftoff,takeoff,april 11",
+      "description": "Saturn V lifted off on April 11, 1970. Its second-stage center engine stopped early.",
+      "refs": [
+        "B3907",
+        "A1",
+        "B3385"
+      ],
+      "degree": 3
+    },
+    {
+      "id": "docking",
+      "type": "event",
+      "name": "Docking",
+      "aliases": "transposition,dock",
+      "description": "After leaving Earth orbit, the command and service modules turned around and joined the lander.",
+      "refs": [
+        "B3938",
+        "B3600"
+      ],
+      "degree": 3
+    },
+    {
+      "id": "test",
+      "type": "event",
+      "name": "Ground test",
+      "aliases": "detanking,preflight,draining,ground power",
+      "description": "A countdown demonstration exposed trouble draining oxygen tank 2. A special procedure followed.",
+      "refs": [
+        "B4320",
+        "B4328",
+        "B5868",
+        "B4280",
+        "B4296",
+        "B5930",
+        "B5632",
+        "B5845",
+        "B5884"
+      ],
+      "degree": 5
+    },
+    {
+      "id": "stir",
+      "type": "event",
+      "name": "Tank stir",
+      "aliases": "stirring,cryo,stir up",
+      "description": "At 055:52:58 Houston asked the crew to mix the contents of the cryogenic tanks.",
+      "refs": [
+        "A2190",
+        "B4621",
+        "B4490",
+        "B5623"
+      ],
+      "degree": 4
+    },
+    {
+      "id": "accident",
+      "type": "event",
+      "name": "Explosion",
+      "aliases": "explosion,bang,accident,rupture,failure,emergency,disaster",
+      "description": "Just under 56 hours into the mission, a bang and an electrical warning marked a serious failure in the service module.",
+      "refs": [
+        "B4621",
+        "B5623",
+        "B5611",
+        "B4633",
+        "A2197",
+        "B5722",
+        "A10256",
+        "B5216",
+        "B3984",
+        "B5561",
+        "B7487"
+      ],
+      "degree": 7
+    },
+    {
+      "id": "vent",
+      "type": "event",
+      "name": "Gas venting",
+      "aliases": "leak,vent,escaping gas",
+      "description": "Lovell reported seeing gas flowing out into space as the crew and Houston tried to make sense of the readings.",
+      "refs": [
+        "B5271",
+        "A2239"
+      ],
+      "degree": 3
+    },
+    {
+      "id": "abort",
+      "type": "event",
+      "name": "Mission abort",
+      "aliases": "aborted,cancelled,moon landing",
+      "description": "A landing was no longer possible. The new goal was a safe return with very little power.",
+      "refs": [
+        "B3984",
+        "B5561",
+        "B7487",
+        "B4465",
+        "B7186",
+        "B7498"
+      ],
+      "degree": 4
+    },
+    {
+      "id": "activation",
+      "type": "event",
+      "name": "LM activation",
+      "aliases": "power up,activate,lifeboat,transfer",
+      "description": "Houston shortened the checklist to turn the lander into a working refuge before oxygen ran out in the service module.",
+      "refs": [
+        "F3093",
+        "B3984",
+        "B7186",
+        "B5271",
+        "B7198",
+        "B7210",
+        "B5281",
+        "A2543"
+      ],
+      "degree": 7
+    },
+    {
+      "id": "shutdown",
+      "type": "event",
+      "name": "Power down",
+      "aliases": "shutdown,powerdown,conserve,conservation,rationing",
+      "description": "Equipment was switched off to save electrical power, reduce waste heat and cut cooling water use.",
+      "refs": [
+        "B5281",
+        "B7198",
+        "B4645",
+        "B5328",
+        "B7296",
+        "F6341",
+        "A9795",
+        "B5254",
+        "B7119"
+      ],
+      "degree": 6
+    },
+    {
+      "id": "mailbox",
+      "type": "event",
+      "name": "The mailbox",
+      "aliases": "adapter,mail box,diy,improvised fix,square peg",
+      "description": "A makeshift device that let Aquarius use spare command module cartridges to clean the air.",
+      "refs": [
+        "B7354",
+        "A5032",
+        "A5934",
+        "B5328",
+        "A5995",
+        "A6017",
+        "B7367",
+        "A7597",
+        "B7379"
+      ],
+      "degree": 6
+    },
+    {
+      "id": "return",
+      "type": "event",
+      "name": "Free return",
+      "aliases": "free-return,trajectory,mcc-4,first burn",
+      "description": "A maneuver restored a route around the Moon that would bring the spacecraft back to Earth.",
+      "refs": [
+        "B7498",
+        "B7487",
+        "B4523",
+        "B4566",
+        "B3993",
+        "A3128",
+        "B7508",
+        "B7537",
+        "B7552",
+        "B7526"
+      ],
+      "degree": 6
+    },
+    {
+      "id": "flyby",
+      "type": "event",
+      "name": "Lunar flyby",
+      "aliases": "pericynthion,slingshot,swing around,far side",
+      "description": "The crew flew around the Moon without landing. A major burn followed about two hours later.",
+      "refs": [
+        "B7508",
+        "B7487",
+        "B4002"
+      ],
+      "degree": 2
+    },
+    {
+      "id": "burn",
+      "type": "event",
+      "name": "PC+2 burn",
+      "aliases": "pc plus two,second burn,course correction",
+      "description": "An engine firing at 079:28 shortened the journey and shifted the planned landing to the Pacific.",
+      "refs": [
+        "B4002",
+        "B7508",
+        "B5316",
+        "B7537"
+      ],
+      "degree": 5
+    },
+    {
+      "id": "separation",
+      "type": "event",
+      "name": "Separation",
+      "aliases": "jettison,service module separation",
+      "description": "The crew discarded the damaged service module first and later let go of Aquarius.",
+      "refs": [
+        "B4032",
+        "A10256",
+        "A10728",
+        "A10818",
+        "B4024"
+      ],
+      "degree": 3
+    },
+    {
+      "id": "entry",
+      "type": "event",
+      "name": "Reentry",
+      "aliases": "re-entry,return home,atmosphere,entry",
+      "description": "The crew returned to Odyssey, restored power and entered Earth’s atmosphere in the capsule.",
+      "refs": [
+        "B5328",
+        "B7446",
+        "B7474",
+        "B4013",
+        "B7517",
+        "B4032",
+        "B7591",
+        "B7602",
+        "B7526",
+        "B4024",
+        "B4041",
+        "A10857"
+      ],
+      "degree": 8
+    },
+    {
+      "id": "landing",
+      "type": "event",
+      "name": "Splashdown",
+      "aliases": "landing,recovery,rescue,april 17,survive",
+      "description": "The command module landed safely in the Pacific after 142 hours, 54 minutes and 41 seconds of flight.",
+      "refs": [
+        "A10869",
+        "B4041"
+      ],
+      "degree": 4
+    },
+    {
+      "id": "earth",
+      "type": "place",
+      "name": "Earth",
+      "aliases": "home,earth orbit",
+      "description": "The crew’s destination after the accident. Returning safely required a narrow entry corridor.",
+      "refs": [
+        "B3907",
+        "B4516",
+        "B7508",
+        "B7537",
+        "B7526"
+      ],
+      "degree": 3
+    },
+    {
+      "id": "moon",
+      "type": "place",
+      "name": "Moon",
+      "aliases": "lunar surface,lunar orbit",
+      "description": "The original destination and the turning point on the way home.",
+      "refs": [
+        "B4465",
+        "B7487",
+        "B3889",
+        "B4547",
+        "A5680",
+        "B3663",
+        "B4523",
+        "B4566",
+        "B7508"
+      ],
+      "degree": 6
+    },
+    {
+      "id": "fra",
+      "type": "place",
+      "name": "Fra Mauro",
+      "aliases": "landing site,formation",
+      "description": "The hilly region selected for the mission’s planned landing and scientific exploration.",
+      "refs": [
+        "B4465",
+        "B3889",
+        "B7487"
+      ],
+      "degree": 3
+    },
+    {
+      "id": "kennedy",
+      "type": "place",
+      "name": "Kennedy Space Center",
+      "aliases": "ksc,florida,launch complex 39a,launch pad",
+      "description": "The Florida site of the preflight tests, launch and some simulator work.",
+      "refs": [
+        "B4490",
+        "B7591",
+        "B3907",
+        "B4320",
+        "B4328",
+        "B5868"
+      ],
+      "degree": 4
+    },
+    {
+      "id": "pacific",
+      "type": "place",
+      "name": "Pacific Ocean",
+      "aliases": "mid-pacific,south pacific,recovery zone",
+      "description": "The ocean where the recovery forces waited for the astronauts.",
+      "refs": [
+        "B7508",
+        "B5316",
+        "B4041"
+      ],
+      "degree": 3
+    },
+    {
+      "id": "indian",
+      "type": "place",
+      "name": "Indian Ocean",
+      "aliases": "mauritius",
+      "description": "The projected landing region immediately after the free-return maneuver, before the flight path changed again.",
+      "refs": [
+        "B3993"
+      ],
+      "degree": 1
+    }
+  ],
+  "edges": [
+    {
+      "source": "apollo",
+      "target": "lovell",
+      "weight": 8,
+      "relation": "commanded by",
+      "refs": [
+        "B4490"
+      ],
+      "description": "Jim Lovell commanded Apollo 13. Jack Swigert piloted the command module and Fred Haise piloted the lunar module.",
+      "id": "R1"
+    },
+    {
+      "source": "apollo",
+      "target": "swigert",
+      "weight": 6,
+      "relation": "flew with",
+      "refs": [
+        "B4490"
+      ],
+      "description": "Jack Swigert joined Apollo 13 just before launch. After months with the backup crew, he trained in the simulator for two intensive days with his new crewmates.",
+      "id": "R2"
+    },
+    {
+      "source": "apollo",
+      "target": "haise",
+      "weight": 6,
+      "relation": "flew with",
+      "refs": [
+        "B4490",
+        "B4593"
+      ],
+      "description": "Fred Haise was Apollo 13’s lunar module pilot. He and Lovell checked out the lander only hours before they would need it.",
+      "id": "R3"
+    },
+    {
+      "source": "duke",
+      "target": "mattingly",
+      "weight": 8,
+      "relation": "exposed to rubella",
+      "refs": [
+        "B4490"
+      ],
+      "description": "When backup astronaut Charlie Duke contracted rubella, tests showed that Ken Mattingly lacked immunity. Lovell and Haise were immune.",
+      "id": "R4"
+    },
+    {
+      "source": "mattingly",
+      "target": "swigert",
+      "weight": 9,
+      "relation": "replaced by",
+      "refs": [
+        "B4490"
+      ],
+      "description": "Jack Swigert replaced Ken Mattingly as command module pilot because Mattingly had been exposed to rubella and lacked immunity.",
+      "id": "R5"
+    },
+    {
+      "source": "swigert",
+      "target": "kennedy",
+      "weight": 3,
+      "relation": "trained at",
+      "refs": [
+        "B4490"
+      ],
+      "description": "Swigert’s two days of additional simulator training at Kennedy were meant to help the three astronauts work as a team.",
+      "id": "R6"
+    },
+    {
+      "source": "swigert",
+      "target": "capcom",
+      "weight": 4,
+      "relation": "asked for a tax extension",
+      "refs": [
+        "A823",
+        "A829"
+      ],
+      "description": "When Houston asked about income taxes, Swigert admitted he had not filed his return and needed an extension. The room in Houston erupted in laughter.",
+      "id": "R7"
+    },
+    {
+      "source": "lovell",
+      "target": "haise",
+      "weight": 5,
+      "relation": "inspected the lander with",
+      "refs": [
+        "B4593",
+        "A2543"
+      ],
+      "description": "Lovell and Haise had permission to enter the lunar module for inspection at 053:27. Haise was soon back inside for an emergency communications check.",
+      "id": "R8"
+    },
+    {
+      "source": "haise",
+      "target": "tunnel",
+      "weight": 5,
+      "relation": "was inside",
+      "refs": [
+        "B5238",
+        "B4490"
+      ],
+      "description": "Haise was in the tunnel on his way back to the command module when the crew heard the bang.",
+      "id": "R9"
+    },
+    {
+      "source": "lovell",
+      "target": "odyssey",
+      "weight": 5,
+      "relation": "was aboard",
+      "refs": [
+        "B5238",
+        "B4490"
+      ],
+      "description": "When the master alarm sounded, Lovell was in the lower equipment bay of the command module putting away a television camera.",
+      "id": "R10"
+    },
+    {
+      "source": "swigert",
+      "target": "odyssey",
+      "weight": 8,
+      "relation": "piloted",
+      "refs": [
+        "B4490",
+        "B5238"
+      ],
+      "description": "Swigert was the command module pilot. At the alarm, he moved across the cabin to check the spacecraft’s voltages.",
+      "id": "R11"
+    },
+    {
+      "source": "haise",
+      "target": "aquarius",
+      "weight": 9,
+      "relation": "piloted",
+      "refs": [
+        "A2543",
+        "B4490"
+      ],
+      "description": "Fred Haise piloted Aquarius. Just after 058:00 he called Houston from the lander and heard that his voice was coming through loud and clear.",
+      "id": "R12"
+    },
+    {
+      "source": "ground",
+      "target": "apollo",
+      "weight": 6,
+      "relation": "supported",
+      "refs": [
+        "B3797",
+        "B3855",
+        "B7552"
+      ],
+      "description": "Mission Control in Houston combined crew reports with live measurements. Its targeting and flight planning were essential to bringing Apollo 13 home.",
+      "id": "R13"
+    },
+    {
+      "source": "ground",
+      "target": "capcom",
+      "weight": 9,
+      "relation": "spoke through",
+      "refs": [
+        "A2197",
+        "A2543",
+        "F3130"
+      ],
+      "description": "CAPCOM was the radio link between Houston and the astronauts. The flight director could send an instruction through CAPCOM while other specialists kept working.",
+      "id": "R14"
+    },
+    {
+      "source": "director",
+      "target": "capcom",
+      "weight": 7,
+      "relation": "relayed plans through",
+      "refs": [
+        "F3130"
+      ],
+      "description": "On the internal loop the flight director asked CAPCOM to tell the crew about a possible engine burn after rounding the Moon.",
+      "id": "R15"
+    },
+    {
+      "source": "ground",
+      "target": "director",
+      "weight": 9,
+      "relation": "coordinated by",
+      "refs": [
+        "F850",
+        "F6341"
+      ],
+      "description": "The flight director told controllers to protect the remaining fuel cell and battery power, stabilize the spacecraft and work on longer-term lifeboat plans in parallel.",
+      "id": "R16"
+    },
+    {
+      "source": "director",
+      "target": "eecom",
+      "weight": 8,
+      "relation": "requested estimates from",
+      "refs": [
+        "F3130",
+        "F3466"
+      ],
+      "description": "EECOM gave the flight director short estimates of the time remaining in the oxygen tank and fuel cell. The team had to act while those estimates were changing.",
+      "id": "R17"
+    },
+    {
+      "source": "director",
+      "target": "telmu",
+      "weight": 7,
+      "relation": "consulted",
+      "refs": [
+        "F3093",
+        "F3466"
+      ],
+      "description": "The flight director asked TELMU what it would take to power up communications in the lunar module.",
+      "id": "R18"
+    },
+    {
+      "source": "telmu",
+      "target": "activation",
+      "weight": 6,
+      "relation": "proposed",
+      "refs": [
+        "F3093"
+      ],
+      "description": "At 057:23:11, TELMU discussed using the lunar module as a low-power lifeboat. Some of the possible procedures existed only on the ground.",
+      "id": "R19"
+    },
+    {
+      "source": "telmu",
+      "target": "ground",
+      "weight": 6,
+      "relation": "staffed",
+      "refs": [
+        "B7263",
+        "F3466"
+      ],
+      "description": "Lunar module specialists were already at their consoles for the planned checkout. At another time, assembling a full team could have taken at least 30 minutes.",
+      "id": "R20"
+    },
+    {
+      "source": "eecom",
+      "target": "tank2",
+      "weight": 4,
+      "relation": "assessed",
+      "refs": [
+        "F3466"
+      ],
+      "description": "While some readings were still in doubt, EECOM told the flight director they did not expect to get anything out of oxygen tank 2.",
+      "id": "R21"
+    },
+    {
+      "source": "director",
+      "target": "aquarius",
+      "weight": 4,
+      "relation": "identified as a fallback",
+      "refs": [
+        "F850"
+      ],
+      "description": "At 056:10:45 the flight director reminded the team that the lander was still attached and usable for the trip home. He cautioned against making the problem worse by guessing.",
+      "id": "R22"
+    },
+    {
+      "source": "ground",
+      "target": "engineers",
+      "weight": 8,
+      "relation": "directed",
+      "refs": [
+        "B7591",
+        "B4024"
+      ],
+      "description": "Ground teams developed new procedures for entry and tested them in simulators. The backup crew helped evaluate the steps over the next two days.",
+      "id": "R23"
+    },
+    {
+      "source": "engineers",
+      "target": "kennedy",
+      "weight": 4,
+      "relation": "tested procedures at",
+      "refs": [
+        "B7591"
+      ],
+      "description": "The backup astronauts tested revised entry procedures in simulators at both the Manned Spacecraft Center and Kennedy Space Center.",
+      "id": "R24"
+    },
+    {
+      "source": "apollo",
+      "target": "launch",
+      "weight": 7,
+      "relation": "began with",
+      "refs": [
+        "B3907",
+        "A1"
+      ],
+      "description": "Apollo 13 launched on April 11, 1970, at 2:13 p.m. Eastern Standard Time. Lovell’s first recorded words were “The clock is running.”",
+      "id": "R25"
+    },
+    {
+      "source": "launch",
+      "target": "kennedy",
+      "weight": 9,
+      "relation": "lifted off from",
+      "refs": [
+        "B3907"
+      ],
+      "description": "The launch took place at Launch Complex 39A at Kennedy Space Center in Florida.",
+      "id": "R26"
+    },
+    {
+      "source": "launch",
+      "target": "saturn",
+      "weight": 9,
+      "relation": "powered by",
+      "refs": [
+        "B3907",
+        "B3385"
+      ],
+      "description": "The center engine of the Saturn V second stage cut out about 132 seconds early. The four remaining engines burned longer, and the third stage made up the difference.",
+      "id": "R27"
+    },
+    {
+      "source": "saturn",
+      "target": "sivb",
+      "weight": 8,
+      "relation": "carried",
+      "refs": [
+        "B3385",
+        "B4523"
+      ],
+      "description": "The S-IVB was Saturn V’s third stage. It restarted at 002:35:46 to send Apollo 13 toward the Moon.",
+      "id": "R28"
+    },
+    {
+      "source": "saturn",
+      "target": "earth",
+      "weight": 4,
+      "relation": "reached orbit around",
+      "refs": [
+        "B3907",
+        "B4516"
+      ],
+      "description": "The launch vehicle put the spacecraft in a parking orbit roughly 100 nautical miles above Earth.",
+      "id": "R29"
+    },
+    {
+      "source": "apollo",
+      "target": "moon",
+      "weight": 6,
+      "relation": "aimed for",
+      "refs": [
+        "B4465",
+        "B7487"
+      ],
+      "description": "Apollo 13 was supposed to make the third crewed Moon landing. The accident forced the crew to abandon the landing and find a safe route home.",
+      "id": "R30"
+    },
+    {
+      "source": "moon",
+      "target": "fra",
+      "weight": 9,
+      "relation": "contains",
+      "refs": [
+        "B4465",
+        "B3889"
+      ],
+      "description": "The intended landing site was the Fra Mauro highlands. The astronauts were to collect samples and set up five experiments, including a seismometer.",
+      "id": "R31"
+    },
+    {
+      "source": "apollo",
+      "target": "fra",
+      "weight": 4,
+      "relation": "planned to explore",
+      "refs": [
+        "B3889",
+        "B4465"
+      ],
+      "description": "The plan at Fra Mauro included surveying lunar terrain, collecting material and measuring heat flow below the surface.",
+      "id": "R32"
+    },
+    {
+      "source": "sivb",
+      "target": "moon",
+      "weight": 6,
+      "relation": "struck",
+      "refs": [
+        "B4547",
+        "A5680"
+      ],
+      "description": "One experiment still worked. The discarded S-IVB hit the Moon at 077:56:40, and Apollo 12’s seismometer recorded vibrations for almost four hours.",
+      "id": "R33"
+    },
+    {
+      "source": "sivb",
+      "target": "docking",
+      "weight": 6,
+      "relation": "released the stack after",
+      "refs": [
+        "B3938"
+      ],
+      "description": "Television showed the command and service modules docking with the lunar module, then the joined spacecraft leaving the S-IVB around 004:01.",
+      "id": "R34"
+    },
+    {
+      "source": "docking",
+      "target": "aquarius",
+      "weight": 6,
+      "relation": "joined",
+      "refs": [
+        "B3938",
+        "B3600"
+      ],
+      "description": "The lunar module was still attached to the command module when the accident happened because the crew had docked the two early in the flight.",
+      "id": "R35"
+    },
+    {
+      "source": "docking",
+      "target": "odyssey",
+      "weight": 6,
+      "relation": "joined",
+      "refs": [
+        "B3938",
+        "B3600"
+      ],
+      "description": "After leaving Earth orbit, the command and service modules separated from the upper stage and docked with the lander.",
+      "id": "R36"
+    },
+    {
+      "source": "tunnel",
+      "target": "aquarius",
+      "weight": 8,
+      "relation": "led into",
+      "refs": [
+        "B5238",
+        "A2543"
+      ],
+      "description": "The docking tunnel gave the crew access to Aquarius from inside the spacecraft. Haise used it during the lunar module inspection.",
+      "id": "R37"
+    },
+    {
+      "source": "tunnel",
+      "target": "odyssey",
+      "weight": 7,
+      "relation": "connected to",
+      "refs": [
+        "B5238",
+        "A10696"
+      ],
+      "description": "The tunnel connected the two crew cabins. Before letting the lander go, the crew had to secure the hatch and vent that passage.",
+      "id": "R38"
+    },
+    {
+      "source": "apollo",
+      "target": "odyssey",
+      "weight": 7,
+      "relation": "carried crew in",
+      "refs": [
+        "B3600",
+        "A2543"
+      ],
+      "description": "Odyssey was the command module, the crew’s control center and their vessel for the return through Earth’s atmosphere.",
+      "id": "R39"
+    },
+    {
+      "source": "apollo",
+      "target": "aquarius",
+      "weight": 8,
+      "relation": "used as a lifeboat",
+      "refs": [
+        "B7186",
+        "B7284",
+        "A2543"
+      ],
+      "description": "Aquarius, the lunar module, became the crew’s lifeboat. Designed for two people for two days, it had to sustain three people for a four-day return.",
+      "id": "R40"
+    },
+    {
+      "source": "odyssey",
+      "target": "service",
+      "weight": 7,
+      "relation": "relied on",
+      "refs": [
+        "B3498"
+      ],
+      "description": "The service module supplied propulsion, oxygen and electrical support to the command module until it was discarded before reentry.",
+      "id": "R41"
+    },
+    {
+      "source": "service",
+      "target": "bay",
+      "weight": 9,
+      "relation": "contained",
+      "refs": [
+        "B3534"
+      ],
+      "description": "Bay 4 of the service module held three fuel cells, two oxygen tanks and two hydrogen tanks in the same compartment.",
+      "id": "R42"
+    },
+    {
+      "source": "bay",
+      "target": "tank2",
+      "weight": 7,
+      "relation": "housed",
+      "refs": [
+        "B3534",
+        "B4633"
+      ],
+      "description": "Oxygen tank 2 sat beneath the fuel cell shelf in bay 4. After the accident the outer panel was gone and the fuel cells were tilted.",
+      "id": "R43"
+    },
+    {
+      "source": "bay",
+      "target": "cells",
+      "weight": 5,
+      "relation": "housed",
+      "refs": [
+        "B3534",
+        "B4633"
+      ],
+      "description": "The fuel cells shared bay 4 with the cryogenic tanks that fed them hydrogen and oxygen.",
+      "id": "R44"
+    },
+    {
+      "source": "service",
+      "target": "rcs",
+      "weight": 4,
+      "relation": "carried",
+      "refs": [
+        "B3534",
+        "B7087"
+      ],
+      "description": "The service module carried clusters of reaction control thrusters. Shock from the accident closed several valves.",
+      "id": "R45"
+    },
+    {
+      "source": "aquarius",
+      "target": "moon",
+      "weight": 3,
+      "relation": "was designed to land on",
+      "refs": [
+        "B3663"
+      ],
+      "description": "The lunar module was built to carry two astronauts down to the Moon and back up to their orbiting command module.",
+      "id": "R46"
+    },
+    {
+      "source": "aquarius",
+      "target": "descent",
+      "weight": 8,
+      "relation": "included",
+      "refs": [
+        "B3674",
+        "B3684"
+      ],
+      "description": "Aquarius had separate ascent and descent stages. Its descent engine, built to lower the lander to the Moon, could operate independently of the ascent engine.",
+      "id": "R47"
+    },
+    {
+      "source": "kennedy",
+      "target": "test",
+      "weight": 6,
+      "relation": "hosted",
+      "refs": [
+        "B4320",
+        "B4328",
+        "B5868"
+      ],
+      "description": "During the countdown demonstration at Kennedy, oxygen tank 2 would not drain normally. A special procedure followed in late March.",
+      "id": "R48"
+    },
+    {
+      "source": "board",
+      "target": "test",
+      "weight": 6,
+      "relation": "investigated",
+      "refs": [
+        "B4280",
+        "B4296"
+      ],
+      "description": "An oxygen shelf had dropped about two inches during earlier work. The Board considered major damage from that incident unlikely, though a loose fill tube might have shifted.",
+      "id": "R49"
+    },
+    {
+      "source": "test",
+      "target": "tank2",
+      "weight": 7,
+      "relation": "failed to drain",
+      "refs": [
+        "B5868",
+        "B5930"
+      ],
+      "description": "Oxygen tank 2 would not empty normally before launch. The special draining procedure left it hazardous whenever it held oxygen and electrical power was applied.",
+      "id": "R50"
+    },
+    {
+      "source": "test",
+      "target": "heater",
+      "weight": 9,
+      "relation": "used for eight hours",
+      "refs": [
+        "B5868"
+      ],
+      "description": "To empty the tank on March 27 and 28, the ground team ran its heaters continuously for about eight hours.",
+      "id": "R51"
+    },
+    {
+      "source": "heater",
+      "target": "switches",
+      "weight": 9,
+      "relation": "protected by",
+      "refs": [
+        "B5833",
+        "B5845"
+      ],
+      "description": "The heater circuit used 28 volts in flight and 65 volts DC at Kennedy. Its thermostatic switches could carry the higher voltage but could fail when they tried to interrupt it.",
+      "id": "R52"
+    },
+    {
+      "source": "test",
+      "target": "switches",
+      "weight": 7,
+      "relation": "overloaded",
+      "refs": [
+        "B5632",
+        "B5845",
+        "B5884"
+      ],
+      "description": "The protective switches failed closed during ground testing. The temperature reading went off scale and the absence of normal switch operation went unnoticed.",
+      "id": "R53"
+    },
+    {
+      "source": "switches",
+      "target": "wiring",
+      "weight": 9,
+      "relation": "allowed overheating of",
+      "refs": [
+        "B5913",
+        "B5923"
+      ],
+      "description": "With the switches stuck closed, the heater assembly may have reached about 1,000°F. The heat severely damaged the Teflon insulation on nearby wires.",
+      "id": "R54"
+    },
+    {
+      "source": "heater",
+      "target": "wiring",
+      "weight": 7,
+      "relation": "damaged",
+      "refs": [
+        "B5632",
+        "B5623"
+      ],
+      "description": "Heat during ground testing damaged the wiring. The Board distinguished this earlier damage from the ignition in flight, which it did not attribute to the heater.",
+      "id": "R55"
+    },
+    {
+      "source": "wiring",
+      "target": "fans",
+      "weight": 9,
+      "relation": "powered",
+      "refs": [
+        "B5623",
+        "B5640"
+      ],
+      "description": "Investigators concluded that electrical arcs in the fan motor wires most likely ignited their Teflon insulation.",
+      "id": "R56"
+    },
+    {
+      "source": "board",
+      "target": "wiring",
+      "weight": 8,
+      "relation": "identified likely ignition",
+      "refs": [
+        "B5623",
+        "B5753"
+      ],
+      "description": "The Board identified arcing in the fan wiring as the probable source of ignition. The available data could not establish every step of the failure.",
+      "id": "R57"
+    },
+    {
+      "source": "board",
+      "target": "tank2",
+      "weight": 7,
+      "relation": "recommended redesign of",
+      "refs": [
+        "B7681",
+        "B7694"
+      ],
+      "description": "The Board recommended isolating possible ignition sources from oxygen and minimizing the use of combustible materials inside the tanks.",
+      "id": "R58"
+    },
+    {
+      "source": "board",
+      "target": "alarm",
+      "weight": 5,
+      "relation": "recommended changes to",
+      "refs": [
+        "B7704",
+        "B7713",
+        "B7723"
+      ],
+      "description": "Investigators recommended better warning logic and a separate indication for each fuel cell reactant valve, with an alarm if any valve closed.",
+      "id": "R59"
+    },
+    {
+      "source": "tank2",
+      "target": "gauge",
+      "weight": 8,
+      "relation": "monitored by",
+      "refs": [
+        "B4581",
+        "A1932"
+      ],
+      "description": "At 046:40:02, the crew turned on the fans in tank 2. Within seconds its quantity gauge jumped from about 82 percent to an impossible reading above 100 percent.",
+      "id": "R60"
+    },
+    {
+      "source": "gauge",
+      "target": "ground",
+      "weight": 4,
+      "relation": "confused",
+      "refs": [
+        "B6952",
+        "B6963"
+      ],
+      "description": "Mission Control initially suspected an instrument problem. A quantity gauge had already failed, and neither Houston nor the crew had seen the abnormal pressure rise.",
+      "id": "R61"
+    },
+    {
+      "source": "fans",
+      "target": "tank2",
+      "weight": 7,
+      "relation": "mixed",
+      "refs": [
+        "B5794",
+        "B4581"
+      ],
+      "description": "Fans mixed the oxygen to make quantity measurements more accurate and prevent pressure drops as the contents settled into layers.",
+      "id": "R62"
+    },
+    {
+      "source": "stir",
+      "target": "fans",
+      "weight": 9,
+      "relation": "started",
+      "refs": [
+        "A2190",
+        "B4621"
+      ],
+      "description": "Houston requested a tank stir at 055:52:58. The command module pilot acknowledged the call and power reached the tank 2 fan motors at 055:53:20.",
+      "id": "R63"
+    },
+    {
+      "source": "stir",
+      "target": "capcom",
+      "weight": 5,
+      "relation": "requested by",
+      "refs": [
+        "A2190"
+      ],
+      "description": "CAPCOM asked the crew to “stir up your cryo tanks” and then offered pointing information for viewing Comet Bennett.",
+      "id": "R64"
+    },
+    {
+      "source": "swigert",
+      "target": "stir",
+      "weight": 4,
+      "relation": "acknowledged",
+      "refs": [
+        "B4490",
+        "A2190",
+        "B4621"
+      ],
+      "description": "Swigert, the command module pilot, acknowledged the routine request to stir the cryogenic tanks. The wiring damage predated the flight.",
+      "id": "R65"
+    },
+    {
+      "source": "stir",
+      "target": "accident",
+      "weight": 6,
+      "relation": "preceded",
+      "refs": [
+        "B4621",
+        "B5623"
+      ],
+      "description": "Roughly a minute and a half after the fans came on, telemetry nearly disappeared for 1.8 seconds and the crew heard a bang.",
+      "id": "R66"
+    },
+    {
+      "source": "tank2",
+      "target": "accident",
+      "weight": 10,
+      "relation": "failed during",
+      "refs": [
+        "B5611",
+        "B5623",
+        "B4633"
+      ],
+      "description": "Combustion inside oxygen tank 2 caused the explosion. Investigators found that electrical arcs most likely ignited damaged insulation on the fan motor wires.",
+      "id": "R67"
+    },
+    {
+      "source": "apollo",
+      "target": "accident",
+      "weight": 9,
+      "relation": "suffered",
+      "refs": [
+        "B4621",
+        "A2197",
+        "B4633"
+      ],
+      "description": "About 56 hours into the flight, an oxygen tank failed in the service module. The crew heard a loud bang and received a low-voltage warning.",
+      "id": "R68"
+    },
+    {
+      "source": "accident",
+      "target": "bay",
+      "weight": 7,
+      "relation": "blew out a panel in",
+      "refs": [
+        "B5722",
+        "B4633",
+        "A10256"
+      ],
+      "description": "Escaping oxygen rapidly pressurized bay 4 and may have blown off its cover. Much later Lovell saw that an entire side of the service module was missing.",
+      "id": "R69"
+    },
+    {
+      "source": "accident",
+      "target": "alarm",
+      "weight": 8,
+      "relation": "triggered",
+      "refs": [
+        "B4621",
+        "A2197"
+      ],
+      "description": "At about 055:54:54, the crew heard a bang and the warning system signaled low voltage on Main Bus B.",
+      "id": "R70"
+    },
+    {
+      "source": "alarm",
+      "target": "bus",
+      "weight": 9,
+      "relation": "reported low voltage on",
+      "refs": [
+        "A2197",
+        "B5238"
+      ],
+      "description": "At 055:55:35, Lovell told Houston, “Houston, we’ve had a problem. We’ve had a MAIN B BUS UNDERVOLT.” The voltage briefly recovered.",
+      "id": "R71"
+    },
+    {
+      "source": "lovell",
+      "target": "bus",
+      "weight": 6,
+      "relation": "reported",
+      "refs": [
+        "A2197",
+        "B4490"
+      ],
+      "description": "NASA’s transcript attributes the 055:55:35 call “Houston, we’ve had a problem” to the commander, Jim Lovell. He was reporting low voltage on Main Bus B.",
+      "id": "R72"
+    },
+    {
+      "source": "haise",
+      "target": "alarm",
+      "weight": 4,
+      "relation": "described",
+      "refs": [
+        "A2197"
+      ],
+      "description": "Haise described a large bang at the time of the caution and warning signal. He also reported an erratic oxygen reading.",
+      "id": "R73"
+    },
+    {
+      "source": "alarm",
+      "target": "tank2",
+      "weight": 5,
+      "relation": "missed pressure change in",
+      "refs": [
+        "B5228"
+      ],
+      "description": "A prior hydrogen pressure warning blocked the oxygen pressure alert. The crew received no warning of the sudden rise and fall in tank 2 pressure.",
+      "id": "R74"
+    },
+    {
+      "source": "tank2",
+      "target": "tank1",
+      "weight": 8,
+      "relation": "damaged supply from",
+      "refs": [
+        "B4633",
+        "B5178"
+      ],
+      "description": "When tank 2 failed, oxygen also began leaking from tank 1 or its plumbing. The exact leak location was uncertain.",
+      "id": "R75"
+    },
+    {
+      "source": "tank1",
+      "target": "vent",
+      "weight": 6,
+      "relation": "lost oxygen through",
+      "refs": [
+        "B5271",
+        "A2239"
+      ],
+      "description": "The crew saw gas escaping into space. Efforts to save the remaining oxygen in tank 1 could not stop the pressure loss.",
+      "id": "R76"
+    },
+    {
+      "source": "lovell",
+      "target": "vent",
+      "weight": 8,
+      "relation": "spotted",
+      "refs": [
+        "A2239"
+      ],
+      "description": "At 056:09:07 Lovell looked out the hatch and reported that the spacecraft was venting something into space. He described it as a gas.",
+      "id": "R77"
+    },
+    {
+      "source": "vent",
+      "target": "ground",
+      "weight": 4,
+      "relation": "reported to",
+      "refs": [
+        "A2239"
+      ],
+      "description": "Houston acknowledged the report of venting while the crew was still troubleshooting the electrical system.",
+      "id": "R78"
+    },
+    {
+      "source": "accident",
+      "target": "cells",
+      "weight": 8,
+      "relation": "cut the flow to",
+      "refs": [
+        "B5216"
+      ],
+      "description": "The shock closed oxygen valves feeding fuel cells 1 and 3. Within about three minutes both had used up the oxygen left in their lines and stopped producing electricity.",
+      "id": "R79"
+    },
+    {
+      "source": "cells",
+      "target": "bus",
+      "weight": 8,
+      "relation": "powered",
+      "refs": [
+        "B5216"
+      ],
+      "description": "When fuel cell 3 failed, Main Bus B lost power. Fuel cell 2 still powered the other main bus.",
+      "id": "R80"
+    },
+    {
+      "source": "cells",
+      "target": "oxygen",
+      "weight": 9,
+      "relation": "consumed",
+      "refs": [
+        "B3534",
+        "B4645"
+      ],
+      "description": "The fuel cells used oxygen and hydrogen to generate electricity. Losing oxygen therefore threatened both the crew’s air supply and electrical power.",
+      "id": "R81"
+    },
+    {
+      "source": "cells",
+      "target": "power",
+      "weight": 8,
+      "relation": "generated",
+      "refs": [
+        "B5216",
+        "B7119"
+      ],
+      "description": "The remaining fuel cell could not support the full electrical load alone. The crew briefly connected an entry battery to bring voltage back up.",
+      "id": "R82"
+    },
+    {
+      "source": "tank1",
+      "target": "oxygen",
+      "weight": 7,
+      "relation": "depleted",
+      "refs": [
+        "B5271",
+        "B7186"
+      ],
+      "description": "The second oxygen supply was leaking away as well. With both tanks compromised, the crew needed a different source of breathable oxygen.",
+      "id": "R83"
+    },
+    {
+      "source": "tank2",
+      "target": "oxygen",
+      "weight": 6,
+      "relation": "stored",
+      "refs": [
+        "B4135",
+        "B3534"
+      ],
+      "description": "Each service module oxygen tank was designed to hold 320 pounds of supercritical oxygen, used by life support and the fuel cells.",
+      "id": "R84"
+    },
+    {
+      "source": "accident",
+      "target": "abort",
+      "weight": 9,
+      "relation": "forced",
+      "refs": [
+        "B3984",
+        "B5561",
+        "B7487"
+      ],
+      "description": "The oxygen loss disabled the fuel cells and forced NASA to abort the Moon landing. The crew needed a new source of power and a new flight path.",
+      "id": "R85"
+    },
+    {
+      "source": "abort",
+      "target": "fra",
+      "weight": 6,
+      "relation": "ruled out a landing at",
+      "refs": [
+        "B4465",
+        "B7487"
+      ],
+      "description": "The cancellation meant the crew would never reach the planned exploration site at Fra Mauro.",
+      "id": "R86"
+    },
+    {
+      "source": "abort",
+      "target": "activation",
+      "weight": 7,
+      "relation": "made necessary",
+      "refs": [
+        "B3984",
+        "B7186"
+      ],
+      "description": "The loss of oxygen and electrical power forced the crew to abandon the landing, turn on the lunar module and shut down the command module.",
+      "id": "R87"
+    },
+    {
+      "source": "tank1",
+      "target": "activation",
+      "weight": 5,
+      "relation": "set the deadline for",
+      "refs": [
+        "B5271",
+        "B7198"
+      ],
+      "description": "The crew began activating the lander with about 15 minutes left before the service module’s oxygen supply ran out.",
+      "id": "R88"
+    },
+    {
+      "source": "ground",
+      "target": "activation",
+      "weight": 8,
+      "relation": "accelerated",
+      "refs": [
+        "B7198",
+        "B7210"
+      ],
+      "description": "None of the three activation checklists fit the emergency. Houston skipped unnecessary steps so the crew could start the lander in less than an hour.",
+      "id": "R89"
+    },
+    {
+      "source": "activation",
+      "target": "guidance",
+      "weight": 7,
+      "relation": "transferred",
+      "refs": [
+        "B7210",
+        "B5281"
+      ],
+      "description": "The crew manually transferred their orientation reference from the command module to the lunar module. By 058:40, guidance had changed hands.",
+      "id": "R90"
+    },
+    {
+      "source": "activation",
+      "target": "aquarius",
+      "weight": 9,
+      "relation": "brought online",
+      "refs": [
+        "B5281",
+        "A2543"
+      ],
+      "description": "By 058:40 the crew had powered up Aquarius, transferred the guidance reference and turned off the command and service module systems.",
+      "id": "R91"
+    },
+    {
+      "source": "activation",
+      "target": "shutdown",
+      "weight": 7,
+      "relation": "enabled",
+      "refs": [
+        "B5281",
+        "B7198"
+      ],
+      "description": "Activating the lunar module let the crew switch off the command module and preserve its batteries for reentry.",
+      "id": "R92"
+    },
+    {
+      "source": "aquarius",
+      "target": "oxygen",
+      "weight": 8,
+      "relation": "supplied",
+      "refs": [
+        "B4645",
+        "B5328"
+      ],
+      "description": "After the service module lost its oxygen, Aquarius was the only available source of enough oxygen and electricity to get the crew home.",
+      "id": "R93"
+    },
+    {
+      "source": "aquarius",
+      "target": "power",
+      "weight": 7,
+      "relation": "supplied",
+      "refs": [
+        "B3732",
+        "B5328"
+      ],
+      "description": "The lunar module ran on batteries. Those batteries had to supply almost the entire trip back while the command module saved its own charge for reentry.",
+      "id": "R94"
+    },
+    {
+      "source": "odyssey",
+      "target": "shutdown",
+      "weight": 8,
+      "relation": "powered off during",
+      "refs": [
+        "B4645",
+        "B5281",
+        "B5328"
+      ],
+      "description": "The crew powered down Odyssey to preserve the batteries they would need for reentry. They depended on Aquarius for the intervening days.",
+      "id": "R95"
+    },
+    {
+      "source": "shutdown",
+      "target": "power",
+      "weight": 8,
+      "relation": "conserved",
+      "refs": [
+        "B7296",
+        "F6341"
+      ],
+      "description": "Revising the emergency shutdown checklist cut the lunar module’s electrical demand to about 20 percent of normal.",
+      "id": "R96"
+    },
+    {
+      "source": "shutdown",
+      "target": "water",
+      "weight": 8,
+      "relation": "conserved",
+      "refs": [
+        "B5328",
+        "B7296"
+      ],
+      "description": "Turning off equipment saved water as well as electricity. Less power meant less waste heat, so the spacecraft needed less cooling water.",
+      "id": "R97"
+    },
+    {
+      "source": "shutdown",
+      "target": "swigert",
+      "weight": 3,
+      "relation": "left the cabin cold for",
+      "refs": [
+        "A9795",
+        "B5328"
+      ],
+      "description": "With much of the equipment off, the cabin was cold. Swigert told Houston that all three astronauts found it almost impossible to sleep.",
+      "id": "R98"
+    },
+    {
+      "source": "ground",
+      "target": "water",
+      "weight": 5,
+      "relation": "rationed",
+      "refs": [
+        "A9390",
+        "A9399",
+        "B7315"
+      ],
+      "description": "As margins improved, Houston told Haise the crew could drink the remaining water in the descent tank.",
+      "id": "R99"
+    },
+    {
+      "source": "ground",
+      "target": "shutdown",
+      "weight": 6,
+      "relation": "directed",
+      "refs": [
+        "B5254",
+        "B7119"
+      ],
+      "description": "Mission Control ordered an emergency powerdown when it became clear that two of the three fuel cells had failed.",
+      "id": "R100"
+    },
+    {
+      "source": "water",
+      "target": "aquarius",
+      "weight": 5,
+      "relation": "cooled",
+      "refs": [
+        "B5328",
+        "B7315",
+        "B7324"
+      ],
+      "description": "At lunar module separation the Board estimated about 5½ hours of water, 4½ hours of electrical power and 124 hours of oxygen remained in reserve.",
+      "id": "R101"
+    },
+    {
+      "source": "power",
+      "target": "batteries",
+      "weight": 6,
+      "relation": "drew on",
+      "refs": [
+        "B7119",
+        "B7446"
+      ],
+      "description": "The crew had used about half of entry battery A’s capacity during the emergency, leaving less time for Odyssey to run on its own.",
+      "id": "R102"
+    },
+    {
+      "source": "batteries",
+      "target": "odyssey",
+      "weight": 8,
+      "relation": "powered",
+      "refs": [
+        "B7446",
+        "B7474"
+      ],
+      "description": "Odyssey needed its entry batteries after separation. Recharging them added a margin of safety for the last part of the flight.",
+      "id": "R103"
+    },
+    {
+      "source": "aquarius",
+      "target": "umbilical",
+      "weight": 7,
+      "relation": "sent power through",
+      "refs": [
+        "B7461"
+      ],
+      "description": "Mission Control found that Aquarius could spare electricity. A cable normally fed by the command module carried current in the opposite direction.",
+      "id": "R104"
+    },
+    {
+      "source": "umbilical",
+      "target": "batteries",
+      "weight": 8,
+      "relation": "recharged",
+      "refs": [
+        "B7461",
+        "B7474"
+      ],
+      "description": "The crew used power from the lunar module to recharge Odyssey’s batteries A and B through the connecting cable. They started at hour 112 and finished by hour 128.",
+      "id": "R105"
+    },
+    {
+      "source": "batteries",
+      "target": "entry",
+      "weight": 7,
+      "relation": "reserved for",
+      "refs": [
+        "B5328",
+        "B7446",
+        "B7474"
+      ],
+      "description": "Reentry required power long after the fuel cells stopped working. The crew conserved the command module batteries and topped them up from the lander.",
+      "id": "R106"
+    },
+    {
+      "source": "aquarius",
+      "target": "co2",
+      "weight": 7,
+      "relation": "accumulated",
+      "refs": [
+        "B7284",
+        "B7343"
+      ],
+      "description": "Three people were breathing in a lander designed for two. Its original carbon dioxide cartridges would have saturated around hour 100.",
+      "id": "R107"
+    },
+    {
+      "source": "co2",
+      "target": "filter",
+      "weight": 9,
+      "relation": "absorbed by",
+      "refs": [
+        "B7343",
+        "B7354"
+      ],
+      "description": "Lithium hydroxide cartridges removed carbon dioxide from the cabin. Mission rules limited its partial pressure to 7.5 mm Hg.",
+      "id": "R108"
+    },
+    {
+      "source": "filter",
+      "target": "odyssey",
+      "weight": 6,
+      "relation": "spares came from",
+      "refs": [
+        "B5328",
+        "A5934"
+      ],
+      "description": "The command module carried spare lithium hydroxide canisters. The challenge was to make them work with the lander’s air system.",
+      "id": "R109"
+    },
+    {
+      "source": "engineers",
+      "target": "mailbox",
+      "weight": 9,
+      "relation": "devised",
+      "refs": [
+        "B7354",
+        "A5032"
+      ],
+      "description": "Engineers on the ground tested an adapter for command module filters. Houston told the crew the finished contraption would look like a mailbox.",
+      "id": "R110"
+    },
+    {
+      "source": "capcom",
+      "target": "mailbox",
+      "weight": 5,
+      "relation": "explained",
+      "refs": [
+        "A5032",
+        "A5934"
+      ],
+      "description": "CAPCOM described the mailbox over the radio, then read the crew a parts list using only materials they already had aboard.",
+      "id": "R111"
+    },
+    {
+      "source": "mailbox",
+      "target": "filter",
+      "weight": 9,
+      "relation": "adapted",
+      "refs": [
+        "B5328",
+        "B7354",
+        "A5934"
+      ],
+      "description": "The “mailbox” let the crew use spare command module lithium hydroxide filters in the lunar module to remove carbon dioxide.",
+      "id": "R112"
+    },
+    {
+      "source": "mailbox",
+      "target": "tape",
+      "weight": 10,
+      "relation": "assembled with",
+      "refs": [
+        "A5934",
+        "A5995",
+        "A6017"
+      ],
+      "description": "The crew built the mailbox with two canisters, gray tape, plastic bags from cooling garments and a cardboard cue card. The card formed an arch so the bag would not collapse.",
+      "id": "R113"
+    },
+    {
+      "source": "swigert",
+      "target": "tape",
+      "weight": 5,
+      "relation": "worked with",
+      "refs": [
+        "A5995",
+        "B4490"
+      ],
+      "description": "Swigert read back the plan to arch a cue card over a canister and anchor it with tape. A moment later he reported that it worked.",
+      "id": "R114"
+    },
+    {
+      "source": "mailbox",
+      "target": "co2",
+      "weight": 9,
+      "relation": "reduced",
+      "refs": [
+        "B7367",
+        "A7597"
+      ],
+      "description": "The crew fitted the adapter around hour 93. Carbon dioxide pressure fell from 7.5 to about 0.1 mm Hg, and extra cartridges kept it below 2 for the rest of the trip.",
+      "id": "R115"
+    },
+    {
+      "source": "mailbox",
+      "target": "aquarius",
+      "weight": 6,
+      "relation": "cleaned air aboard",
+      "refs": [
+        "B5328",
+        "B7379"
+      ],
+      "description": "The improvised filter extended the carbon dioxide removal capacity aboard Aquarius without a resupply.",
+      "id": "R116"
+    },
+    {
+      "source": "board",
+      "target": "aquarius",
+      "weight": 3,
+      "relation": "recommended contingency review of",
+      "refs": [
+        "B7723"
+      ],
+      "description": "The Board recommended reviewing both modules’ emergency equipment and supplies to improve their potential as lifeboats.",
+      "id": "R117"
+    },
+    {
+      "source": "abort",
+      "target": "return",
+      "weight": 7,
+      "relation": "required",
+      "refs": [
+        "B7498",
+        "B7487"
+      ],
+      "description": "At the time of the accident Apollo 13 would have returned to Earth’s vicinity but stayed in orbit. The crew needed an engine burn to make a safe reentry possible.",
+      "id": "R118"
+    },
+    {
+      "source": "return",
+      "target": "moon",
+      "weight": 5,
+      "relation": "looped around",
+      "refs": [
+        "B4523",
+        "B4566"
+      ],
+      "description": "The original route was a free return. A planned course change at 030:40:49 took the crew off it to improve lighting at the lunar landing site.",
+      "id": "R119"
+    },
+    {
+      "source": "return",
+      "target": "descent",
+      "weight": 9,
+      "relation": "restored by",
+      "refs": [
+        "B3993",
+        "A3128",
+        "B7508"
+      ],
+      "description": "At 061:30 Aquarius fired its descent engine to restore a free-return trajectory around the Moon. The maneuver changed the spacecraft’s speed by 38 feet per second.",
+      "id": "R120"
+    },
+    {
+      "source": "descent",
+      "target": "service",
+      "weight": 5,
+      "relation": "substituted for",
+      "refs": [
+        "B5306"
+      ],
+      "description": "Controllers chose the lunar module’s descent engine because the service module’s condition was uncertain and using its main engine required too much electricity.",
+      "id": "R121"
+    },
+    {
+      "source": "return",
+      "target": "indian",
+      "weight": 8,
+      "relation": "initially targeted",
+      "refs": [
+        "B3993"
+      ],
+      "description": "The first rescue burn put the spacecraft on course to land in the Indian Ocean south of Mauritius, about 152 hours after launch.",
+      "id": "R122"
+    },
+    {
+      "source": "return",
+      "target": "earth",
+      "weight": 8,
+      "relation": "led back to",
+      "refs": [
+        "B7508",
+        "B7537"
+      ],
+      "description": "Restoring the free-return path gave the crew a route to Earth within hours of the accident. Further maneuvers improved the landing site and time.",
+      "id": "R123"
+    },
+    {
+      "source": "moon",
+      "target": "flyby",
+      "weight": 9,
+      "relation": "rounded during",
+      "refs": [
+        "B7508",
+        "B7487"
+      ],
+      "description": "Apollo 13 flew around the Moon without landing. On the way out of the flyby, the crew prepared to fire the descent engine again.",
+      "id": "R124"
+    },
+    {
+      "source": "flyby",
+      "target": "burn",
+      "weight": 9,
+      "relation": "followed by",
+      "refs": [
+        "B4002",
+        "B7508"
+      ],
+      "description": "About two hours after closest approach to the Moon, the crew made the PC+2 burn at 079:28. It shortened the return by about nine hours.",
+      "id": "R125"
+    },
+    {
+      "source": "descent",
+      "target": "burn",
+      "weight": 8,
+      "relation": "powered",
+      "refs": [
+        "B4002"
+      ],
+      "description": "The descent engine fired for 263.4 seconds during the PC+2 maneuver. Both lunar module guidance systems were powered up.",
+      "id": "R126"
+    },
+    {
+      "source": "burn",
+      "target": "guidance",
+      "weight": 6,
+      "relation": "used",
+      "refs": [
+        "B4002"
+      ],
+      "description": "The crew used the lunar module’s primary guidance system for the long burn, then switched off most systems to conserve supplies.",
+      "id": "R127"
+    },
+    {
+      "source": "burn",
+      "target": "pacific",
+      "weight": 9,
+      "relation": "retargeted",
+      "refs": [
+        "B7508",
+        "B5316"
+      ],
+      "description": "The PC+2 burn shifted the predicted landing from the Indian Ocean to the Pacific, where recovery forces were already waiting.",
+      "id": "R128"
+    },
+    {
+      "source": "burn",
+      "target": "water",
+      "weight": 4,
+      "relation": "protected reserves of",
+      "refs": [
+        "B7537",
+        "B7508"
+      ],
+      "description": "Cutting nine hours off the flight increased the margins for both water and electrical power.",
+      "id": "R129"
+    },
+    {
+      "source": "ground",
+      "target": "return",
+      "weight": 4,
+      "relation": "planned",
+      "refs": [
+        "B7552",
+        "B7526"
+      ],
+      "description": "The crew depended on Mission Control for maneuver targets while the command module navigation system was unavailable.",
+      "id": "R130"
+    },
+    {
+      "source": "descent",
+      "target": "entry",
+      "weight": 5,
+      "relation": "corrected the angle for",
+      "refs": [
+        "B4013",
+        "B7517"
+      ],
+      "description": "A 15-second descent-engine burn about 105 hours into flight adjusted the angle at which Odyssey would enter Earth’s atmosphere.",
+      "id": "R131"
+    },
+    {
+      "source": "rcs",
+      "target": "entry",
+      "weight": 7,
+      "relation": "fine-tuned",
+      "refs": [
+        "B7517",
+        "B4032"
+      ],
+      "description": "At 137:40 the lunar module thrusters made one last correction to put the command module in the center of the entry corridor.",
+      "id": "R132"
+    },
+    {
+      "source": "ground",
+      "target": "entry",
+      "weight": 6,
+      "relation": "planned",
+      "refs": [
+        "B7591",
+        "B7602"
+      ],
+      "description": "Mission Control directed development of a new reentry sequence. The procedures were read to the crew about a day before reentry.",
+      "id": "R133"
+    },
+    {
+      "source": "service",
+      "target": "separation",
+      "weight": 9,
+      "relation": "released first at",
+      "refs": [
+        "B4032",
+        "A10256"
+      ],
+      "description": "The crew jettisoned the service module at 138:02. As they looked back, Lovell reported that one whole side was missing.",
+      "id": "R134"
+    },
+    {
+      "source": "separation",
+      "target": "aquarius",
+      "weight": 8,
+      "relation": "released",
+      "refs": [
+        "A10728",
+        "A10818"
+      ],
+      "description": "At about 141:30 the crew let go of Aquarius. Houston said, “Farewell, Aquarius, and we thank you.” Swigert later called her a good ship.",
+      "id": "R135"
+    },
+    {
+      "source": "odyssey",
+      "target": "entry",
+      "weight": 9,
+      "relation": "carried the crew through",
+      "refs": [
+        "B4032",
+        "B7526"
+      ],
+      "description": "The crew powered Odyssey back up and released Aquarius. Only the command module carried the astronauts through Earth’s atmosphere.",
+      "id": "R136"
+    },
+    {
+      "source": "separation",
+      "target": "entry",
+      "weight": 6,
+      "relation": "preceded",
+      "refs": [
+        "B4024",
+        "B4032"
+      ],
+      "description": "Before reentry the crew discarded the damaged service module, powered up the command module and finally separated from the lunar module.",
+      "id": "R137"
+    },
+    {
+      "source": "entry",
+      "target": "earth",
+      "weight": 7,
+      "relation": "returned to",
+      "refs": [
+        "B7526"
+      ],
+      "description": "After the course corrections, Odyssey reentered Earth’s atmosphere roughly 142 hours and 40 minutes into the mission.",
+      "id": "R138"
+    },
+    {
+      "source": "entry",
+      "target": "chutes",
+      "weight": 7,
+      "relation": "slowed by",
+      "refs": [
+        "B4041",
+        "A10857"
+      ],
+      "description": "Drogue and main parachutes deployed normally. At 142:51:59 a recovery crew member radioed that the chutes looked good.",
+      "id": "R139"
+    },
+    {
+      "source": "chutes",
+      "target": "landing",
+      "weight": 8,
+      "relation": "slowed",
+      "refs": [
+        "A10869",
+        "B4041"
+      ],
+      "description": "The recovery team saw the capsule splash down and reported three parachutes in the water.",
+      "id": "R140"
+    },
+    {
+      "source": "apollo",
+      "target": "landing",
+      "weight": 7,
+      "relation": "ended in",
+      "refs": [
+        "B4041",
+        "A10869"
+      ],
+      "description": "All three astronauts survived. Apollo 13 splashed down in the Pacific on April 17, 1970, after 142 hours, 54 minutes and 41 seconds of flight.",
+      "id": "R141"
+    },
+    {
+      "source": "landing",
+      "target": "pacific",
+      "weight": 9,
+      "relation": "took place in",
+      "refs": [
+        "B4041"
+      ],
+      "description": "Odyssey touched down in the mid-Pacific Ocean at 1:07:41 p.m. Eastern Standard Time, about 3½ nautical miles from the recovery ship.",
+      "id": "R142"
+    },
+    {
+      "source": "landing",
+      "target": "iwo",
+      "weight": 8,
+      "relation": "recovered by",
+      "refs": [
+        "B4041",
+        "A10869"
+      ],
+      "description": "A helicopter picked up the crew after splashdown. All three were safe aboard USS Iwo Jima less than an hour later.",
+      "id": "R143"
+    },
+    {
+      "source": "iwo",
+      "target": "pacific",
+      "weight": 5,
+      "relation": "waited in",
+      "refs": [
+        "B4041",
+        "B5316"
+      ],
+      "description": "USS Iwo Jima was the primary recovery ship in the Pacific, the area targeted by the second major rescue burn.",
+      "id": "R144"
+    }
+  ],
+  "groups": [
+    {
+      "id": 0,
+      "parent": -1,
+      "level": 0,
+      "nodes": [
+        "apollo",
+        "aquarius",
+        "docking",
+        "fra",
+        "haise",
+        "kennedy",
+        "launch",
+        "lovell",
+        "moon",
+        "saturn",
+        "sivb",
+        "tunnel",
+        "vent"
+      ],
+      "edges": [
+        "R1",
+        "R3",
+        "R8",
+        "R9",
+        "R12",
+        "R25",
+        "R26",
+        "R27",
+        "R28",
+        "R30",
+        "R31",
+        "R32",
+        "R33",
+        "R34",
+        "R35",
+        "R37",
+        "R40",
+        "R46",
+        "R77"
+      ],
+      "refs": [
+        "A1",
+        "A2239",
+        "A2543",
+        "A5680",
+        "B3385",
+        "B3600",
+        "B3663",
+        "B3889",
+        "B3907",
+        "B3938",
+        "B4465",
+        "B4490",
+        "B4523",
+        "B4547",
+        "B4593",
+        "B5238",
+        "B7186",
+        "B7284",
+        "B7487"
+      ],
+      "title": "From Moon landing to lifeboat",
+      "summary": "Apollo 13 flew toward Fra Mauro with a lander designed for two astronauts. That same lander had to keep all three alive on the way home.",
+      "highlights": [
+        "R30",
+        "R40",
+        "R1",
+        "R31",
+        "R33"
+      ]
+    },
+    {
+      "id": 1,
+      "parent": -1,
+      "level": 0,
+      "nodes": [
+        "co2",
+        "duke",
+        "engineers",
+        "filter",
+        "mailbox",
+        "mattingly",
+        "swigert",
+        "tape"
+      ],
+      "edges": [
+        "R4",
+        "R5",
+        "R108",
+        "R110",
+        "R112",
+        "R113",
+        "R114",
+        "R115"
+      ],
+      "refs": [
+        "A5032",
+        "A5934",
+        "A5995",
+        "A6017",
+        "A7597",
+        "B4490",
+        "B5328",
+        "B7343",
+        "B7354",
+        "B7367"
+      ],
+      "title": "A new crew and a makeshift filter",
+      "summary": "A late crew change brought Jack Swigert aboard. He later helped turn a cue card, tape and spare cartridges into a way to remove carbon dioxide.",
+      "highlights": [
+        "R5",
+        "R112",
+        "R113",
+        "R115",
+        "R114"
+      ]
+    },
+    {
+      "id": 2,
+      "parent": -1,
+      "level": 0,
+      "nodes": [
+        "batteries",
+        "descent",
+        "earth",
+        "entry",
+        "indian",
+        "odyssey",
+        "rcs",
+        "return",
+        "separation",
+        "service",
+        "umbilical"
+      ],
+      "edges": [
+        "R41",
+        "R45",
+        "R103",
+        "R105",
+        "R106",
+        "R120",
+        "R121",
+        "R122",
+        "R123",
+        "R131",
+        "R132",
+        "R134",
+        "R136",
+        "R137",
+        "R138"
+      ],
+      "refs": [
+        "A10256",
+        "A3128",
+        "B3498",
+        "B3534",
+        "B3993",
+        "B4013",
+        "B4024",
+        "B4032",
+        "B5306",
+        "B5328",
+        "B7087",
+        "B7446",
+        "B7461",
+        "B7474",
+        "B7508",
+        "B7517",
+        "B7526",
+        "B7537"
+      ],
+      "title": "A route back for Odyssey",
+      "summary": "The lunar module’s engine put the crew back on a path to Earth. Its batteries also recharged Odyssey, the capsule that carried the crew through reentry.",
+      "highlights": [
+        "R120",
+        "R121",
+        "R105",
+        "R136",
+        "R134"
+      ]
+    },
+    {
+      "id": 3,
+      "parent": -1,
+      "level": 0,
+      "nodes": [
+        "activation",
+        "capcom",
+        "director",
+        "eecom",
+        "ground",
+        "power",
+        "shutdown",
+        "telmu",
+        "water"
+      ],
+      "edges": [
+        "R14",
+        "R15",
+        "R16",
+        "R17",
+        "R18",
+        "R19",
+        "R20",
+        "R89",
+        "R92",
+        "R96",
+        "R97",
+        "R99",
+        "R100"
+      ],
+      "refs": [
+        "A2197",
+        "A2543",
+        "A9390",
+        "A9399",
+        "B5254",
+        "B5281",
+        "B5328",
+        "B7119",
+        "B7198",
+        "B7210",
+        "B7263",
+        "B7296",
+        "B7315",
+        "F3093",
+        "F3130",
+        "F3466",
+        "F6341",
+        "F850"
+      ],
+      "title": "Decisions in Houston",
+      "summary": "Controllers shortened the startup checklist and cut the lander’s power use. Every watt saved also reduced the water needed for cooling.",
+      "highlights": [
+        "R16",
+        "R89",
+        "R92",
+        "R96",
+        "R97"
+      ]
+    },
+    {
+      "id": 4,
+      "parent": -1,
+      "level": 0,
+      "nodes": [
+        "burn",
+        "chutes",
+        "flyby",
+        "guidance",
+        "iwo",
+        "landing",
+        "pacific"
+      ],
+      "edges": [
+        "R125",
+        "R127",
+        "R128",
+        "R140",
+        "R142",
+        "R143",
+        "R144"
+      ],
+      "refs": [
+        "A10869",
+        "B4002",
+        "B4041",
+        "B5316",
+        "B7508"
+      ],
+      "title": "Nine hours closer to home",
+      "summary": "A burn after the lunar flyby cut nine hours from the trip and moved the landing to the Pacific. USS Iwo Jima was waiting nearby.",
+      "highlights": [
+        "R125",
+        "R128",
+        "R142",
+        "R143",
+        "R140"
+      ]
+    },
+    {
+      "id": 5,
+      "parent": -1,
+      "level": 0,
+      "nodes": [
+        "board",
+        "fans",
+        "heater",
+        "stir",
+        "switches",
+        "test",
+        "wiring"
+      ],
+      "edges": [
+        "R49",
+        "R51",
+        "R52",
+        "R53",
+        "R54",
+        "R55",
+        "R56",
+        "R57",
+        "R63"
+      ],
+      "refs": [
+        "A2190",
+        "B4280",
+        "B4296",
+        "B4621",
+        "B5623",
+        "B5632",
+        "B5640",
+        "B5753",
+        "B5833",
+        "B5845",
+        "B5868",
+        "B5884",
+        "B5913",
+        "B5923"
+      ],
+      "title": "The fault before launch",
+      "summary": "A long ground test overheated the tank wiring. The Board considered arcing in that damaged wiring the most likely source of ignition in flight.",
+      "highlights": [
+        "R51",
+        "R53",
+        "R54",
+        "R56",
+        "R57"
+      ]
+    },
+    {
+      "id": 6,
+      "parent": -1,
+      "level": 0,
+      "nodes": [
+        "abort",
+        "accident",
+        "alarm",
+        "bay",
+        "bus",
+        "cells",
+        "gauge",
+        "oxygen",
+        "tank1",
+        "tank2"
+      ],
+      "edges": [
+        "R43",
+        "R44",
+        "R60",
+        "R67",
+        "R69",
+        "R70",
+        "R71",
+        "R74",
+        "R75",
+        "R79",
+        "R80",
+        "R81",
+        "R83",
+        "R84",
+        "R85"
+      ],
+      "refs": [
+        "A10256",
+        "A1932",
+        "A2197",
+        "B3534",
+        "B3984",
+        "B4135",
+        "B4581",
+        "B4621",
+        "B4633",
+        "B4645",
+        "B5178",
+        "B5216",
+        "B5228",
+        "B5238",
+        "B5271",
+        "B5561",
+        "B5611",
+        "B5623",
+        "B5722",
+        "B7186",
+        "B7487"
+      ],
+      "title": "Oxygen and electrical failure",
+      "summary": "The failure of one oxygen tank damaged the other supply and stopped two fuel cells. The loss of electricity and oxygen ended the landing attempt.",
+      "highlights": [
+        "R67",
+        "R79",
+        "R81",
+        "R75",
+        "R85"
+      ]
+    },
+    {
+      "id": 7,
+      "parent": 0,
+      "level": 1,
+      "nodes": [
+        "aquarius",
+        "haise",
+        "tunnel"
+      ],
+      "edges": [
+        "R9",
+        "R12",
+        "R37"
+      ],
+      "refs": [
+        "A2543",
+        "B4490",
+        "B5238"
+      ],
+      "title": "Inside Aquarius",
+      "summary": "Haise was in the tunnel when trouble struck. He soon called Houston from the lander.",
+      "highlights": [
+        "R12",
+        "R9",
+        "R37"
+      ]
+    },
+    {
+      "id": 8,
+      "parent": 0,
+      "level": 1,
+      "nodes": [
+        "lovell",
+        "vent"
+      ],
+      "edges": [
+        "R77"
+      ],
+      "refs": [
+        "A2239"
+      ],
+      "title": "A view through the hatch",
+      "summary": "Lovell described gas venting from the spacecraft while the crew worked through the warning lights.",
+      "highlights": [
+        "R77"
+      ]
+    },
+    {
+      "id": 9,
+      "parent": 0,
+      "level": 1,
+      "nodes": [
+        "apollo",
+        "fra",
+        "moon"
+      ],
+      "edges": [
+        "R30",
+        "R31",
+        "R32"
+      ],
+      "refs": [
+        "B3889",
+        "B4465",
+        "B7487"
+      ],
+      "title": "The intended landing site",
+      "summary": "A landing at Fra Mauro would have allowed sample collection and five new scientific experiments.",
+      "highlights": [
+        "R31",
+        "R30",
+        "R32"
+      ]
+    },
+    {
+      "id": 10,
+      "parent": 0,
+      "level": 1,
+      "nodes": [
+        "docking",
+        "kennedy",
+        "launch",
+        "saturn",
+        "sivb"
+      ],
+      "edges": [
+        "R26",
+        "R27",
+        "R28",
+        "R34"
+      ],
+      "refs": [
+        "B3385",
+        "B3907",
+        "B3938",
+        "B4523"
+      ],
+      "title": "Leaving Earth",
+      "summary": "Despite an early engine shutdown, Saturn V sent the spacecraft toward the Moon. The crew then docked with the lander.",
+      "highlights": [
+        "R26",
+        "R27",
+        "R28",
+        "R34"
+      ]
+    },
+    {
+      "id": 11,
+      "parent": 2,
+      "level": 1,
+      "nodes": [
+        "batteries",
+        "entry",
+        "odyssey",
+        "rcs",
+        "umbilical"
+      ],
+      "edges": [
+        "R103",
+        "R105",
+        "R106",
+        "R132",
+        "R136"
+      ],
+      "refs": [
+        "B4032",
+        "B5328",
+        "B7446",
+        "B7461",
+        "B7474",
+        "B7517",
+        "B7526"
+      ],
+      "title": "Saving the entry batteries",
+      "summary": "The astronauts used the lander’s electrical supply to restore their depleted entry batteries.",
+      "highlights": [
+        "R106",
+        "R105",
+        "R136"
+      ]
+    },
+    {
+      "id": 12,
+      "parent": 2,
+      "level": 1,
+      "nodes": [
+        "separation",
+        "service"
+      ],
+      "edges": [
+        "R134"
+      ],
+      "refs": [
+        "A10256",
+        "B4032"
+      ],
+      "title": "Inspecting the damage",
+      "summary": "Only after separation could the crew see how much of the service module was missing.",
+      "highlights": [
+        "R134"
+      ]
+    },
+    {
+      "id": 13,
+      "parent": 2,
+      "level": 1,
+      "nodes": [
+        "descent",
+        "earth",
+        "indian",
+        "return"
+      ],
+      "edges": [
+        "R120",
+        "R122",
+        "R123"
+      ],
+      "refs": [
+        "A3128",
+        "B3993",
+        "B7508",
+        "B7537"
+      ],
+      "title": "Restoring free return",
+      "summary": "The first major rescue burn targeted a landing south of Mauritius in the Indian Ocean.",
+      "highlights": [
+        "R120",
+        "R122",
+        "R123"
+      ]
+    }
+  ],
+  "units": 2545
+}

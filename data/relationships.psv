@@ -1,0 +1,145 @@
+source|target|weight|relation|refs|description
+apollo|lovell|8|commanded by|B4490|Jim Lovell commanded Apollo 13. Jack Swigert piloted the command module and Fred Haise piloted the lunar module.
+apollo|swigert|6|flew with|B4490|Jack Swigert joined Apollo 13 just before launch. After months with the backup crew, he trained in the simulator for two intensive days with his new crewmates.
+apollo|haise|6|flew with|B4490 B4593|Fred Haise was Apollo 13’s lunar module pilot. He and Lovell checked out the lander only hours before they would need it.
+duke|mattingly|8|exposed to rubella|B4490|When backup astronaut Charlie Duke contracted rubella, tests showed that Ken Mattingly lacked immunity. Lovell and Haise were immune.
+mattingly|swigert|9|replaced by|B4490|Jack Swigert replaced Ken Mattingly as command module pilot because Mattingly had been exposed to rubella and lacked immunity.
+swigert|kennedy|3|trained at|B4490|Swigert’s two days of additional simulator training at Kennedy were meant to help the three astronauts work as a team.
+swigert|capcom|4|asked for a tax extension|A823 A829|When Houston asked about income taxes, Swigert admitted he had not filed his return and needed an extension. The room in Houston erupted in laughter.
+lovell|haise|5|inspected the lander with|B4593 A2543|Lovell and Haise had permission to enter the lunar module for inspection at 053:27. Haise was soon back inside for an emergency communications check.
+haise|tunnel|5|was inside|B5238 B4490|Haise was in the tunnel on his way back to the command module when the crew heard the bang.
+lovell|odyssey|5|was aboard|B5238 B4490|When the master alarm sounded, Lovell was in the lower equipment bay of the command module putting away a television camera.
+swigert|odyssey|8|piloted|B4490 B5238|Swigert was the command module pilot. At the alarm, he moved across the cabin to check the spacecraft’s voltages.
+haise|aquarius|9|piloted|A2543 B4490|Fred Haise piloted Aquarius. Just after 058:00 he called Houston from the lander and heard that his voice was coming through loud and clear.
+ground|apollo|6|supported|B3797 B3855 B7552|Mission Control in Houston combined crew reports with live measurements. Its targeting and flight planning were essential to bringing Apollo 13 home.
+ground|capcom|9|spoke through|A2197 A2543 F3130|CAPCOM was the radio link between Houston and the astronauts. The flight director could send an instruction through CAPCOM while other specialists kept working.
+director|capcom|7|relayed plans through|F3130|On the internal loop the flight director asked CAPCOM to tell the crew about a possible engine burn after rounding the Moon.
+ground|director|9|coordinated by|F850 F6341|The flight director told controllers to protect the remaining fuel cell and battery power, stabilize the spacecraft and work on longer-term lifeboat plans in parallel.
+director|eecom|8|requested estimates from|F3130 F3466|EECOM gave the flight director short estimates of the time remaining in the oxygen tank and fuel cell. The team had to act while those estimates were changing.
+director|telmu|7|consulted|F3093 F3466|The flight director asked TELMU what it would take to power up communications in the lunar module.
+telmu|activation|6|proposed|F3093|At 057:23:11, TELMU discussed using the lunar module as a low-power lifeboat. Some of the possible procedures existed only on the ground.
+telmu|ground|6|staffed|B7263 F3466|Lunar module specialists were already at their consoles for the planned checkout. At another time, assembling a full team could have taken at least 30 minutes.
+eecom|tank2|4|assessed|F3466|While some readings were still in doubt, EECOM told the flight director they did not expect to get anything out of oxygen tank 2.
+director|aquarius|4|identified as a fallback|F850|At 056:10:45 the flight director reminded the team that the lander was still attached and usable for the trip home. He cautioned against making the problem worse by guessing.
+ground|engineers|8|directed|B7591 B4024|Ground teams developed new procedures for entry and tested them in simulators. The backup crew helped evaluate the steps over the next two days.
+engineers|kennedy|4|tested procedures at|B7591|The backup astronauts tested revised entry procedures in simulators at both the Manned Spacecraft Center and Kennedy Space Center.
+apollo|launch|7|began with|B3907 A1|Apollo 13 launched on April 11, 1970, at 2:13 p.m. Eastern Standard Time. Lovell’s first recorded words were “The clock is running.”
+launch|kennedy|9|lifted off from|B3907|The launch took place at Launch Complex 39A at Kennedy Space Center in Florida.
+launch|saturn|9|powered by|B3907 B3385|The center engine of the Saturn V second stage cut out about 132 seconds early. The four remaining engines burned longer, and the third stage made up the difference.
+saturn|sivb|8|carried|B3385 B4523|The S-IVB was Saturn V’s third stage. It restarted at 002:35:46 to send Apollo 13 toward the Moon.
+saturn|earth|4|reached orbit around|B3907 B4516|The launch vehicle put the spacecraft in a parking orbit roughly 100 nautical miles above Earth.
+apollo|moon|6|aimed for|B4465 B7487|Apollo 13 was supposed to make the third crewed Moon landing. The accident forced the crew to abandon the landing and find a safe route home.
+moon|fra|9|contains|B4465 B3889|The intended landing site was the Fra Mauro highlands. The astronauts were to collect samples and set up five experiments, including a seismometer.
+apollo|fra|4|planned to explore|B3889 B4465|The plan at Fra Mauro included surveying lunar terrain, collecting material and measuring heat flow below the surface.
+sivb|moon|6|struck|B4547 A5680|One experiment still worked. The discarded S-IVB hit the Moon at 077:56:40, and Apollo 12’s seismometer recorded vibrations for almost four hours.
+sivb|docking|6|released the stack after|B3938|Television showed the command and service modules docking with the lunar module, then the joined spacecraft leaving the S-IVB around 004:01.
+docking|aquarius|6|joined|B3938 B3600|The lunar module was still attached to the command module when the accident happened because the crew had docked the two early in the flight.
+docking|odyssey|6|joined|B3938 B3600|After leaving Earth orbit, the command and service modules separated from the upper stage and docked with the lander.
+tunnel|aquarius|8|led into|B5238 A2543|The docking tunnel gave the crew access to Aquarius from inside the spacecraft. Haise used it during the lunar module inspection.
+tunnel|odyssey|7|connected to|B5238 A10696|The tunnel connected the two crew cabins. Before letting the lander go, the crew had to secure the hatch and vent that passage.
+apollo|odyssey|7|carried crew in|B3600 A2543|Odyssey was the command module, the crew’s control center and their vessel for the return through Earth’s atmosphere.
+apollo|aquarius|8|used as a lifeboat|B7186 B7284 A2543|Aquarius, the lunar module, became the crew’s lifeboat. Designed for two people for two days, it had to sustain three people for a four-day return.
+odyssey|service|7|relied on|B3498|The service module supplied propulsion, oxygen and electrical support to the command module until it was discarded before reentry.
+service|bay|9|contained|B3534|Bay 4 of the service module held three fuel cells, two oxygen tanks and two hydrogen tanks in the same compartment.
+bay|tank2|7|housed|B3534 B4633|Oxygen tank 2 sat beneath the fuel cell shelf in bay 4. After the accident the outer panel was gone and the fuel cells were tilted.
+bay|cells|5|housed|B3534 B4633|The fuel cells shared bay 4 with the cryogenic tanks that fed them hydrogen and oxygen.
+service|rcs|4|carried|B3534 B7087|The service module carried clusters of reaction control thrusters. Shock from the accident closed several valves.
+aquarius|moon|3|was designed to land on|B3663|The lunar module was built to carry two astronauts down to the Moon and back up to their orbiting command module.
+aquarius|descent|8|included|B3674 B3684|Aquarius had separate ascent and descent stages. Its descent engine, built to lower the lander to the Moon, could operate independently of the ascent engine.
+kennedy|test|6|hosted|B4320 B4328 B5868|During the countdown demonstration at Kennedy, oxygen tank 2 would not drain normally. A special procedure followed in late March.
+board|test|6|investigated|B4280 B4296|An oxygen shelf had dropped about two inches during earlier work. The Board considered major damage from that incident unlikely, though a loose fill tube might have shifted.
+test|tank2|7|failed to drain|B5868 B5930|Oxygen tank 2 would not empty normally before launch. The special draining procedure left it hazardous whenever it held oxygen and electrical power was applied.
+test|heater|9|used for eight hours|B5868|To empty the tank on March 27 and 28, the ground team ran its heaters continuously for about eight hours.
+heater|switches|9|protected by|B5833 B5845|The heater circuit used 28 volts in flight and 65 volts DC at Kennedy. Its thermostatic switches could carry the higher voltage but could fail when they tried to interrupt it.
+test|switches|7|overloaded|B5632 B5845 B5884|The protective switches failed closed during ground testing. The temperature reading went off scale and the absence of normal switch operation went unnoticed.
+switches|wiring|9|allowed overheating of|B5913 B5923|With the switches stuck closed, the heater assembly may have reached about 1,000°F. The heat severely damaged the Teflon insulation on nearby wires.
+heater|wiring|7|damaged|B5632 B5623|Heat during ground testing damaged the wiring. The Board distinguished this earlier damage from the ignition in flight, which it did not attribute to the heater.
+wiring|fans|9|powered|B5623 B5640|Investigators concluded that electrical arcs in the fan motor wires most likely ignited their Teflon insulation.
+board|wiring|8|identified likely ignition|B5623 B5753|The Board identified arcing in the fan wiring as the probable source of ignition. The available data could not establish every step of the failure.
+board|tank2|7|recommended redesign of|B7681 B7694|The Board recommended isolating possible ignition sources from oxygen and minimizing the use of combustible materials inside the tanks.
+board|alarm|5|recommended changes to|B7704 B7713 B7723|Investigators recommended better warning logic and a separate indication for each fuel cell reactant valve, with an alarm if any valve closed.
+tank2|gauge|8|monitored by|B4581 A1932|At 046:40:02, the crew turned on the fans in tank 2. Within seconds its quantity gauge jumped from about 82 percent to an impossible reading above 100 percent.
+gauge|ground|4|confused|B6952 B6963|Mission Control initially suspected an instrument problem. A quantity gauge had already failed, and neither Houston nor the crew had seen the abnormal pressure rise.
+fans|tank2|7|mixed|B5794 B4581|Fans mixed the oxygen to make quantity measurements more accurate and prevent pressure drops as the contents settled into layers.
+stir|fans|9|started|A2190 B4621|Houston requested a tank stir at 055:52:58. The command module pilot acknowledged the call and power reached the tank 2 fan motors at 055:53:20.
+stir|capcom|5|requested by|A2190|CAPCOM asked the crew to “stir up your cryo tanks” and then offered pointing information for viewing Comet Bennett.
+swigert|stir|4|acknowledged|B4490 A2190 B4621|Swigert, the command module pilot, acknowledged the routine request to stir the cryogenic tanks. The wiring damage predated the flight.
+stir|accident|6|preceded|B4621 B5623|Roughly a minute and a half after the fans came on, telemetry nearly disappeared for 1.8 seconds and the crew heard a bang.
+tank2|accident|10|failed during|B5611 B5623 B4633|Combustion inside oxygen tank 2 caused the explosion. Investigators found that electrical arcs most likely ignited damaged insulation on the fan motor wires.
+apollo|accident|9|suffered|B4621 A2197 B4633|About 56 hours into the flight, an oxygen tank failed in the service module. The crew heard a loud bang and received a low-voltage warning.
+accident|bay|7|blew out a panel in|B5722 B4633 A10256|Escaping oxygen rapidly pressurized bay 4 and may have blown off its cover. Much later Lovell saw that an entire side of the service module was missing.
+accident|alarm|8|triggered|B4621 A2197|At about 055:54:54, the crew heard a bang and the warning system signaled low voltage on Main Bus B.
+alarm|bus|9|reported low voltage on|A2197 B5238|At 055:55:35, Lovell told Houston, “Houston, we’ve had a problem. We’ve had a MAIN B BUS UNDERVOLT.” The voltage briefly recovered.
+lovell|bus|6|reported|A2197 B4490|NASA’s transcript attributes the 055:55:35 call “Houston, we’ve had a problem” to the commander, Jim Lovell. He was reporting low voltage on Main Bus B.
+haise|alarm|4|described|A2197|Haise described a large bang at the time of the caution and warning signal. He also reported an erratic oxygen reading.
+alarm|tank2|5|missed pressure change in|B5228|A prior hydrogen pressure warning blocked the oxygen pressure alert. The crew received no warning of the sudden rise and fall in tank 2 pressure.
+tank2|tank1|8|damaged supply from|B4633 B5178|When tank 2 failed, oxygen also began leaking from tank 1 or its plumbing. The exact leak location was uncertain.
+tank1|vent|6|lost oxygen through|B5271 A2239|The crew saw gas escaping into space. Efforts to save the remaining oxygen in tank 1 could not stop the pressure loss.
+lovell|vent|8|spotted|A2239|At 056:09:07 Lovell looked out the hatch and reported that the spacecraft was venting something into space. He described it as a gas.
+vent|ground|4|reported to|A2239|Houston acknowledged the report of venting while the crew was still troubleshooting the electrical system.
+accident|cells|8|cut the flow to|B5216|The shock closed oxygen valves feeding fuel cells 1 and 3. Within about three minutes both had used up the oxygen left in their lines and stopped producing electricity.
+cells|bus|8|powered|B5216|When fuel cell 3 failed, Main Bus B lost power. Fuel cell 2 still powered the other main bus.
+cells|oxygen|9|consumed|B3534 B4645|The fuel cells used oxygen and hydrogen to generate electricity. Losing oxygen therefore threatened both the crew’s air supply and electrical power.
+cells|power|8|generated|B5216 B7119|The remaining fuel cell could not support the full electrical load alone. The crew briefly connected an entry battery to bring voltage back up.
+tank1|oxygen|7|depleted|B5271 B7186|The second oxygen supply was leaking away as well. With both tanks compromised, the crew needed a different source of breathable oxygen.
+tank2|oxygen|6|stored|B4135 B3534|Each service module oxygen tank was designed to hold 320 pounds of supercritical oxygen, used by life support and the fuel cells.
+accident|abort|9|forced|B3984 B5561 B7487|The oxygen loss disabled the fuel cells and forced NASA to abort the Moon landing. The crew needed a new source of power and a new flight path.
+abort|fra|6|ruled out a landing at|B4465 B7487|The cancellation meant the crew would never reach the planned exploration site at Fra Mauro.
+abort|activation|7|made necessary|B3984 B7186|The loss of oxygen and electrical power forced the crew to abandon the landing, turn on the lunar module and shut down the command module.
+tank1|activation|5|set the deadline for|B5271 B7198|The crew began activating the lander with about 15 minutes left before the service module’s oxygen supply ran out.
+ground|activation|8|accelerated|B7198 B7210|None of the three activation checklists fit the emergency. Houston skipped unnecessary steps so the crew could start the lander in less than an hour.
+activation|guidance|7|transferred|B7210 B5281|The crew manually transferred their orientation reference from the command module to the lunar module. By 058:40, guidance had changed hands.
+activation|aquarius|9|brought online|B5281 A2543|By 058:40 the crew had powered up Aquarius, transferred the guidance reference and turned off the command and service module systems.
+activation|shutdown|7|enabled|B5281 B7198|Activating the lunar module let the crew switch off the command module and preserve its batteries for reentry.
+aquarius|oxygen|8|supplied|B4645 B5328|After the service module lost its oxygen, Aquarius was the only available source of enough oxygen and electricity to get the crew home.
+aquarius|power|7|supplied|B3732 B5328|The lunar module ran on batteries. Those batteries had to supply almost the entire trip back while the command module saved its own charge for reentry.
+odyssey|shutdown|8|powered off during|B4645 B5281 B5328|The crew powered down Odyssey to preserve the batteries they would need for reentry. They depended on Aquarius for the intervening days.
+shutdown|power|8|conserved|B7296 F6341|Revising the emergency shutdown checklist cut the lunar module’s electrical demand to about 20 percent of normal.
+shutdown|water|8|conserved|B5328 B7296|Turning off equipment saved water as well as electricity. Less power meant less waste heat, so the spacecraft needed less cooling water.
+shutdown|swigert|3|left the cabin cold for|A9795 B5328|With much of the equipment off, the cabin was cold. Swigert told Houston that all three astronauts found it almost impossible to sleep.
+ground|water|5|rationed|A9390 A9399 B7315|As margins improved, Houston told Haise the crew could drink the remaining water in the descent tank.
+ground|shutdown|6|directed|B5254 B7119|Mission Control ordered an emergency powerdown when it became clear that two of the three fuel cells had failed.
+water|aquarius|5|cooled|B5328 B7315 B7324|At lunar module separation the Board estimated about 5½ hours of water, 4½ hours of electrical power and 124 hours of oxygen remained in reserve.
+power|batteries|6|drew on|B7119 B7446|The crew had used about half of entry battery A’s capacity during the emergency, leaving less time for Odyssey to run on its own.
+batteries|odyssey|8|powered|B7446 B7474|Odyssey needed its entry batteries after separation. Recharging them added a margin of safety for the last part of the flight.
+aquarius|umbilical|7|sent power through|B7461|Mission Control found that Aquarius could spare electricity. A cable normally fed by the command module carried current in the opposite direction.
+umbilical|batteries|8|recharged|B7461 B7474|The crew used power from the lunar module to recharge Odyssey’s batteries A and B through the connecting cable. They started at hour 112 and finished by hour 128.
+batteries|entry|7|reserved for|B5328 B7446 B7474|Reentry required power long after the fuel cells stopped working. The crew conserved the command module batteries and topped them up from the lander.
+aquarius|co2|7|accumulated|B7284 B7343|Three people were breathing in a lander designed for two. Its original carbon dioxide cartridges would have saturated around hour 100.
+co2|filter|9|absorbed by|B7343 B7354|Lithium hydroxide cartridges removed carbon dioxide from the cabin. Mission rules limited its partial pressure to 7.5 mm Hg.
+filter|odyssey|6|spares came from|B5328 A5934|The command module carried spare lithium hydroxide canisters. The challenge was to make them work with the lander’s air system.
+engineers|mailbox|9|devised|B7354 A5032|Engineers on the ground tested an adapter for command module filters. Houston told the crew the finished contraption would look like a mailbox.
+capcom|mailbox|5|explained|A5032 A5934|CAPCOM described the mailbox over the radio, then read the crew a parts list using only materials they already had aboard.
+mailbox|filter|9|adapted|B5328 B7354 A5934|The “mailbox” let the crew use spare command module lithium hydroxide filters in the lunar module to remove carbon dioxide.
+mailbox|tape|10|assembled with|A5934 A5995 A6017|The crew built the mailbox with two canisters, gray tape, plastic bags from cooling garments and a cardboard cue card. The card formed an arch so the bag would not collapse.
+swigert|tape|5|worked with|A5995 B4490|Swigert read back the plan to arch a cue card over a canister and anchor it with tape. A moment later he reported that it worked.
+mailbox|co2|9|reduced|B7367 A7597|The crew fitted the adapter around hour 93. Carbon dioxide pressure fell from 7.5 to about 0.1 mm Hg, and extra cartridges kept it below 2 for the rest of the trip.
+mailbox|aquarius|6|cleaned air aboard|B5328 B7379|The improvised filter extended the carbon dioxide removal capacity aboard Aquarius without a resupply.
+board|aquarius|3|recommended contingency review of|B7723|The Board recommended reviewing both modules’ emergency equipment and supplies to improve their potential as lifeboats.
+abort|return|7|required|B7498 B7487|At the time of the accident Apollo 13 would have returned to Earth’s vicinity but stayed in orbit. The crew needed an engine burn to make a safe reentry possible.
+return|moon|5|looped around|B4523 B4566|The original route was a free return. A planned course change at 030:40:49 took the crew off it to improve lighting at the lunar landing site.
+return|descent|9|restored by|B3993 A3128 B7508|At 061:30 Aquarius fired its descent engine to restore a free-return trajectory around the Moon. The maneuver changed the spacecraft’s speed by 38 feet per second.
+descent|service|5|substituted for|B5306|Controllers chose the lunar module’s descent engine because the service module’s condition was uncertain and using its main engine required too much electricity.
+return|indian|8|initially targeted|B3993|The first rescue burn put the spacecraft on course to land in the Indian Ocean south of Mauritius, about 152 hours after launch.
+return|earth|8|led back to|B7508 B7537|Restoring the free-return path gave the crew a route to Earth within hours of the accident. Further maneuvers improved the landing site and time.
+moon|flyby|9|rounded during|B7508 B7487|Apollo 13 flew around the Moon without landing. On the way out of the flyby, the crew prepared to fire the descent engine again.
+flyby|burn|9|followed by|B4002 B7508|About two hours after closest approach to the Moon, the crew made the PC+2 burn at 079:28. It shortened the return by about nine hours.
+descent|burn|8|powered|B4002|The descent engine fired for 263.4 seconds during the PC+2 maneuver. Both lunar module guidance systems were powered up.
+burn|guidance|6|used|B4002|The crew used the lunar module’s primary guidance system for the long burn, then switched off most systems to conserve supplies.
+burn|pacific|9|retargeted|B7508 B5316|The PC+2 burn shifted the predicted landing from the Indian Ocean to the Pacific, where recovery forces were already waiting.
+burn|water|4|protected reserves of|B7537 B7508|Cutting nine hours off the flight increased the margins for both water and electrical power.
+ground|return|4|planned|B7552 B7526|The crew depended on Mission Control for maneuver targets while the command module navigation system was unavailable.
+descent|entry|5|corrected the angle for|B4013 B7517|A 15-second descent-engine burn about 105 hours into flight adjusted the angle at which Odyssey would enter Earth’s atmosphere.
+rcs|entry|7|fine-tuned|B7517 B4032|At 137:40 the lunar module thrusters made one last correction to put the command module in the center of the entry corridor.
+ground|entry|6|planned|B7591 B7602|Mission Control directed development of a new reentry sequence. The procedures were read to the crew about a day before reentry.
+service|separation|9|released first at|B4032 A10256|The crew jettisoned the service module at 138:02. As they looked back, Lovell reported that one whole side was missing.
+separation|aquarius|8|released|A10728 A10818|At about 141:30 the crew let go of Aquarius. Houston said, “Farewell, Aquarius, and we thank you.” Swigert later called her a good ship.
+odyssey|entry|9|carried the crew through|B4032 B7526|The crew powered Odyssey back up and released Aquarius. Only the command module carried the astronauts through Earth’s atmosphere.
+separation|entry|6|preceded|B4024 B4032|Before reentry the crew discarded the damaged service module, powered up the command module and finally separated from the lunar module.
+entry|earth|7|returned to|B7526|After the course corrections, Odyssey reentered Earth’s atmosphere roughly 142 hours and 40 minutes into the mission.
+entry|chutes|7|slowed by|B4041 A10857|Drogue and main parachutes deployed normally. At 142:51:59 a recovery crew member radioed that the chutes looked good.
+chutes|landing|8|slowed|A10869 B4041|The recovery team saw the capsule splash down and reported three parachutes in the water.
+apollo|landing|7|ended in|B4041 A10869|All three astronauts survived. Apollo 13 splashed down in the Pacific on April 17, 1970, after 142 hours, 54 minutes and 41 seconds of flight.
+landing|pacific|9|took place in|B4041|Odyssey touched down in the mid-Pacific Ocean at 1:07:41 p.m. Eastern Standard Time, about 3½ nautical miles from the recovery ship.
+landing|iwo|8|recovered by|B4041 A10869|A helicopter picked up the crew after splashdown. All three were safe aboard USS Iwo Jima less than an hour later.
+iwo|pacific|5|waited in|B4041 B5316|USS Iwo Jima was the primary recovery ship in the Pacific, the area targeted by the second major rescue burn.

@@ -1,0 +1,66 @@
+id|type|name|aliases|description
+apollo|event|Apollo 13|mission,flight,rescue,apollo xiii|The third planned lunar landing became a rescue mission. All three astronauts came home on April 17, 1970.
+lovell|people|Jim Lovell|james lovell,commander,cdr,jim|Mission commander. He reported the electrical warning to Houston and spotted gas venting outside.
+haise|people|Fred Haise|lunar module pilot,lmp,fred|Lunar module pilot. He checked out Aquarius before the accident and helped bring it back to life afterward.
+swigert|people|Jack Swigert|john swigert,command module pilot,cmp,jack|Command module pilot. He joined the prime crew shortly before launch and flew home in Odyssey.
+mattingly|people|Ken Mattingly|thomas mattingly,mattingly|The original command module pilot. His lack of immunity to rubella prompted a late crew change.
+duke|people|Charlie Duke|charles duke,rubella,measles|A backup astronaut whose illness triggered immunity checks for the prime crew.
+ground|people|Mission Control|mcc,houston,ground control,controllers|Teams in Houston interpreted live data, developed procedures and relayed them to the spacecraft.
+capcom|people|CAPCOM|capsule communicator,cc,radio|The voice linking flight controllers with the crew over the air-to-ground radio loop.
+director|people|Flight Director|flight,flight controllers|The person coordinating specialists on the ground. Several directors worked in shifts.
+eecom|people|EECOM|electrical controller,consumables|The console tracking command and service module power and consumables, including oxygen.
+telmu|people|TELMU|lunar module controller,systems specialists|The console covering lunar module electrical and environmental systems.
+board|people|Review Board|investigators,nasa,investigation,lessons|NASA investigators who reconstructed the accident and recommended design and procedure changes.
+engineers|people|Ground engineers|engineers,msc,simulator,backup crew|Support teams tested improvised procedures and equipment against the hardware available to the crew.
+odyssey|craft|Odyssey|command module,cm,capsule,csm|The command module carried the crew at launch and was the only part of the spacecraft designed to bring them through reentry.
+aquarius|craft|Aquarius|lunar module,lm,lem,lander,lifeboat|The two-person lunar lander supplied power, oxygen and propulsion for the three-person rescue.
+service|craft|Service module|sm,damaged module|The section behind the command module carried the cryogenic tanks, fuel cells and main engine.
+saturn|craft|Saturn V|rocket,booster,saturn 5|The three-stage launch vehicle that sent Apollo 13 toward the Moon.
+sivb|craft|S-IVB|third stage,saturn ivb|The upper stage of Saturn V. After separation it was aimed at the Moon for a seismic experiment.
+iwo|craft|USS Iwo Jima|recovery ship,carrier,helicopter|The U.S. Navy recovery carrier that took the crew aboard after splashdown.
+descent|craft|Descent stage|dps,descent engine,descent propulsion|The lower half of Aquarius. Its throttleable rocket engine provided the major burns for the trip home.
+tunnel|craft|Docking tunnel|hatch,docking port|The passage between the crew compartments of Odyssey and Aquarius.
+bay|craft|Bay 4|panel,sector four,sector 4|Part of the service module that housed the oxygen tanks and fuel cells. Its outer panel was lost.
+tank2|system|Oxygen tank 2|o2 tank 2,oxygen tank no. 2,tank two,cryo tank|The service module tank at the center of the accident. Combustion inside it caused its failure.
+tank1|system|Oxygen tank 1|o2 tank 1,tank one|The other cryogenic oxygen tank in the service module. Its supply slowly leaked away.
+fans|system|Stirring fans|cryo stir,fan motors,stir the tanks|Electric fans mixed oxygen inside each tank to help the crew measure the quantity and manage pressure.
+gauge|system|Quantity gauge|sensor,gage,indicator,quantity probe|The instrument that reported how much oxygen was in tank 2. It had already gone off scale before the accident.
+heater|system|Tank heaters|heaters,heater assembly|Electric heaters usually helped maintain tank pressure. On the launch pad they were used for hours to empty tank 2.
+switches|system|Thermostats|thermostatic switches,65 volt,switch|Protective switches on the heaters that failed to interrupt the higher ground voltage.
+wiring|system|Fan wiring|teflon,insulation,short circuit,electrical arc|Wires inside oxygen tank 2. The Board identified damaged insulation and arcing here as the most likely source of ignition.
+cells|system|Fuel cells|fuel cell,hydrogen,electricity,power generation|Three units in the service module that used hydrogen and oxygen to supply electricity.
+bus|system|Main Bus B|bus b,undervolt,voltage alarm,electrical bus|One of two main electrical distribution lines. A low voltage warning was an early sign of trouble.
+alarm|system|Master alarm|warning,caution and warning|The spacecraft alarm that alerted the crew to trouble on the electrical bus.
+batteries|system|Entry batteries|batteries,charge,battery a,battery b|The command module’s reserve power for reentry. Using it early reduced the margin for landing.
+umbilical|system|Power cable|umbilical,transfer cable|An electrical connection between the command and lunar modules, used in reverse during the rescue.
+power|system|Electrical power|amps,amp hours,electric power,energy|A limited resource shared among communications, guidance, heating and life support.
+water|system|Water|coolant,drinking water,potable water|The crew needed water to drink. Spacecraft systems also needed it to remove heat.
+oxygen|system|Oxygen|breathing air,o2,oxygen supply|Needed both by the crew to breathe and by Odyssey’s fuel cells to produce electricity.
+co2|system|Carbon dioxide|co2,carbon dioxide buildup,co₂|A waste gas in the crew’s breath. If cabin filters could no longer absorb it, levels would rise.
+filter|system|CO₂ scrubbers|cartridges,lithium hydroxide,lioh,canister,filters|Cartridges containing lithium hydroxide that removed carbon dioxide from the cabin air.
+tape|system|Gray tape|duct tape,grey tape,tape|Part of the improvised adapter built with canisters, bags and a cardboard cue card.
+guidance|system|Guidance|alignment,platform,imu,navigation,computer|The systems that established the spacecraft’s orientation and helped point the engines.
+rcs|system|Thrusters|rcs,reaction control system,jets|Small engines for controlling orientation and making fine changes in velocity.
+chutes|system|Parachutes|chutes,drogue|Drogue and main parachutes slowed the command module before it touched the Pacific.
+launch|event|Launch|liftoff,takeoff,april 11|Saturn V lifted off on April 11, 1970. Its second-stage center engine stopped early.
+docking|event|Docking|transposition,dock|After leaving Earth orbit, the command and service modules turned around and joined the lander.
+test|event|Ground test|detanking,preflight,draining,ground power|A countdown demonstration exposed trouble draining oxygen tank 2. A special procedure followed.
+stir|event|Tank stir|stirring,cryo,stir up|At 055:52:58 Houston asked the crew to mix the contents of the cryogenic tanks.
+accident|event|Explosion|explosion,bang,accident,rupture,failure,emergency,disaster|Just under 56 hours into the mission, a bang and an electrical warning marked a serious failure in the service module.
+vent|event|Gas venting|leak,vent,escaping gas|Lovell reported seeing gas flowing out into space as the crew and Houston tried to make sense of the readings.
+abort|event|Mission abort|aborted,cancelled,moon landing|A landing was no longer possible. The new goal was a safe return with very little power.
+activation|event|LM activation|power up,activate,lifeboat,transfer|Houston shortened the checklist to turn the lander into a working refuge before oxygen ran out in the service module.
+shutdown|event|Power down|shutdown,powerdown,conserve,conservation,rationing|Equipment was switched off to save electrical power, reduce waste heat and cut cooling water use.
+mailbox|event|The mailbox|adapter,mail box,diy,improvised fix,square peg|A makeshift device that let Aquarius use spare command module cartridges to clean the air.
+return|event|Free return|free-return,trajectory,mcc-4,first burn|A maneuver restored a route around the Moon that would bring the spacecraft back to Earth.
+flyby|event|Lunar flyby|pericynthion,slingshot,swing around,far side|The crew flew around the Moon without landing. A major burn followed about two hours later.
+burn|event|PC+2 burn|pc plus two,second burn,course correction|An engine firing at 079:28 shortened the journey and shifted the planned landing to the Pacific.
+separation|event|Separation|jettison,service module separation|The crew discarded the damaged service module first and later let go of Aquarius.
+entry|event|Reentry|re-entry,return home,atmosphere,entry|The crew returned to Odyssey, restored power and entered Earth’s atmosphere in the capsule.
+landing|event|Splashdown|landing,recovery,rescue,april 17,survive|The command module landed safely in the Pacific after 142 hours, 54 minutes and 41 seconds of flight.
+earth|place|Earth|home,earth orbit|The crew’s destination after the accident. Returning safely required a narrow entry corridor.
+moon|place|Moon|lunar surface,lunar orbit|The original destination and the turning point on the way home.
+fra|place|Fra Mauro|landing site,formation|The hilly region selected for the mission’s planned landing and scientific exploration.
+kennedy|place|Kennedy Space Center|ksc,florida,launch complex 39a,launch pad|The Florida site of the preflight tests, launch and some simulator work.
+pacific|place|Pacific Ocean|mid-pacific,south pacific,recovery zone|The ocean where the recovery forces waited for the astronauts.
+indian|place|Indian Ocean|mauritius|The projected landing region immediately after the free-return maneuver, before the flight path changed again.
