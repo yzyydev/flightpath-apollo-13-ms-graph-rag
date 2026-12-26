@@ -85,7 +85,7 @@ export function Composer({ mode, changeMode, value, setValue }: ComposerProps) {
           <button
             className="mode-trigger"
             aria-expanded={open}
-            aria-label="Choose search method"
+            aria-label={modes[mode].title + " search, choose search method"}
             onClick={() => toggle(!open)}
             title={modes[mode].subtitle}
           >
@@ -222,7 +222,7 @@ export function AnswerText({ answer }: { answer: Answer }) {
           search.
         </p>
       )}
-      <div className="answers">
+      <div className="answers" aria-live="polite">
         {answer.blocks.map((block, i) => (
           <div key={i}>
             {block.quote && <div className="quote-label">{block.quote}</div>}
@@ -346,16 +346,16 @@ export function Ask({
             <MethodTrace answer={answer} />
             {refs.length > 0 && (
               <>
-                <h4>
+                <h3 className="detail-subhead">
                   Sources <span>{refs.length}</span>
-                </h4>
+                </h3>
                 <SourceList refs={refs} />
               </>
             )}
           </>
         )}
         <div className="new-question">
-          <h4>Ask another question</h4>
+          <h3 className="detail-subhead">Ask another question</h3>
           <Composer {...composer} />
         </div>
       </div>

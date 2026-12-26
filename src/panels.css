@@ -13,7 +13,20 @@
 .detail-body .eyebrow {
   margin: 24px 0 11px;
 }
-.detail-body h4,
+.detail-body .edge-title {
+  font: 500 11px/1.6 var(--mono);
+  letter-spacing: 0.085em;
+}
+.detail-subhead {
+  font: 610 15px/1.4 var(--sans);
+  letter-spacing: -0.022em;
+}
+.detail-subhead span {
+  font: 500 11px var(--mono);
+  margin-left: 4px;
+  color: var(--subtle);
+}
+.detail-body .detail-subhead,
 .used-by h4 {
   margin: 27px 0 11px;
 }
@@ -549,6 +562,8 @@ html:has(dialog[open]) {
   line-height: 1.65;
 }
 .source-note a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
   color: var(--orange-soft);
   white-space: nowrap;
   margin-left: 4px;

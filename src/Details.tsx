@@ -54,7 +54,7 @@ export function Inspector({
         </div>
         <h2>{g.title}</h2>
         <p>{g.summary}</p>
-        <h4>Report findings</h4>
+        <h3 className="detail-subhead">Report findings</h3>
         <div className="findings">
           {g.highlights.map((r) => (
             <p key={r}>
@@ -67,7 +67,7 @@ export function Inspector({
         </div>
         {children.length > 0 && (
           <>
-            <h4>Subcommunities</h4>
+            <h3 className="detail-subhead">Subcommunities</h3>
             {children.map((c) => (
               <button
                 key={c.id}
@@ -80,9 +80,9 @@ export function Inspector({
             ))}
           </>
         )}
-        <h4>
+        <h3 className="detail-subhead">
           Entities <span>{g.nodes.length}</span>
-        </h4>
+        </h3>
         <div className="chips">
           {g.nodes.map((n) => (
             <EntityLink key={n} id={n} />
@@ -96,10 +96,10 @@ export function Inspector({
     return (
       <div className="rail-body detail-body">
         {header}
-        <div className="eyebrow">
+        <h2 className="eyebrow edge-title">
           <Network size={16} />
           Relationship · {e.id}
-        </div>
+        </h2>
         <div className="link-card">
           <EntityLink id={e.source} />
           <small>{e.relation}</small>
@@ -107,12 +107,12 @@ export function Inspector({
         </div>
         <p className="link-description">{e.description}</p>
         <p className="note">
-          Graph weight {e.weight}/10. This is the link’s importance for grouping
-          entities, not a probability.
+          Graph weight {e.weight}/10. This score sets the link’s importance when
+          grouping entities.
         </p>
-        <h4>
+        <h3 className="detail-subhead">
           Supporting evidence <span>{e.refs.length}</span>
-        </h4>
+        </h3>
         <SourceList refs={e.refs} />
         <button
           className="button secondary wide"
@@ -152,7 +152,7 @@ export function Inspector({
           Find path
         </button>
       </div>
-      <h4>Community</h4>
+      <h3 className="detail-subhead">Community</h3>
       <button
         className="child-group"
         onClick={() => select({ kind: "group", id: g.id })}
@@ -161,9 +161,9 @@ export function Inspector({
         {g.title}
         <ChevronRight size={15} />
       </button>
-      <h4>
+      <h3 className="detail-subhead">
         Connections <span>{links.length}</span>
-      </h4>
+      </h3>
       <div className="neighbors">
         {links.slice(0, showAll ? undefined : 5).map((e) => {
           const next = nodes[other(e, n.id)];
@@ -198,9 +198,9 @@ export function Inspector({
           {showAll ? "Show fewer" : "Show all " + links.length + " connections"}
         </button>
       )}
-      <h4>
+      <h3 className="detail-subhead">
         Source passages <span>{n.refs.length}</span>
-      </h4>
+      </h3>
       <SourceList refs={n.refs} />
     </div>
   );
@@ -287,9 +287,9 @@ export function PathFinder({
         <p className="notice">Pick two different entities to trace a path.</p>
       ) : (
         <>
-          <h4>
+          <h3 className="detail-subhead">
             {path.length} {path.length === 1 ? "connection" : "connections"}
-          </h4>
+          </h3>
           <div className="path-steps">
             {path.map((e, i) => (
               <div key={e.id}>

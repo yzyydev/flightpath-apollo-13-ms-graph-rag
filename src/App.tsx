@@ -375,6 +375,9 @@ export default function App({ graph }: { graph: Graph }) {
       {view === "explorer" ? (
         <main className="workspace" ref={main}>
           <aside className="rail" ref={rail} aria-label="Mission explorer">
+            {(focus || question || paths) && (
+              <h1 className="sr-only">Apollo 13 mission explorer</h1>
+            )}
             {focus ? (
               <Inspector
                 key={focus.id}

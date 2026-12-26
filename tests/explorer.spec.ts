@@ -1,0 +1,374 @@
+import { test, expect, type Page } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
+import { events } from "../src/events";
+import { pathBetween, through, positions, sourcePoints } from "../src/layout";
+import { seconds, type Answer, type Graph, type Passage } from "../src/model";
+import { readFileSync } from "node:fs";
+
+const graph: Graph = JSON.parse(readFileSync("public/graph.json", "utf8"));
+const archive: Passage[] = JSON.parse(
+  readFileSync("public/archive.json", "utf8"),
+);
+const byId = new Map(archive.map((p) => [p.id, p]));
+const tape = "How did duct tape save lives?";
+const button = (page: Page, name: string) =>
+  page.getByRole("button", { name, exact: true });
+const ask = async (page: Page, question: string) => {
+  const field = page.getByRole("textbox", { name: "Ask about Apollo 13" });
+  await field.fill(question);
+  await field.press("Enter");
+  await expect(page.locator(".answers")).toBeVisible();
+};
+const audit = async (page: Page) => {
+  const a = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "best-practice"])
+    .analyze();
+  expect(
+    a.violations.map((v) => [
+      v.id,
+      v.nodes.map((n) => [n.target, n.failureSummary]),
+    ]),
+  ).toEqual([]);
+};
+
+test("all dates, timeline quotations and plotted records resolve", () => {
+  expect(events).toHaveLength(22);
+  let prior = -1;
+  for (const e of events) {
+    expect(seconds(e.time)).toBeGreaterThan(prior);
+    prior = seconds(e.time);
+    expect(graph.nodes.some((n) => n.id === e.node)).toBe(true);
+    for (const uid of e.refs) expect(byId.has(uid)).toBe(true);
+    if (e.quote) {
+      const [id, t] = e.quote;
+      expect(e.refs).toContain(id);
+      expect(byId.get(id)?.rows?.find(([clock]) => t === clock)).toBeDefined();
+    }
+  }
+  expect(Object.keys(positions).sort()).toEqual(
+    graph.nodes.map((n) => n.id).sort(),
+  );
+  const dots = sourcePoints(graph);
+  expect(new Set(dots.map((d) => d.id))).toEqual(
+    new Set(graph.edges.flatMap((e) => e.refs)),
+  );
+  for (const dot of dots)
+    expect(graph.nodes.find((n) => n.id === dot.parent)?.refs).toContain(
+      dot.id,
+    );
+});
+
+test("all 4,225 path selections form valid shortest undirected paths", () => {
+  const keys = graph.nodes.map((n) => n.id);
+  const distances = keys.map((a) =>
+    keys.map((b) =>
+      a === b
+        ? 0
+        : graph.edges.some(
+              (e) =>
+                [e.source, e.target].includes(a) &&
+                [e.source, e.target].includes(b),
+            )
+          ? 1
+          : Infinity,
+    ),
+  );
+  for (let k = 0; k < keys.length; k++)
+    for (let i = 0; i < keys.length; i++)
+      for (let j = 0; j < keys.length; j++)
+        distances[i][j] = Math.min(
+          distances[i][j],
+          distances[i][k] + distances[k][j],
+        );
+  for (const [i, a] of keys.entries())
+    for (const [j, b] of keys.entries()) {
+      const path = pathBetween(graph.edges, a, b);
+      const steps = through(a, path);
+      if (
+        path.length !== distances[i][j] ||
+        steps.at(-1) !== b ||
+        path.some((e, k) => ![e.source, e.target].includes(steps[k]))
+      )
+        throw new Error("Broken route from " + a + " to " + b);
+    }
+});
+
+test.describe("interactive explorer", () => {
+  test.beforeEach(async ({ page }) => {
+    await page.goto("/");
+    await expect(page.locator(".map-node")).toHaveCount(graph.nodes.length);
+  });
+  test("landing page, keyboard traversal, legend, zoom, fit and search", async ({
+    page,
+  }) => {
+    await expect(page.locator(".edge")).toHaveCount(graph.edges.length);
+    await expect(page.locator(".source-dot")).toHaveCount(
+      sourcePoints(graph).length,
+    );
+    await expect(page.locator(".powered")).toBeInViewport();
+    await expect(page.locator(".suggestions button")).toHaveCount(4);
+    await button(page, "Shuffle suggested questions").click();
+    await expect(button(page, "Who replaced Ken Mattingly?")).toBeVisible();
+    const root = button(page, "Explore Apollo 13");
+    await root.focus();
+    await page.keyboard.press("ArrowRight");
+    await expect(root).not.toBeFocused();
+    await page.keyboard.press("Home");
+    await expect(root).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(page.locator(".node-info h2")).toHaveText("Apollo 13");
+    await page.keyboard.press("Escape");
+    await button(page, "People").click();
+    await expect(button(page, "Explore Jim Lovell")).toHaveCount(0);
+    await button(page, "Graph filters").click();
+    await page.getByLabel("Source passages", { exact: true }).uncheck();
+    await expect(page.locator(".source-dot")).toHaveCount(0);
+    await button(page, "Reset").click();
+    await page.keyboard.press("Escape");
+    await button(page, "Zoom in").click();
+    const scene = page.locator(".map > g").first();
+    await expect(scene).toHaveAttribute("transform", /scale\(1\.25\)/);
+    await button(page, "Fit graph").click();
+    await expect(scene).toHaveAttribute("transform", "translate(0 0) scale(1)");
+    await button(page, "Expand graph").click();
+    await page.keyboard.press("/");
+    await page.getByLabel("Search the graph").fill("duct tape");
+    await page.keyboard.press("Enter");
+    await expect(page.locator(".node-info h2")).toHaveText("Gray tape");
+    await expect(page.locator(".wide-map")).toHaveCount(0);
+  });
+
+  test("question, cited report, neighboring records and local history", async ({
+    page,
+  }) => {
+    await button(page, tape).click();
+    await expect(page.locator(".answers")).toContainText("7.5");
+    await page.getByRole("button", { name: /Open source B7367/ }).click();
+    const source = page.getByRole("dialog", { name: "Source passage" });
+    await expect(source).toContainText("carbon dioxide partial pressure");
+    await button(page, "Previous").click();
+    await expect(source.locator(".ref-code")).not.toHaveText("B7367");
+    await button(page, "Next").click();
+    await expect(source.locator(".ref-code")).toHaveText("B7367");
+    await page.keyboard.press("Escape");
+    await button(page, "How this answer was found").click();
+    await expect(page.locator(".trace-content")).toContainText("Neighborhood");
+    await button(page, "New question").click();
+    await page.reload();
+    await button(page, "Question history").click();
+    await expect(page.getByRole("dialog")).toContainText(tape);
+    await button(page, "Clear history").click();
+    await expect(page.getByRole("dialog")).not.toContainText(tape);
+  });
+
+  test("compare native methods, inspect DRIFT and switch to Basic", async ({
+    page,
+  }) => {
+    const seen = new Set<string>();
+    page.on("response", async (r) => {
+      if (r.url().endsWith("/api/ask") && r.ok()) {
+        const data: Answer = await r.json();
+        seen.add(data.engine);
+      }
+    });
+    await ask(page, "How did the astronauts get home?");
+    await button(page, "Compare methods").click();
+    await expect(page.locator(".compare-grid .answers")).toHaveCount(4);
+    expect([...seen].sort()).toEqual(["basic", "drift", "global", "local"]);
+    const article = page
+      .locator(".compare-grid article")
+      .filter({ hasText: "DRIFT" });
+    await article.getByText("How this answer was found").click();
+    await expect(article).toContainText("DRIFT follow-ups");
+    await expect(article).toContainText("Primer");
+    await article.getByText("Open in graph").click();
+    await expect(page.locator(".answers")).toBeVisible();
+    await expect(button(page, "DRIFT")).toHaveAttribute("aria-pressed", "true");
+    await button(page, "Basic").click();
+    await expect(page.locator(".quote-label").first()).toBeVisible();
+  });
+
+  test("unsupported questions, recovery from a failed request and retry", async ({
+    page,
+  }) => {
+    await ask(page, "Who won the World Cup?");
+    await expect(page.locator(".answers")).toContainText(
+      "No supporting evidence",
+    );
+    await button(page, "New question").click();
+    await page.route("**/api/ask", (r) => r.fulfill({ status: 503 }), {
+      times: 1,
+    });
+    await button(page, "What caused the explosion?").click();
+    await expect(page.getByRole("alert")).toBeVisible();
+    await button(page, "Try again").click();
+    await expect(page.locator(".answers")).toContainText("insulation");
+  });
+
+  test("community navigation and bidirectional path inspection", async ({
+    page,
+  }) => {
+    await button(page, "Communities").click();
+    await expect(page.locator(".cluster")).toHaveCount(7);
+    await page.locator(".cluster").first().click();
+    await expect(page.locator(".rail")).toContainText("Subcommunities");
+    await page.locator(".child-group").first().click();
+    await expect(page.locator(".rail")).toContainText("Level 1");
+    await page.locator(".rail .chips button").first().click();
+    await expect(page.locator(".node-info")).toBeVisible();
+    await page.locator(".node-info").getByText("Find path").click();
+    const from = page.locator(".path-selectors select").first();
+    const to = page.locator(".path-selectors select").last();
+    await from.selectOption("tape");
+    await to.selectOption("co2");
+    await expect(page.locator(".path-steps strong").first()).toContainText(
+      "Gray tape",
+    );
+    await expect(page.locator(".path-steps strong").last()).toContainText(
+      "Carbon dioxide",
+    );
+    await button(page, "Swap endpoints").click();
+    await expect(page.locator(".path-steps strong").first()).toContainText(
+      "Carbon dioxide",
+    );
+    await to.selectOption("co2");
+    await expect(page.locator(".notice")).toContainText("different entities");
+  });
+
+  test("five tour steps link an answer to a report and a real community", async ({
+    page,
+  }) => {
+    await button(page, "Guided tour").click();
+    await button(page, "Ask a question").click();
+    await expect(page.locator(".answers")).toContainText("7.5");
+    await button(page, "Inspect a link").click();
+    await expect(page.locator(".rail")).toContainText("R115");
+    await button(page, "See the report").click();
+    await expect(page.locator(".reader mark")).toContainText("7.5");
+    await button(page, "Close dialog").click();
+    await button(page, "View communities").click();
+    await expect(page.locator(".cluster")).toHaveCount(7);
+    await expect(page.locator(".rail")).toContainText(
+      "A new crew and a makeshift filter",
+    );
+    await button(page, "Start exploring").click();
+    await expect(page.locator(".tour-tip")).toHaveCount(0);
+    await expect(page.locator(".map-node")).toHaveCount(65);
+  });
+});
+
+test("timeline navigation, playback, telemetry and question handoff", async ({
+  page,
+}) => {
+  await page.goto("/#timeline");
+  await expect(page.locator(".flight-clock")).toContainText("055:54:54");
+  await button(page, "Next event").click();
+  await expect(page.locator(".event-detail blockquote")).toContainText(
+    "MAIN B BUS UNDERVOLT",
+  );
+  await button(page, "Play timeline").click();
+  await button(page, "Pause").click();
+  await page.getByLabel("Mission event", { exact: true }).press("End");
+  await expect(page.locator(".flight-clock")).toContainText("142:54:41");
+  await button(page, "Main buses").click();
+  await expect(page.locator(".sample-row")).toContainText("Bus B");
+  await button(page, "Fuel cells").click();
+  await page.getByLabel("Telemetry sample").press("Home");
+  await expect(page.locator(".sample-row")).toContainText("Cell 3");
+  await button(page, "Where did Apollo 13 splash down?").click();
+  await expect(page.locator(".answers")).toContainText("Pacific");
+});
+
+test("archive supports exact time, phrase, link, speaker and section filters", async ({
+  page,
+}) => {
+  await page.goto("/#archive");
+  await expect(page.getByRole("status")).toContainText("2,545");
+  const search = page.getByLabel("Search passages");
+  await search.fill("055:55:35");
+  await expect(page.locator(".result-table>button")).toHaveCount(1);
+  await page.locator(".result-table>button").click();
+  await expect(page.locator(".reader mark")).toHaveText("055:55:35");
+  await page.keyboard.press("Escape");
+  await search.fill("we’ve had a problem");
+  await page.getByLabel("Speaker", { exact: true }).selectOption("CDR");
+  await button(page, "Cited in graph").click();
+  await expect(page.locator(".result-table")).toContainText("Jim Lovell");
+  await button(page, "Clear filters").click();
+  await page.locator(".collection.B").click();
+  await page
+    .getByLabel("Report section")
+    .selectOption({ label: "5.4 · Recommendations" });
+  await expect(page.getByRole("status")).toContainText("9 passages");
+  await button(page, "Clear filters").click();
+  await button(page, "Next results").first().click();
+  await expect(page.locator(".pagination").first()).toContainText("2 /");
+});
+
+test("walkthrough connects a real graph edge to a passage", async ({
+  page,
+}) => {
+  await page.goto("/#guide");
+  await expect(page.locator(".radio-example mark")).toHaveText("gray tape");
+  await page.locator(".lesson-tabs").getByText("Connections").click();
+  await page.locator(".link-example button").first().click();
+  await expect(page.locator(".rail")).toContainText("R113");
+  await page.locator(".source-list button").first().click();
+  await expect(page.locator(".reader")).toContainText("gray tape");
+});
+
+test("core views pass automated accessibility checks", async ({ page }) => {
+  test.setTimeout(120000);
+  await page.goto("/");
+  await expect(page.locator(".map-node")).toHaveCount(65);
+  await audit(page);
+  await button(page, tape).click();
+  await expect(page.locator(".answers")).toBeVisible();
+  await audit(page);
+  await page.locator(".answers .citation").first().click();
+  await expect(page.locator(".reader")).toBeVisible();
+  await audit(page);
+  await page.keyboard.press("Escape");
+  for (const key of ["timeline", "archive", "guide"]) {
+    await page.goto("/#" + key);
+    await expect(page.locator(".page-content")).toBeVisible();
+    await audit(page);
+  }
+});
+
+test.describe("touchscreen", () => {
+  test.use({
+    viewport: { width: 375, height: 812 },
+    isMobile: true,
+    hasTouch: true,
+  });
+  test("phone layout exposes controls, communities, answers and sources", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    await button(page, "Communities").tap();
+    await expect(page.locator(".cluster")).toHaveCount(7);
+    const overflow = async () =>
+      page.evaluate(
+        () => document.documentElement.scrollWidth > window.innerWidth,
+      );
+    expect(await overflow()).toBe(false);
+    for (const label of await page.locator(".cluster text").all())
+      await expect(label).toBeInViewport({ ratio: 1 });
+    await button(page, "Graph").tap();
+    await button(page, "Explore Jim Lovell").tap();
+    await expect(page.locator(".node-info h2")).toBeInViewport();
+    await page.locator(".back-button").tap();
+    await button(page, tape).tap();
+    await expect(page.locator(".question")).toBeInViewport();
+    await page.locator(".answers .citation").first().tap();
+    await expect(page.locator(".reader")).toBeInViewport();
+    await button(page, "Close dialog").tap();
+    for (const route of ["Sources", "Timeline", "How it works"]) {
+      await button(page, "Menu").tap();
+      await page.locator("nav").getByText(route).tap();
+      await expect(page.locator(".page-content h1")).toBeInViewport();
+      expect(await overflow()).toBe(false);
+    }
+  });
+});

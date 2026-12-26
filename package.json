@@ -13,7 +13,7 @@
     "start": "uv run --locked python -m atlas.server",
     "index": "uv run --locked python -m atlas.index",
     "test": "uv run --locked python -m pytest -q",
-    "test:e2e": "playwright test",
+    "test:e2e": "npm run build && playwright test",
     "format": "prettier --write src tests/*.ts *.ts index.html"
   },
   "dependencies": {

@@ -348,6 +348,7 @@ export function GraphMap({
   const [size, resize] = useState({ w: 1000, h: 800 });
   const [cam, move] = useState<Camera>(home);
   const [hover, setHover] = useState("");
+  const [roving, setRoving] = useState("apollo");
   const [popup, setPopup] = useState<"search" | "filters" | null>(null);
   const [search, changeSearch] = useState("");
   const [types, setTypes] = useState<Category[]>(kinds);
@@ -592,6 +593,38 @@ export function GraphMap({
   const ordered = [...graph.nodes]
     .filter((n) => isVisible(n.id))
     .sort((a, b) => priority(b) - priority(a));
+  // One stop in the Tab order. Move across the map by direction so keyboard
+  // users can explore it without stepping through all 65 entities.
+  const keyboardTarget = isVisible(roving) ? roving : ordered[0]?.id;
+  function moveFocus(id: string, key: string) {
+    const from = pos(id);
+    const horizontal = key === "ArrowLeft" || key === "ArrowRight";
+    const sign = key === "ArrowUp" || key === "ArrowLeft" ? -1 : 1;
+    let best = Infinity,
+      next = id;
+    for (const n of ordered) {
+      const p = pos(n.id);
+      const dx = p.x - from.x,
+        dy = p.y - from.y;
+      const forward = (horizontal ? dx : dy) * sign;
+      const aside = Math.abs(horizontal ? dy : dx);
+      const distance = Math.hypot(forward, aside) + aside;
+      if (forward > 0 && distance < best) {
+        best = distance;
+        next = n.id;
+      }
+    }
+    if (key === "Home") next = isVisible("apollo") ? "apollo" : ordered[0]?.id;
+    const p = pos(next);
+    const v = p.x * cam.k + cam.x,
+      u = p.y * cam.k + cam.y;
+    if (v < 34 || v > w - 34 || u < top + 22 || u > h - bottom - 24)
+      move({ ...cam, x: w / 2 - p.x * cam.k, y: h / 2 - p.y * cam.k });
+    setRoving(next);
+    svg.current
+      ?.querySelector<SVGGElement>('[data-node="' + next + '"]')
+      ?.focus({ preventScroll: true });
+  }
   const fontSize = (id: string) =>
     Math.max(
       small ? 10 : 12,
@@ -870,10 +903,20 @@ export function GraphMap({
                       className="map-node"
                       style={{ "--tone": color } as CSSProperties}
                       role="button"
-                      tabIndex={0}
+                      tabIndex={keyboardTarget === id ? 0 : -1}
                       aria-label={"Explore " + name}
+                      aria-description="Use arrow keys to navigate, Home to return to the center and Enter to inspect this entity."
+                      onFocus={(e) => {
+                        if (e.currentTarget.matches(":focus-visible"))
+                          setHover(id);
+                      }}
+                      onBlur={() => setHover("")}
                       data-node={id}
                       onKeyDown={(e) => {
+                        if (e.key.startsWith("Arrow") || e.key === "Home") {
+                          e.preventDefault();
+                          moveFocus(id, e.key);
+                        }
                         if (e.key === "Enter" || e.key === " ") {
                           e.preventDefault();
                           chooseNode(id);

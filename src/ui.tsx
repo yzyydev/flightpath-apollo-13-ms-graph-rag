@@ -113,7 +113,9 @@ export function Citation({ uid, number }: { uid: string; number?: number }) {
   return (
     <button
       className="citation"
-      aria-label={"Open source " + uid}
+      aria-label={
+        "Open source " + uid + (number ? " · citation " + number : "")
+      }
       title={info.name + " · " + (p ? locationOf(p) : uid)}
       onClick={() => openSource(uid)}
     >
