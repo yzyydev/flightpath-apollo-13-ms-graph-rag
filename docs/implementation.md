@@ -102,6 +102,25 @@ The question must contain 1–400 characters after trimming. The mode is `local`
 | `trace.path`, `topics`, `followups` | Matched path, topic labels and DRIFT questions when applicable. |
 | `trace.tokens` and `elapsed` | The engine’s reported prompt count with a WordPiece budget and server-side elapsed milliseconds. These diagnostic figures use local token counts and timing. |
 
+### Compare the two Standard indexes
+
+`POST /api/study` runs a fresh Local search on one of the bundled Standard indexes. The service recreates the LanceDB entity collections in a temporary directory at startup. Set `run` to 1 or 2 and `seeds` to an integer from 1 to 8. The default is five. The number of entities in the final context may be higher because the search expands to neighbors.
+
+```sh
+curl -fsS http://127.0.0.1:3000/api/study \
+  -H 'Content-Type: application/json' \
+  -d '{"question":"What was the maximum allowable carbon dioxide partial pressure?","run":2,"seeds":1}' | python -m json.tool
+```
+
+By default the response includes the native context text, record IDs, original passage IDs and elapsed milliseconds. `answer` is null. The default tokenizer for the context budget is MiniLM WordPiece. The optional [local model](standard.md) service uses Qwen3’s tokenizer for this experiment. Tokenization can affect which records fit.
+
+`npm run start:model` builds the UI and starts a loopback-only service. It also enables two explicit opt-in requests.
+
+- Set `"generate": true` in the study request to run Microsoft’s `LocalSearch` with the local Qwen3 completion adapter. The prompt includes the unreviewed **model-built** graph, reports and retrieved sources.
+- Send a normal search request to `POST /api/draft` to have Qwen3 summarize **only the cited results** from the Explorer’s reviewed index or Basic search. The server retrieves the results again, refuses empty answers, sends the reviewed statements or original excerpts and returns these inputs alongside the model draft. `newNumbers` flags number strings in the draft that do not appear in the evidence. It does not check meaning, units or accuracy.
+
+Generation is off by default. These requests require the local model server. One generation can run at a time. A busy service returns 429. Questions in the browser are separate from the CLI model cache. All POST bodies must use JSON and fit in 8,000 bytes, including whitespace.
+
 ## Operations and privacy
 
 - The React app needs the Python API for search. Static file hosting alone supports only the prebuilt data views. The Vite plugin forwards requests to a loopback process. The production FastAPI service serves same-origin assets and limits simultaneous query execution to three.

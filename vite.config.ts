@@ -49,25 +49,32 @@ function nativeApi(): Plugin {
     });
     const base = "http://127.0.0.1:" + port;
     server.middlewares.use("/api", async (req, res) => {
-      if (!["/ask", "/health"].includes(req.url ?? "")) {
+      if (!["/ask", "/health", "/study"].includes(req.url ?? "")) {
         res.writeHead(404).end();
         return;
       }
-      let body = "";
+      if (req.method !== (req.url === "/health" ? "GET" : "POST")) {
+        res.writeHead(405).end();
+        return;
+      }
+      const chunks: Buffer[] = [];
+      let bytes = 0;
       for await (const chunk of req) {
-        body += chunk;
-        if (body.length > 8000) {
+        bytes += chunk.length;
+        if (bytes > 8000) {
           res.writeHead(413).end();
           return;
         }
+        chunks.push(chunk);
       }
+      const body = Buffer.concat(chunks).toString("utf8");
       const deadline = Date.now() + 25000;
       do {
         try {
           const reply = await fetch(base + "/api" + req.url, {
             method: req.method,
-            body: body || undefined,
-            headers: { "Content-Type": "application/json" },
+            body: req.method === "POST" ? body : undefined,
+            headers: { "Content-Type": req.headers["content-type"] ?? "" },
           });
           res
             .writeHead(reply.status, { "Content-Type": "application/json" })

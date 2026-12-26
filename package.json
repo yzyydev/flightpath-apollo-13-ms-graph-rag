@@ -11,6 +11,7 @@
     "build": "tsc -b && vite build",
     "preview": "vite preview --port 3000 --strictPort",
     "start": "uv run --locked python -m atlas.server",
+    "start:model": "npm run build && uv run --locked python -m atlas.server --model",
     "index": "uv run --locked python -m atlas.index",
     "test": "uv run --locked python -m pytest -q",
     "test:e2e": "npm run build && playwright test",

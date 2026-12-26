@@ -144,22 +144,26 @@ class LocalCompletion:
             stage = "describe"
         args = {"model": llama.DIGEST, "messages": messages, "schema": schema, "stage": stage}
         key = sha256(json.dumps(args, sort_keys=True).encode()).hexdigest()
-        file = self.folder / f"{key}.json"
-        if file.is_file():
+        # CLI rebuilds opt into the cache. Interactive questions are never
+        # written to the CLI cache or to the published study.
+        file = self.folder / f"{key}.json" if self.folder is not None else None
+        if file is not None and file.is_file():
             cached = json.loads(file.read_text(encoding="utf-8"))
             content, usage = cached["content"], cached["usage"]
         else:
-            print(f"Qwen3 · {stage}", flush=True)
+            if file is not None:
+                print(f"Qwen3 · {stage}", flush=True)
             content, usage = self.server.chat(messages, schema, 768 if schema else 300)
             if not content:
                 raise ValueError(f"No text in {stage} response")
-            file.write_text(
-                json.dumps(
-                    {**args, "content": content, "usage": usage}, ensure_ascii=False, indent=2
+            if file is not None:
+                file.write_text(
+                    json.dumps(
+                        {**args, "content": content, "usage": usage}, ensure_ascii=False, indent=2
+                    )
+                    + "\n",
+                    encoding="utf-8",
                 )
-                + "\n",
-                encoding="utf-8",
-            )
         self.calls.append(
             {
                 "stage": stage,
@@ -254,6 +258,14 @@ def make_config(dest):
     )
 
 
+def context_ids(context):
+    return {
+        kind: list(map(str, data["id"]))
+        for kind, data in context.items()
+        if not data.empty and "id" in data
+    }
+
+
 def snapshot(tables, calls, workflows, responses):
     documents = {r.id: Path(r.title).stem for r in tables["documents"].itertuples()}
     if set(documents.values()) != set(STUDY):
@@ -305,11 +317,7 @@ def snapshot(tables, calls, workflows, responses):
 
     queries = {}
     for label, (question, answer, context) in responses.items():
-        records = {
-            kind: list(map(str, data["id"]))
-            for kind, data in context.items()
-            if not data.empty and "id" in data
-        }
+        records = context_ids(context)
         sources = [source_numbers[k] for k in records.get("sources", [])]
         if not sources or not answer.strip():
             raise ValueError(f"No answer or source in local query. Check records {records}.")

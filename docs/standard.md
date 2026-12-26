@@ -56,6 +56,12 @@ npm run index:standard -- --require-pairs --query-only --question "Which supplie
 
 [atlas/llama.py](../atlas/llama.py) starts an authenticated, loopback-only process on an ephemeral port for the duration of the command. It uses three threads, a single 8,192-token slot, CPU layers, reasoning disabled, temperature zero and seed 13. It stops the process on exit. The search prompt and responses are saved under `artifacts/`. Treat the local logs and cache as potentially sensitive if you supply your own questions.
 
+## Ask new questions without rebuilding
+
+For browser generation, use the local tools setup and put `llama-server` on your PATH as above. Stop any other server using port 3000 and run `npm run start:model`. You can also specify a different port with `npm run start:model -- --port 4279`. This starts the same private CPU model and uses the [published tables](../public/standard-indexes.zip). There is no need to run `index:standard` first. The first launch downloads the verified weights. Use the loopback address in the console.
+
+The [study and draft endpoints](implementation.md#compare-the-two-standard-indexes) serve different experiments. Study uses the native Microsoft `LocalSearch` class to retrieve and generate on the unreviewed indexes. Draft summarizes the selected evidence from any Explorer method after retrieval. Both can make mistakes. The service uses a temporary folder for the live LanceDB collections and llama.cpp log. Stop it with Ctrl+C. The default Docker, Vite and Python servers leave generation off.
+
 ## Follow the workflow
 
 [atlas/standard.py](../atlas/standard.py) uses the upstream `GraphRagConfig`, `api.build_index` and `api.local_search`. The [four prompts](../data/prompts/) are customized for the mission and the small model. The adapter registers the llama.cpp tokenizer and completion server and a local MiniLM embedding provider in this dedicated process.
@@ -64,7 +70,7 @@ npm run index:standard -- --require-pairs --query-only --question "Which supplie
 2. Qwen proposes source, target and description triples. Run 2 sets `minItems` to 2 on the same JSON schema. The adapter escapes record separators, normalizes whitespace and case, drops empty fields, self-links and repeated directed pairs within a passage, and uses the endpoints as `CONCEPT` entities. It gives each edge weight 1 and joins incident descriptions for each entity. Microsoft's `GraphExtractor` parses those records with no extra gleaning pass.
 3. GraphRAG finalizes the graph and applies hierarchical Leiden with seed 13 and a maximum cluster size of eight. It retains disconnected components. Covariate extraction is disabled. The workflow entry still appears in the plan. Reports use GraphRAG's response schema with one or two findings. The description summarizer only runs if its threshold is met.
 4. GraphRAG generates 384-dimensional embeddings and stores them in LanceDB. Local search requests five starting entities, four ranked relationships in the neighborhood expansion and a 4,500-token context. The source and community shares are 55% and 20%. The final answer uses free-form generation. A displayed source indicates inclusion in context. It does not certify the answer.
-5. The snapshot maps native human-readable IDs back to the original passages. It includes all proposed and retained links, community membership, report summaries, per-query context IDs, model and prompt digests, call counts and token usage. The browser only reads this saved JSON. It never starts a model on behalf of a visitor.
+5. The snapshot maps native human-readable IDs back to the original passages. It includes all proposed and retained links, community membership, report summaries, per-query context IDs, model and prompt digests, call counts and token usage. The two example questions read this saved JSON. The service starts the optional model only on explicit launch with `--model`.
 
 ## Inspect the files
 

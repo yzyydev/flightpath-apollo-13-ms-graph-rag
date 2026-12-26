@@ -30,7 +30,7 @@ RUN useradd --create-home --uid 10001 flightpath
 COPY atlas/ atlas/
 COPY data/ data/
 COPY --from=ui /app/dist dist/
-COPY --from=ui /app/public/graph.json /app/public/archive.json public/
+COPY --from=ui /app/public/graph.json /app/public/archive.json /app/public/standard-indexes.zip public/
 # Some checkouts use a private umask. Keep runtime code root-owned but readable.
 RUN chmod -R a+rX atlas data public dist
 COPY --from=dependencies /app/artifacts/minilm artifacts/minilm/
