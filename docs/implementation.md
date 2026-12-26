@@ -50,6 +50,8 @@ Run the [three rebuild commands](../README.md#verify-and-rebuild) from the proje
 | `public/graph.json` | Entity, relationship and community records shared between Python and React. |
 | `public/phrases.json` | Both automatic indexes, with references to exact transmissions or groups. |
 | `public/model-study.json` | Two generated graphs, report summaries, link proposals, questions, answers and context IDs for the model audit. |
+| `public/model-methods.json` | Messages, model replies, token counts and context records for four different searches over the second Standard index. |
+| `public/prompt-variants.json` | Four Qwen3 results with the same Local sources and different generated tables, with prompt hashes. |
 | `public/evaluation.json` | [Citation coverage](evaluation.md) for all 120 searches in the development set. |
 | `public/telemetry.json` | Chart samples in elapsed seconds. Missing measurements are null. |
 | `data/*.psv` | Human-readable entity list, links, community summaries and term vocabulary. |
@@ -134,10 +136,17 @@ curl -fsS http://127.0.0.1:3000/api/study \
 
 By default the response includes the native context text, record IDs, original passage IDs and elapsed milliseconds. `answer` is null. The default tokenizer for the context budget is MiniLM WordPiece. The optional [local model](standard.md) service uses Qwen3’s tokenizer for this experiment. Tokenization can affect which records fit.
 
-`npm run start:model` builds the UI and starts a loopback-only service. It also enables two explicit opt-in requests.
+`npm run start:model` builds the UI and starts a loopback-only service. It also enables three opt-in requests.
 
 - Set `"generate": true` in the study request to run Microsoft’s `LocalSearch` with the local Qwen3 completion adapter. The prompt includes the unreviewed **model-built** graph, reports and retrieved sources.
 - Send a normal search request to `POST /api/draft` to have Qwen3 summarize **only the cited results** from the Explorer’s reviewed index or Basic search. The server retrieves the results again, refuses empty answers, sends the reviewed statements or original excerpts and returns these inputs alongside the model draft. `newNumbers` flags number strings in the draft that do not appear in the evidence. It does not check meaning, units or accuracy.
+- Send a `question`, `mode` and `run` to `POST /api/model-method` to put Qwen3 inside the selected upstream engine. The run defaults to 2. This uses one of the two seven-passage Standard indexes. [The method experiment](model-methods.md) describes the prompts, score formats, settings and limitations. The result includes every model call as well as the final answer. DRIFT can take several minutes on CPU.
+
+```sh
+curl -fsS http://127.0.0.1:3000/api/model-method \
+  -H 'Content-Type: application/json' \
+  -d '{"question":"What did Houston ask the crew to gather?","run":2,"mode":"basic"}' | python -m json.tool
+```
 
 Generation is off by default. These requests require the local model server. One generation can run at a time. A busy service returns 429. Questions in the browser are separate from the CLI model cache. All POST bodies must use JSON and fit in 8,000 bytes, including whitespace.
 

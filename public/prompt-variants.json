@@ -1,0 +1,51 @@
+{
+  "model": "Qwen3-0.6B-Q4_K_M",
+  "index": "938e63f9f938096fbf398b277d45c664d23c1bdd851ed5f76256e88520acb114",
+  "run": 2,
+  "question": "How did the crew use tape and a cue card to adapt the carbon dioxide filters?",
+  "sources": [
+    "B7367",
+    "A5995",
+    "B7354",
+    "B5328",
+    "A5934"
+  ],
+  "variants": [
+    {
+      "reports": true,
+      "graph": true,
+      "sha256": "7e2323b3a97b3e2cbcf1a80cfa59f1a0fdd0f7e72bb3176f119225e0e4bc8845",
+      "answer": "The crew used a roll of the gray tape and a cue card to adapt the carbon dioxide filters. The roll of the gray tape was used to anchor the filters to the spacecraft, while the cue card served as a communication tool to maintain contact with the outside world.",
+      "prompt": 2496,
+      "output": 54,
+      "elapsed": 21541
+    },
+    {
+      "reports": true,
+      "graph": false,
+      "sha256": "b73ab87bd8654924a36565a0c888f78169a4bc4d8a80ff8f621a1652e966c764",
+      "answer": "The crew used a roll of the gray tape and a cue card to adapt the carbon dioxide filters. The roll of the gray tape was used to anchor the filter system, while the cue card served as a communication tool to maintain contact with the outside world.",
+      "prompt": 1809,
+      "output": 52,
+      "elapsed": 11036
+    },
+    {
+      "reports": false,
+      "graph": true,
+      "sha256": "adb34960936c76d929a1e04d204418a4e146b0d87c81419e0c05cae6eadc571e",
+      "answer": "The crew used a tape roll and a cue card to adapt the carbon dioxide filters by forming a modified device that allowed the LiOH canisters to be used for cleaning the LM cabin atmosphere.",
+      "prompt": 1710,
+      "output": 39,
+      "elapsed": 11693
+    },
+    {
+      "reports": false,
+      "graph": false,
+      "sha256": "e9b372205797f0914af80604fcd0a83f5799eaac10c5e831a4996305e7c1f296",
+      "answer": "The crew used tape and a cue card to adapt the carbon dioxide filters by modifying the LM's oxygen system to remove CO₂. The tape was used to create a device that allowed the LiOH cannisters to be used in the LM cabin atmosphere cleaning system, and the cue card was cut to provide the necessary support for the filter system.",
+      "prompt": 1023,
+      "output": 69,
+      "elapsed": 8109
+    }
+  ]
+}

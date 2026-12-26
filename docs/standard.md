@@ -62,7 +62,7 @@ Open **Index lab → Model audit → Ask your own** in the default app. Enter a 
 
 For browser generation, use the local tools setup and put `llama-server` on your PATH as above. Stop any other server using port 3000 and run `npm run start:model`. You can also specify a different port with `npm run start:model -- --port 4279`. This starts the same private CPU model and uses the [published tables](../public/standard-indexes.zip). There is no need to run `index:standard` first. The first launch downloads the verified weights. Use the loopback address in the console.
 
-The [study and draft endpoints](implementation.md#compare-the-two-standard-indexes) serve different experiments. Study uses the native Microsoft `LocalSearch` class to retrieve and generate on the unreviewed indexes. Draft summarizes the selected evidence from any Explorer method after retrieval. Both can make mistakes. The service uses a temporary folder for the live LanceDB collections and llama.cpp log. Stop it with Ctrl+C. The default Docker, Vite and Python servers leave generation off.
+The [model endpoints](implementation.md#compare-the-two-standard-indexes) serve different experiments. Study uses the native Microsoft `LocalSearch` class to retrieve and generate on the unreviewed indexes. Draft summarizes the selected evidence from any Explorer method after retrieval. A [comparison of all four methods](model-methods.md) captures individual Qwen3 calls inside the native engines. All three can make mistakes. The service uses a temporary folder for the live LanceDB collections and llama.cpp log. Stop it with Ctrl+C. The default Docker, Vite and Python servers leave generation off.
 
 ![A real local model run comparing two GraphRAG contexts for the pressure limit](live-answers.jpg)
 

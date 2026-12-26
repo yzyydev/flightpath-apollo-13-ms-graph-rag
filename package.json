@@ -22,6 +22,8 @@
     "index:lab": "uv run --locked python -m atlas.lab",
     "evaluate": "uv run --locked python -m atlas.evaluate",
     "index:standard": "uv run --locked python -m atlas.standard",
+    "compare:model": "uv run --locked python -m atlas.model_methods",
+    "compare:prompts": "uv run --locked python -m atlas.variants",
     "pack:standard": "uv run --locked python -m atlas.bundle"
   },
   "dependencies": {

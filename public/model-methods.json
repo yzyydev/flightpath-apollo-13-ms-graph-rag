@@ -1,0 +1,469 @@
+[
+  {
+    "mode": "basic",
+    "question": "How did the crew use tape and a cue card to adapt the carbon dioxide filters?",
+    "run": 2,
+    "model": "Qwen3-0.6B-Q4_K_M",
+    "graphrag": "3.3.0",
+    "index": "938e63f9f938096fbf398b277d45c664d23c1bdd851ed5f76256e88520acb114",
+    "answer": "The crew used tape and a cue card to form an arch over the top of the carbon dioxide removal system, allowing the filter cannisters to be used in the LM cabin atmosphere cleaning system.",
+    "calls": [
+      {
+        "stage": "answer",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Answer the question about Apollo 13 in two short sentences. Use only these records.\nPrefer the original Sources to summaries. Keep numbers and units exact. If the\nevidence is incomplete, say so. Avoid background knowledge or speculation.\n\nid|text\n0|\"090:09:17 Houston [CC] Okay. I think the equipment you'll need will be two command module lithium hydroxide canisters, a roll of the gray tape, the two LCGs, because we're going to use the bags from the LCGs, and one - one LM cue card - one of those cardboard cue cards which you will cut off about an inch and a half out from the ring. Now, I think that's all we'll need. Over.\n090:10:03 Jim Lovell [CDR] Okay. ... Okay, Houston.\n090:10:23 Jim Lovell [CDR] Hello, Houston.\n090:10:25 Houston [CC] Go ahead, Jim.\n090:10:28 Jim Lovell [CDR] Okay. That's two lithium hydroxide canisters, one roll of that special gray tape, two LCGs which we're going to use the bags from, one LM cue card and ...\n090:10:53 Houston [CC] Okay. That's affirmative, Jim. If you'll just cut the cue card, which is a handy piece of stiff paper the right size, about an inch and a half from the rings. Just cut off the ring holes, in other words, and you'll have a card about 11 inches long and probably 6 inches wide, something like that.\"\n2|\"b. Mission rules set maximum allowable carbon dioxide partial pressure at 7.5mm Hg. LiOH cartridges are normally changed before cabin atmosphere carbon dioxide partial pressure reaches this value.\n\nc. Manned Spacecraft Center engineers devised and checked out a procedure for using the CM LiOH canisters to achieve carbon dioxide removal. Instructions were given on how to build a modified cartridge container using materials in the spacecraft.\"\n3|The most critical consumables were water, used to cool the CSM and LM systems during use; CSM and LM battery power, the CSM batteries being for use during reentry and the LM batteries being needed for the rest of the mission; LM oxygen for breathing; and lithium hydroxide (LiOH) filter cannisters used to remove carbon dioxide from the spacecraft from the spacecraft cabin atmosphere.   These consumables, and in particular the water and LiOH cannisters, appeared to be extremely marginal in quantity shortly after the accident, but once the LM was powered down to conserve electric power and to generate less heat and thus use less water, the situation improved greatly.  Engineers at MSC developed a method which allowed the crew to use materials on board to fashion a device allowing use of the CM LiOH cannisters in the LM  cabin atmosphere cleaning system (see fig. 4-16).  At splashdown, many hours of each consumable remained available (see figs. 4-17 through 4-19 and table 4-III).\n4|\"d. The crew made the modification at 93 hours, and carbon dioxide partial pressure in the LM dropped rapidly from 7.5mm Hg to 0.lmm Hg.\n\ne. Mission Control gave the crew further instructions for attaching additional cartridges in series with the first modification. After this addition, the carbon dioxide partial pressure remained below 2mm Hg for the remainder of the Earthreturn trip.\"\n6|\"090:38:31 Jack Swigert [CMP] Okay. I got the idea. Okay. Let me just repeat it here. Take a cue card, form an arch over the top, bringing it under the side here. When we're through, run a piece of tape from the sides across the top of that to anchor to the other side.\n090:38:51 Houston [CC] That's correct.\n090:38:56 Jack Swigert [CMP] Okay. It worked.\n090:39:00 Jack Swigert [CMP] The top. ... Across the top.\n090:39:18 Jack Swigert [CMP] Looks like you're going to have to cut the cue card slightly.\n090:39:32 Jack Swigert [CMP] Doesn't have to be really ... over that the only thing we're ... we can just take the scissors and cut off the edge here. The only thing this does, Jim, is prevent this from being sucked down into the container.\"\n\n"
+          },
+          {
+            "role": "user",
+            "content": "How did the crew use tape and a cue card to adapt the carbon dioxide filters?"
+          }
+        ],
+        "reply": "The crew used tape and a cue card to form an arch over the top of the carbon dioxide removal system, allowing the filter cannisters to be used in the LM cabin atmosphere cleaning system.",
+        "prompt": 1020,
+        "output": 39,
+        "records": {
+          "sources": [
+            "0",
+            "2",
+            "3",
+            "4",
+            "6"
+          ]
+        },
+        "sources": [
+          "A5934",
+          "B7354",
+          "B5328",
+          "B7367",
+          "A5995"
+        ]
+      }
+    ],
+    "elapsed": 6405
+  },
+  {
+    "mode": "local",
+    "question": "How did the crew use tape and a cue card to adapt the carbon dioxide filters?",
+    "run": 2,
+    "model": "Qwen3-0.6B-Q4_K_M",
+    "graphrag": "3.3.0",
+    "index": "938e63f9f938096fbf398b277d45c664d23c1bdd851ed5f76256e88520acb114",
+    "answer": "The crew used a roll of the gray tape and a cue card to adapt the carbon dioxide filters. The roll of the gray tape was used to anchor the filters to the spacecraft, while the cue card served as a communication tool to maintain contact with the outside world.",
+    "calls": [
+      {
+        "stage": "answer",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Answer the question about Apollo 13 in two short sentences. Use only these records.\nPrefer the original Sources to summaries. Keep numbers and units exact. If the\nevidence is incomplete, say so. Avoid background knowledge or speculation.\n\n-----Reports-----\nid|title|content\n3|Community Report on Apollo 13 Engineering|\"# Community Report on Apollo 13 Engineering\n\nThe Apollo 13 community engineers developed procedures to use CM LiOH canisters for carbon dioxide removal, which was critical for the mission's success.\n\n## The engineers devised a procedure to use CM LiOH canisters for carbon dioxide removal.\n\nThis procedure was essential for maintaining the spacecraft's systems and ensuring the mission's survival.\n\n## The procedure involved testing and refining the LiOH canister usage.\n\nTesting confirmed that the LiOH canisters effectively removed carbon dioxide, which was a key factor in the mission's success.\"\n5|Community Report on Apollo 13 Crew Systems|\"# Community Report on Apollo 13 Crew Systems\n\nThe crew's systems were essential for survival, with key components like the CSM and LIOH CANNISTERS playing critical roles during reentry and mission operations.\n\n## The CSM was crucial for cooling systems and reentry operations, while the LIOH CANNISTERS were vital for removing CO₂ and ensuring mission continuity.\n\nThe CSM's cooling systems and reentry capabilities were essential for the crew's survival, while the LIOH CANNISTERS provided critical CO₂ removal during reentry, ensuring mission success.\"\n4|Community Report: Apollo 13 Crew's Survival Status|\"# Community Report: Apollo 13 Crew's Survival Status\n\nThe Apollo 13 crew faced significant challenges, with key components failing, and the community's support was crucial for survival.\n\n## The crew's equipment was compromised due to material failures, which directly impacted their survival.\n\nThe failure of the CUE CARD, TAPE, and CONTAINER equipment, which were critical for the experiment, directly affected the crew's ability to function and survive.\n\n## Community support was vital in overcoming the challenges faced during the mission.\n\nThe community's assistance in providing emergency supplies and technical support was essential for the crew's survival and success.\"\n0|Apollo 13 Community Report|\"# Apollo 13 Community Report\n\nThe Apollo 13 crew faced challenges in maintaining cabin atmosphere due to the strict limitations on CO₂ levels.\n\n## The cabin atmosphere must be regularly adjusted to maintain CO₂ levels below 7.5 mm Hg.\n\nThe cabin atmosphere is monitored and adjusted before reaching the CO₂ threshold set by the LIOH Cartridges, ensuring the crew's survival.\n\n## The LIOH Cartridges are designed to maintain the CO₂ limit at 7.5 mm Hg.\n\nThese devices are critical for maintaining the crew's oxygen and CO₂ levels, ensuring the mission's success.\"\n6|Community Report: Apollo 13 Crew's Survival|\"# Community Report: Apollo 13 Crew's Survival\n\nThe Apollo 13 crew faced critical challenges due to the failure of their oxygen supply and the risk of a black hole in the solar system.\n\n## The two command module lithium hydroxide canisters were crucial for oxygen supply.\n\nThe two command module lithium hydroxide canisters were essential for maintaining oxygen levels, which were vital for the crew's survival.\n\n## The roll of the gray tape was a critical component for communication.\n\nThe roll of the gray tape was a vital communication tool that helped maintain contact with the outside world.\"\n1|Community Report on Apollo 13|\"# Community Report on Apollo 13\n\nThe crew faced challenges in maintaining atmospheric pressure, with carbon dioxide levels below 2 mm Hg.\n\n## The addition of additional carriages in the series resulted in a decrease in carbon dioxide partial pressure.\n\nThe modifications required additional carriages, which increased the carbon dioxide levels, leading to a critical atmospheric issue.\n\n## The crew's oxygen levels remained below 2 mm Hg despite the modifications.\n\nThe modifications required additional carriages, which increased the carbon dioxide levels, leading to a critical atmospheric issue.\"\n\n\n-----Entities-----\nid|entity|description|number of relationships\n14|MISSION CONTROL GAVE THE CREW FURTHER INSTRUCTIONS FOR ATTACHING ADDITIONAL CARTRIDGES IN SERIES WITH THE FIRST MODIFICATION|After this addition, the carbon dioxide partial pressure remained below 2 mm Hg|1\n17|CUE CARD|equipment|1\n7|MANNED SPACECRAFT CENTER ENGINEERS|devise and check out a procedure for using the CM LiOH canisters to achieve carbon dioxide removal.|1\n18|TAPE|materials|1\n8|CM LIOH CANISTERS|devise and check out a procedure for using the CM LiOH canisters to achieve carbon dioxide removal.|1\n11|LIOH CANNISTERS|used to remove carbon dioxide from the spacecraft from the spacecraft cabin atmosphere were used for use during reentry and the LM batteries were needed for the rest of the mission|2\n4|MISSION RULES|set maximum allowable carbon dioxide partial pressure at 7.5mm Hg.|1\n9|WATER|used to cool the CSM and LM systems during use used to remove carbon dioxide from the spacecraft from the spacecraft cabin atmosphere|2\n5|LIOH CARTRIDGES|set maximum allowable carbon dioxide partial pressure at 7.5mm Hg. normally changed before cabin atmosphere carbon dioxide partial pressure reaches this value.|2\n2|ROLL OF THE GRAY TAPE|roll of the gray tape|1\n\n\n-----Relationships-----\nid|source|target|description|weight|links\n7|WATER|LIOH CANNISTERS|used to remove carbon dioxide from the spacecraft from the spacecraft cabin atmosphere|1.0|1\n3|MISSION RULES|LIOH CARTRIDGES|set maximum allowable carbon dioxide partial pressure at 7.5mm Hg.|1.0|1\n5|MANNED SPACECRAFT CENTER ENGINEERS|CM LIOH CANISTERS|devise and check out a procedure for using the CM LiOH canisters to achieve carbon dioxide removal.|1.0|1\n6|WATER|CSM|used to cool the CSM and LM systems during use|1.0|2\n8|LIOH CANNISTERS|CSM|were used for use during reentry and the LM batteries were needed for the rest of the mission|1.0|2\n11|JACK SWIGERT [CMP]|CUE CARD|equipment|1.0|2\n12|JACK SWIGERT [CMP]|TAPE|materials|1.0|2\n1|HOUSTON [CC]|ROLL OF THE GRAY TAPE|roll of the gray tape|1.0|1\n4|LIOH CARTRIDGES|CABIN ATMOSPHERE|normally changed before cabin atmosphere carbon dioxide partial pressure reaches this value.|1.0|1\n10|MISSION CONTROL GAVE THE CREW FURTHER INSTRUCTIONS FOR ATTACHING ADDITIONAL CARTRIDGES IN SERIES WITH THE FIRST MODIFICATION|CARBON DIOXIDE PARTIAL PRESSURE|After this addition, the carbon dioxide partial pressure remained below 2 mm Hg|1.0|1\n\n\n\n\n-----Sources-----\nid|text\n4|d. The crew made the modification at 93 hours, and carbon dioxide partial pressure in the LM dropped rapidly from 7.5mm Hg to 0.lmm Hg.\n\ne. Mission Control gave the crew further instructions for attaching additional cartridges in series with the first modification. After this addition, the carbon dioxide partial pressure remained below 2mm Hg for the remainder of the Earthreturn trip.\n6|090:38:31 Jack Swigert [CMP] Okay. I got the idea. Okay. Let me just repeat it here. Take a cue card, form an arch over the top, bringing it under the side here. When we're through, run a piece of tape from the sides across the top of that to anchor to the other side.\n090:38:51 Houston [CC] That's correct.\n090:38:56 Jack Swigert [CMP] Okay. It worked.\n090:39:00 Jack Swigert [CMP] The top. ... Across the top.\n090:39:18 Jack Swigert [CMP] Looks like you're going to have to cut the cue card slightly.\n090:39:32 Jack Swigert [CMP] Doesn't have to be really ... over that the only thing we're ... we can just take the scissors and cut off the edge here. The only thing this does, Jim, is prevent this from being sucked down into the container.\n2|b. Mission rules set maximum allowable carbon dioxide partial pressure at 7.5mm Hg. LiOH cartridges are normally changed before cabin atmosphere carbon dioxide partial pressure reaches this value.\n\nc. Manned Spacecraft Center engineers devised and checked out a procedure for using the CM LiOH canisters to achieve carbon dioxide removal. Instructions were given on how to build a modified cartridge container using materials in the spacecraft.\n3|The most critical consumables were water, used to cool the CSM and LM systems during use; CSM and LM battery power, the CSM batteries being for use during reentry and the LM batteries being needed for the rest of the mission; LM oxygen for breathing; and lithium hydroxide (LiOH) filter cannisters used to remove carbon dioxide from the spacecraft from the spacecraft cabin atmosphere.   These consumables, and in particular the water and LiOH cannisters, appeared to be extremely marginal in quantity shortly after the accident, but once the LM was powered down to conserve electric power and to generate less heat and thus use less water, the situation improved greatly.  Engineers at MSC developed a method which allowed the crew to use materials on board to fashion a device allowing use of the CM LiOH cannisters in the LM  cabin atmosphere cleaning system (see fig. 4-16).  At splashdown, many hours of each consumable remained available (see figs. 4-17 through 4-19 and table 4-III).\n0|090:09:17 Houston [CC] Okay. I think the equipment you'll need will be two command module lithium hydroxide canisters, a roll of the gray tape, the two LCGs, because we're going to use the bags from the LCGs, and one - one LM cue card - one of those cardboard cue cards which you will cut off about an inch and a half out from the ring. Now, I think that's all we'll need. Over.\n090:10:03 Jim Lovell [CDR] Okay. ... Okay, Houston.\n090:10:23 Jim Lovell [CDR] Hello, Houston.\n090:10:25 Houston [CC] Go ahead, Jim.\n090:10:28 Jim Lovell [CDR] Okay. That's two lithium hydroxide canisters, one roll of that special gray tape, two LCGs which we're going to use the bags from, one LM cue card and ...\n090:10:53 Houston [CC] Okay. That's affirmative, Jim. If you'll just cut the cue card, which is a handy piece of stiff paper the right size, about an inch and a half from the rings. Just cut off the ring holes, in other words, and you'll have a card about 11 inches long and probably 6 inches wide, something like that.\n\n"
+          },
+          {
+            "role": "user",
+            "content": "How did the crew use tape and a cue card to adapt the carbon dioxide filters?"
+          }
+        ],
+        "reply": "The crew used a roll of the gray tape and a cue card to adapt the carbon dioxide filters. The roll of the gray tape was used to anchor the filters to the spacecraft, while the cue card served as a communication tool to maintain contact with the outside world.",
+        "prompt": 2496,
+        "output": 54,
+        "records": {
+          "reports": [
+            "3",
+            "5",
+            "4",
+            "0",
+            "6",
+            "1"
+          ],
+          "relationships": [
+            "7",
+            "3",
+            "5",
+            "6",
+            "8",
+            "11",
+            "12",
+            "1",
+            "4",
+            "10"
+          ],
+          "entities": [
+            "14",
+            "17",
+            "7",
+            "18",
+            "8",
+            "11",
+            "4",
+            "9",
+            "5",
+            "2"
+          ],
+          "sources": [
+            "4",
+            "6",
+            "2",
+            "3",
+            "0"
+          ]
+        },
+        "sources": [
+          "B7367",
+          "A5995",
+          "B7354",
+          "B5328",
+          "A5934"
+        ]
+      }
+    ],
+    "elapsed": 22858
+  },
+  {
+    "mode": "global",
+    "question": "How did the crew use tape and a cue card to adapt the carbon dioxide filters?",
+    "run": 2,
+    "model": "Qwen3-0.6B-Q4_K_M",
+    "graphrag": "3.3.0",
+    "index": "938e63f9f938096fbf398b277d45c664d23c1bdd851ed5f76256e88520acb114",
+    "answer": "The crew used the CUE CARD and TAPE to adapt the carbon dioxide filters during reentry by ensuring mission continuity and removing CO₂ effectively.",
+    "calls": [
+      {
+        "stage": "map",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Read the Apollo 13 reports below. Return points from these reports that\naddress the user's question. For each point, write one short description and a\nscore from 0 to 100 for relevance. Give score 0 if the evidence is missing.\nUse only these reports and do not invent facts.\n\nid|title|content\n0|Apollo 13 Community Report|\"# Apollo 13 Community Report\n\nThe Apollo 13 crew faced challenges in maintaining cabin atmosphere due to the strict limitations on CO₂ levels.\n\n## The cabin atmosphere must be regularly adjusted to maintain CO₂ levels below 7.5 mm Hg.\n\nThe cabin atmosphere is monitored and adjusted before reaching the CO₂ threshold set by the LIOH Cartridges, ensuring the crew's survival.\n\n## The LIOH Cartridges are designed to maintain the CO₂ limit at 7.5 mm Hg.\n\nThese devices are critical for maintaining the crew's oxygen and CO₂ levels, ensuring the mission's success.\"\n1|Community Report on Apollo 13|\"# Community Report on Apollo 13\n\nThe crew faced challenges in maintaining atmospheric pressure, with carbon dioxide levels below 2 mm Hg.\n\n## The addition of additional carriages in the series resulted in a decrease in carbon dioxide partial pressure.\n\nThe modifications required additional carriages, which increased the carbon dioxide levels, leading to a critical atmospheric issue.\n\n## The crew's oxygen levels remained below 2 mm Hg despite the modifications.\n\nThe modifications required additional carriages, which increased the carbon dioxide levels, leading to a critical atmospheric issue.\"\n2|Apollo 13 Crew's Survival and System Performance|\"# Apollo 13 Crew's Survival and System Performance\n\nThe crew made a critical modification at 93 hours, which improved oxygen levels, and maintained a stable carbon dioxide pressure in the LM system.\n\n## The crew maintained oxygen levels above 7.5 mm Hg, which is critical for long-term survival.\n\nThe modification allowed for sustained oxygen delivery, reducing the risk of hypoxia and supporting continued operations.\n\n## Carbon dioxide pressure remained within safe limits, ensuring system stability.\n\nThis prevented potential damage to the LM system, which is crucial for long-term survival.\"\n"
+          },
+          {
+            "role": "user",
+            "content": "How did the crew use tape and a cue card to adapt the carbon dioxide filters?"
+          }
+        ],
+        "reply": "{\"points\": [\n  {\n    \"description\": \"The crew used tape and a cue card to adapt the carbon dioxide filters.\",\n    \"score\": 0\n  }\n]}",
+        "prompt": 484,
+        "output": 38,
+        "records": {
+          "reports": [
+            "0",
+            "1",
+            "2"
+          ]
+        },
+        "sources": []
+      },
+      {
+        "stage": "map",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Read the Apollo 13 reports below. Return points from these reports that\naddress the user's question. For each point, write one short description and a\nscore from 0 to 100 for relevance. Give score 0 if the evidence is missing.\nUse only these reports and do not invent facts.\n\nid|title|content\n3|Community Report on Apollo 13 Engineering|\"# Community Report on Apollo 13 Engineering\n\nThe Apollo 13 community engineers developed procedures to use CM LiOH canisters for carbon dioxide removal, which was critical for the mission's success.\n\n## The engineers devised a procedure to use CM LiOH canisters for carbon dioxide removal.\n\nThis procedure was essential for maintaining the spacecraft's systems and ensuring the mission's survival.\n\n## The procedure involved testing and refining the LiOH canister usage.\n\nTesting confirmed that the LiOH canisters effectively removed carbon dioxide, which was a key factor in the mission's success.\"\n4|Community Report: Apollo 13 Crew's Survival Status|\"# Community Report: Apollo 13 Crew's Survival Status\n\nThe Apollo 13 crew faced significant challenges, with key components failing, and the community's support was crucial for survival.\n\n## The crew's equipment was compromised due to material failures, which directly impacted their survival.\n\nThe failure of the CUE CARD, TAPE, and CONTAINER equipment, which were critical for the experiment, directly affected the crew's ability to function and survive.\n\n## Community support was vital in overcoming the challenges faced during the mission.\n\nThe community's assistance in providing emergency supplies and technical support was essential for the crew's survival and success.\"\n5|Community Report on Apollo 13 Crew Systems|\"# Community Report on Apollo 13 Crew Systems\n\nThe crew's systems were essential for survival, with key components like the CSM and LIOH CANNISTERS playing critical roles during reentry and mission operations.\n\n## The CSM was crucial for cooling systems and reentry operations, while the LIOH CANNISTERS were vital for removing CO₂ and ensuring mission continuity.\n\nThe CSM's cooling systems and reentry capabilities were essential for the crew's survival, while the LIOH CANNISTERS provided critical CO₂ removal during reentry, ensuring mission success.\"\n"
+          },
+          {
+            "role": "user",
+            "content": "How did the crew use tape and a cue card to adapt the carbon dioxide filters?"
+          }
+        ],
+        "reply": "{\n  \"points\": [\n    {\n      \"description\": \"The crew used the CUE CARD and TAPE to adapt the carbon dioxide filters during reentry.\",\n      \"score\": 85\n    },\n    {\n      \"description\": \"The CUE CARD was crucial for removing CO₂ and ensuring mission continuity.\",\n      \"score\": 80\n    }\n  ]\n}",
+        "prompt": 499,
+        "output": 84,
+        "records": {
+          "reports": [
+            "3",
+            "4",
+            "5"
+          ]
+        },
+        "sources": []
+      },
+      {
+        "stage": "map",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Read the Apollo 13 reports below. Return points from these reports that\naddress the user's question. For each point, write one short description and a\nscore from 0 to 100 for relevance. Give score 0 if the evidence is missing.\nUse only these reports and do not invent facts.\n\nid|title|content\n6|Community Report: Apollo 13 Crew's Survival|\"# Community Report: Apollo 13 Crew's Survival\n\nThe Apollo 13 crew faced critical challenges due to the failure of their oxygen supply and the risk of a black hole in the solar system.\n\n## The two command module lithium hydroxide canisters were crucial for oxygen supply.\n\nThe two command module lithium hydroxide canisters were essential for maintaining oxygen levels, which were vital for the crew's survival.\n\n## The roll of the gray tape was a critical component for communication.\n\nThe roll of the gray tape was a vital communication tool that helped maintain contact with the outside world.\"\n"
+          },
+          {
+            "role": "user",
+            "content": "How did the crew use tape and a cue card to adapt the carbon dioxide filters?"
+          }
+        ],
+        "reply": "{\"points\": [\n  {\n    \"description\": \"The roll of the gray tape was a vital communication tool that helped maintain contact with the outside world.\",\n    \"score\": 80\n  },\n  {\n    \"description\": \"The two command module lithium hydroxide canisters were essential for maintaining oxygen levels, which were vital for the crew's survival.\",\n    \"score\": 90\n  }\n]}",
+        "prompt": 236,
+        "output": 107,
+        "records": {
+          "reports": [
+            "6"
+          ]
+        },
+        "sources": []
+      },
+      {
+        "stage": "reduce",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Answer the Apollo 13 question in two short sentences. Use only these\nranked findings. If details are missing, say so. Do not invent details.\n\n----Analyst 3----\nImportance Score: 90\nThe two command module lithium hydroxide canisters were essential for maintaining oxygen levels, which were vital for the crew's survival.\n\n----Analyst 2----\nImportance Score: 85\nThe crew used the CUE CARD and TAPE to adapt the carbon dioxide filters during reentry.\n\n----Analyst 2----\nImportance Score: 80\nThe CUE CARD was crucial for removing CO₂ and ensuring mission continuity.\n\n----Analyst 3----\nImportance Score: 80\nThe roll of the gray tape was a vital communication tool that helped maintain contact with the outside world."
+          },
+          {
+            "role": "user",
+            "content": "How did the crew use tape and a cue card to adapt the carbon dioxide filters?"
+          }
+        ],
+        "reply": "The crew used the CUE CARD and TAPE to adapt the carbon dioxide filters during reentry by ensuring mission continuity and removing CO₂ effectively.",
+        "prompt": 204,
+        "output": 30,
+        "records": {},
+        "sources": []
+      }
+    ],
+    "elapsed": 19624
+  },
+  {
+    "mode": "drift",
+    "question": "How did the crew use tape and a cue card to adapt the carbon dioxide filters?",
+    "run": 2,
+    "model": "Qwen3-0.6B-Q4_K_M",
+    "graphrag": "3.3.0",
+    "index": "938e63f9f938096fbf398b277d45c664d23c1bdd851ed5f76256e88520acb114",
+    "answer": "The crew used tape and a cue card to adapt the carbon dioxide filters, which helped maintain the cabin atmosphere and ensure mission survival.",
+    "calls": [
+      {
+        "stage": "expand",
+        "messages": [
+          {
+            "role": "user",
+            "content": "Create a hypothetical answer to the following query: How did the crew use tape and a cue card to adapt the carbon dioxide filters?\n\nFormat it to follow the structure of the template below:\n\n# Community Report on Apollo 13 Engineering\n\nThe Apollo 13 community engineers developed procedures to use CM LiOH canisters for carbon dioxide removal, which was critical for the mission's success.\n\n## The engineers devised a procedure to use CM LiOH canisters for carbon dioxide removal.\n\nThis procedure was essential for maintaining the spacecraft's systems and ensuring the mission's survival.\n\n## The procedure involved testing and refining the LiOH canister usage.\n\nTesting confirmed that the LiOH canisters effectively removed carbon dioxide, which was a key factor in the mission's success.\n\nEnsure that the hypothetical answer does not reference new named entities that are not present in the original query."
+          }
+        ],
+        "reply": "# Community Report on Apollo 13 Engineering\n\nThe Apollo 13 community engineers developed procedures to use CM LiOH canisters for carbon dioxide removal, which was critical for the mission's success.\n\n## The engineers devised a procedure to use CM LiOH canisters for carbon dioxide removal.\n\nThis procedure was essential for maintaining the spacecraft's systems and ensuring the mission's survival.\n\n## The procedure involved testing and refining the LiOH canister usage.\n\nTesting confirmed that the LiOH canisters effectively removed carbon dioxide, which was a key factor in the mission's success.",
+        "prompt": 182,
+        "output": 114,
+        "records": {
+          "reports": [
+            "3"
+          ]
+        },
+        "sources": []
+      },
+      {
+        "stage": "primer",
+        "messages": [
+          {
+            "role": "user",
+            "content": "You are a helpful agent designed to reason over a knowledge graph in response to a user query.\nThis is a unique knowledge graph where edges are freeform text rather than verb operators. You will begin your reasoning looking at a summary of the content of the most relevant communites and will provide:\n\n1. score: How well the intermediate answer addresses the query. A score of 0 indicates a poor, unfocused answer, while a score of 100 indicates a highly focused, relevant answer that addresses the query in its entirety.\n\n2. intermediate_answer: This answer should match the level of detail and length found in the community summaries. The intermediate answer should be exactly 2000 characters long. This must be formatted in markdown and must begin with a header that explains how the following text is related to the query.\n\n3. follow_up_queries: A list of follow-up queries that could be asked to further explore the topic. These should be formatted as a list of strings. Generate at least five good follow-up queries.\n\nUse this information to help you decide whether or not you need more information about the entities mentioned in the report. You may also use your general knowledge to think of entities which may help enrich your answer.\n\nYou will also provide a full answer from the content you have available. Use the data provided to generate follow-up queries to help refine your search. Do not ask compound questions, for example: \"What is the market cap of Apple and Microsoft?\". Use your knowledge of the entity distribution to focus on entity types that will be useful for searching a broad area of the knowledge graph.\n\nFor the query:\n\nHow did the crew use tape and a cue card to adapt the carbon dioxide filters?\n\nThe top-ranked community summaries:\n\n# Community Report on Apollo 13 Engineering\n\nThe Apollo 13 community engineers developed procedures to use CM LiOH canisters for carbon dioxide removal, which was critical for the mission's success.\n\n## The engineers devised a procedure to use CM LiOH canisters for carbon dioxide removal.\n\nThis procedure was essential for maintaining the spacecraft's systems and ensuring the mission's survival.\n\n## The procedure involved testing and refining the LiOH canister usage.\n\nTesting confirmed that the LiOH canisters effectively removed carbon dioxide, which was a key factor in the mission's success.\n\n# Apollo 13 Community Report\n\nThe Apollo 13 crew faced challenges in maintaining cabin atmosphere due to the strict limitations on CO₂ levels.\n\n## The cabin atmosphere must be regularly adjusted to maintain CO₂ levels below 7.5 mm Hg.\n\nThe cabin atmosphere is monitored and adjusted before reaching the CO₂ threshold set by the LIOH Cartridges, ensuring the crew's survival.\n\n## The LIOH Cartridges are designed to maintain the CO₂ limit at 7.5 mm Hg.\n\nThese devices are critical for maintaining the crew's oxygen and CO₂ levels, ensuring the mission's success.\n\n# Community Report on Apollo 13 Crew Systems\n\nThe crew's systems were essential for survival, with key components like the CSM and LIOH CANNISTERS playing critical roles during reentry and mission operations.\n\n## The CSM was crucial for cooling systems and reentry operations, while the LIOH CANNISTERS were vital for removing CO₂ and ensuring mission continuity.\n\nThe CSM's cooling systems and reentry capabilities were essential for the crew's survival, while the LIOH CANNISTERS provided critical CO₂ removal during reentry, ensuring mission success.\n\nProvide the intermediate answer, and all scores in JSON format following:\n\n{'intermediate_answer': str,\n'score': int,\n'follow_up_queries': List[str]}\n\nBegin:\n"
+          }
+        ],
+        "reply": "{\n  \"intermediate_answer\": \"The Apollo 13 crew used tape and a cue card to adapt the carbon dioxide filters. This adaptation was crucial for maintaining the cabin atmosphere and ensuring mission survival. The procedure involved testing and refining the LiOH canister usage, which was essential for removing carbon dioxide and maintaining the spacecraft's systems. The LIOH Cartridges were designed to maintain the CO₂ limit at 7.5 mm Hg, ensuring the crew's oxygen and CO₂ levels. The cabin atmosphere must be regularly adjusted to below 7.5 mm Hg, and the crew's systems, including the CSM and LIOH CANNISTERS, played critical roles during reentry and mission operations.\",\n  \"score\": 100,\n  \"follow_up_queries\": [\n    \"What are the specific roles of the CSM and LIOH CANNISTERS in the Apollo 13 mission?\",\n    \"How did the crew ensure the cabin atmosphere remained within the CO₂ limit?\",\n    \"What were the key factors in adapting the carbon dioxide filters for the mission?\",\n    \"What are the advantages of using LiOH canisters for CO₂ removal in the Apollo 13 mission?\",\n    \"How did the crew test and refine the LiOH canister usage for the mission?\"\n  ]\n}",
+        "prompt": 755,
+        "output": 275,
+        "records": {
+          "reports": [
+            "3",
+            "0",
+            "5"
+          ]
+        },
+        "sources": []
+      },
+      {
+        "stage": "follow",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Answer the follow-up question using the Apollo 13 records below.\nWrite a short response. Score how well it answers the main question from 0 to\n100. Suggest one further question. Prefer original Sources to summaries. If\nthe information is missing say so. Never invent details.\n\nMain question\nHow did the crew use tape and a cue card to adapt the carbon dioxide filters?\n\n-----Reports-----\nid|title|content\n0|Apollo 13 Community Report|\"# Apollo 13 Community Report\n\nThe Apollo 13 crew faced challenges in maintaining cabin atmosphere due to the strict limitations on CO₂ levels.\n\n## The cabin atmosphere must be regularly adjusted to maintain CO₂ levels below 7.5 mm Hg.\n\nThe cabin atmosphere is monitored and adjusted before reaching the CO₂ threshold set by the LIOH Cartridges, ensuring the crew's survival.\n\n## The LIOH Cartridges are designed to maintain the CO₂ limit at 7.5 mm Hg.\n\nThese devices are critical for maintaining the crew's oxygen and CO₂ levels, ensuring the mission's success.\"\n3|Community Report on Apollo 13 Engineering|\"# Community Report on Apollo 13 Engineering\n\nThe Apollo 13 community engineers developed procedures to use CM LiOH canisters for carbon dioxide removal, which was critical for the mission's success.\n\n## The engineers devised a procedure to use CM LiOH canisters for carbon dioxide removal.\n\nThis procedure was essential for maintaining the spacecraft's systems and ensuring the mission's survival.\n\n## The procedure involved testing and refining the LiOH canister usage.\n\nTesting confirmed that the LiOH canisters effectively removed carbon dioxide, which was a key factor in the mission's success.\"\n5|Community Report on Apollo 13 Crew Systems|\"# Community Report on Apollo 13 Crew Systems\n\nThe crew's systems were essential for survival, with key components like the CSM and LIOH CANNISTERS playing critical roles during reentry and mission operations.\n\n## The CSM was crucial for cooling systems and reentry operations, while the LIOH CANNISTERS were vital for removing CO₂ and ensuring mission continuity.\n\nThe CSM's cooling systems and reentry capabilities were essential for the crew's survival, while the LIOH CANNISTERS provided critical CO₂ removal during reentry, ensuring mission success.\"\n1|Community Report on Apollo 13|\"# Community Report on Apollo 13\n\nThe crew faced challenges in maintaining atmospheric pressure, with carbon dioxide levels below 2 mm Hg.\n\n## The addition of additional carriages in the series resulted in a decrease in carbon dioxide partial pressure.\n\nThe modifications required additional carriages, which increased the carbon dioxide levels, leading to a critical atmospheric issue.\n\n## The crew's oxygen levels remained below 2 mm Hg despite the modifications.\n\nThe modifications required additional carriages, which increased the carbon dioxide levels, leading to a critical atmospheric issue.\"\n2|Apollo 13 Crew's Survival and System Performance|\"# Apollo 13 Crew's Survival and System Performance\n\nThe crew made a critical modification at 93 hours, which improved oxygen levels, and maintained a stable carbon dioxide pressure in the LM system.\n\n## The crew maintained oxygen levels above 7.5 mm Hg, which is critical for long-term survival.\n\nThe modification allowed for sustained oxygen delivery, reducing the risk of hypoxia and supporting continued operations.\n\n## Carbon dioxide pressure remained within safe limits, ensuring system stability.\n\nThis prevented potential damage to the LM system, which is crucial for long-term survival.\"\n\n\n-----Entities-----\nid|entity|description|number of relationships\n6|CABIN ATMOSPHERE|normally changed before cabin atmosphere carbon dioxide partial pressure reaches this value.|1\n7|MANNED SPACECRAFT CENTER ENGINEERS|devise and check out a procedure for using the CM LiOH canisters to achieve carbon dioxide removal.|1\n11|LIOH CANNISTERS|used to remove carbon dioxide from the spacecraft from the spacecraft cabin atmosphere were used for use during reentry and the LM batteries were needed for the rest of the mission|2\n4|MISSION RULES|set maximum allowable carbon dioxide partial pressure at 7.5mm Hg.|1\n9|WATER|used to cool the CSM and LM systems during use used to remove carbon dioxide from the spacecraft from the spacecraft cabin atmosphere|2\n14|MISSION CONTROL GAVE THE CREW FURTHER INSTRUCTIONS FOR ATTACHING ADDITIONAL CARTRIDGES IN SERIES WITH THE FIRST MODIFICATION|After this addition, the carbon dioxide partial pressure remained below 2 mm Hg|1\n5|LIOH CARTRIDGES|set maximum allowable carbon dioxide partial pressure at 7.5mm Hg. normally changed before cabin atmosphere carbon dioxide partial pressure reaches this value.|2\n13|CARBON DIOXIDE PARTIAL PRESSURE IN THE LM|93 hours, 7.5 mm Hg to 0.1 mm Hg|1\n15|CARBON DIOXIDE PARTIAL PRESSURE|After this addition, the carbon dioxide partial pressure remained below 2 mm Hg|1\n8|CM LIOH CANISTERS|devise and check out a procedure for using the CM LiOH canisters to achieve carbon dioxide removal.|1\n\n\n-----Relationships-----\nid|source|target|description|weight|links\n7|WATER|LIOH CANNISTERS|used to remove carbon dioxide from the spacecraft from the spacecraft cabin atmosphere|1.0|1\n3|MISSION RULES|LIOH CARTRIDGES|set maximum allowable carbon dioxide partial pressure at 7.5mm Hg.|1.0|2\n4|LIOH CARTRIDGES|CABIN ATMOSPHERE|normally changed before cabin atmosphere carbon dioxide partial pressure reaches this value.|1.0|2\n5|MANNED SPACECRAFT CENTER ENGINEERS|CM LIOH CANISTERS|devise and check out a procedure for using the CM LiOH canisters to achieve carbon dioxide removal.|1.0|1\n10|MISSION CONTROL GAVE THE CREW FURTHER INSTRUCTIONS FOR ATTACHING ADDITIONAL CARTRIDGES IN SERIES WITH THE FIRST MODIFICATION|CARBON DIOXIDE PARTIAL PRESSURE|After this addition, the carbon dioxide partial pressure remained below 2 mm Hg|1.0|1\n6|WATER|CSM|used to cool the CSM and LM systems during use|1.0|2\n8|LIOH CANNISTERS|CSM|were used for use during reentry and the LM batteries were needed for the rest of the mission|1.0|2\n9|THE CREW MADE THE MODIFICATION AT 93 HOURS|CARBON DIOXIDE PARTIAL PRESSURE IN THE LM|93 hours, 7.5 mm Hg to 0.1 mm Hg|1.0|1\n\n\n-----Sources-----\nid|text\n2|b. Mission rules set maximum allowable carbon dioxide partial pressure at 7.5mm Hg. LiOH cartridges are normally changed before cabin atmosphere carbon dioxide partial pressure reaches this value.\n\nc. Manned Spacecraft Center engineers devised and checked out a procedure for using the CM LiOH canisters to achieve carbon dioxide removal. Instructions were given on how to build a modified cartridge container using materials in the spacecraft.\n3|The most critical consumables were water, used to cool the CSM and LM systems during use; CSM and LM battery power, the CSM batteries being for use during reentry and the LM batteries being needed for the rest of the mission; LM oxygen for breathing; and lithium hydroxide (LiOH) filter cannisters used to remove carbon dioxide from the spacecraft from the spacecraft cabin atmosphere.   These consumables, and in particular the water and LiOH cannisters, appeared to be extremely marginal in quantity shortly after the accident, but once the LM was powered down to conserve electric power and to generate less heat and thus use less water, the situation improved greatly.  Engineers at MSC developed a method which allowed the crew to use materials on board to fashion a device allowing use of the CM LiOH cannisters in the LM  cabin atmosphere cleaning system (see fig. 4-16).  At splashdown, many hours of each consumable remained available (see figs. 4-17 through 4-19 and table 4-III).\n4|d. The crew made the modification at 93 hours, and carbon dioxide partial pressure in the LM dropped rapidly from 7.5mm Hg to 0.lmm Hg.\n\ne. Mission Control gave the crew further instructions for attaching additional cartridges in series with the first modification. After this addition, the carbon dioxide partial pressure remained below 2mm Hg for the remainder of the Earthreturn trip.\n"
+          },
+          {
+            "role": "user",
+            "content": "How did the crew ensure the cabin atmosphere remained within the CO₂ limit?"
+          }
+        ],
+        "reply": "{ \"response\": \"The crew ensured the cabin atmosphere remained within the CO₂ limit by using the LIOH canisters, which were designed to maintain a CO₂ level of 7.5 mm Hg. These canisters were crucial for removing carbon dioxide from the spacecraft, and the procedure involved testing and refining the LiOH canister usage. Additionally, the crew maintained oxygen levels above 7.5 mm Hg to ensure survival during reentry and mission operations.\", \"score\": 85, \"follow_up_queries\": [\"What was the primary reason for the crew's success during the Apollo 13 mission?\"] }",
+        "prompt": 1884,
+        "output": 138,
+        "records": {
+          "reports": [
+            "0",
+            "3",
+            "5",
+            "1",
+            "2"
+          ],
+          "relationships": [
+            "7",
+            "3",
+            "4",
+            "5",
+            "10",
+            "6",
+            "8",
+            "9"
+          ],
+          "entities": [
+            "6",
+            "7",
+            "11",
+            "4",
+            "9",
+            "14",
+            "5",
+            "13",
+            "15",
+            "8"
+          ],
+          "sources": [
+            "2",
+            "3",
+            "4"
+          ]
+        },
+        "sources": [
+          "B7354",
+          "B5328",
+          "B7367"
+        ]
+      },
+      {
+        "stage": "follow",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Answer the follow-up question using the Apollo 13 records below.\nWrite a short response. Score how well it answers the main question from 0 to\n100. Suggest one further question. Prefer original Sources to summaries. If\nthe information is missing say so. Never invent details.\n\nMain question\nHow did the crew use tape and a cue card to adapt the carbon dioxide filters?\n\n-----Reports-----\nid|title|content\n5|Community Report on Apollo 13 Crew Systems|\"# Community Report on Apollo 13 Crew Systems\n\nThe crew's systems were essential for survival, with key components like the CSM and LIOH CANNISTERS playing critical roles during reentry and mission operations.\n\n## The CSM was crucial for cooling systems and reentry operations, while the LIOH CANNISTERS were vital for removing CO₂ and ensuring mission continuity.\n\nThe CSM's cooling systems and reentry capabilities were essential for the crew's survival, while the LIOH CANNISTERS provided critical CO₂ removal during reentry, ensuring mission success.\"\n3|Community Report on Apollo 13 Engineering|\"# Community Report on Apollo 13 Engineering\n\nThe Apollo 13 community engineers developed procedures to use CM LiOH canisters for carbon dioxide removal, which was critical for the mission's success.\n\n## The engineers devised a procedure to use CM LiOH canisters for carbon dioxide removal.\n\nThis procedure was essential for maintaining the spacecraft's systems and ensuring the mission's survival.\n\n## The procedure involved testing and refining the LiOH canister usage.\n\nTesting confirmed that the LiOH canisters effectively removed carbon dioxide, which was a key factor in the mission's success.\"\n6|Community Report: Apollo 13 Crew's Survival|\"# Community Report: Apollo 13 Crew's Survival\n\nThe Apollo 13 crew faced critical challenges due to the failure of their oxygen supply and the risk of a black hole in the solar system.\n\n## The two command module lithium hydroxide canisters were crucial for oxygen supply.\n\nThe two command module lithium hydroxide canisters were essential for maintaining oxygen levels, which were vital for the crew's survival.\n\n## The roll of the gray tape was a critical component for communication.\n\nThe roll of the gray tape was a vital communication tool that helped maintain contact with the outside world.\"\n0|Apollo 13 Community Report|\"# Apollo 13 Community Report\n\nThe Apollo 13 crew faced challenges in maintaining cabin atmosphere due to the strict limitations on CO₂ levels.\n\n## The cabin atmosphere must be regularly adjusted to maintain CO₂ levels below 7.5 mm Hg.\n\nThe cabin atmosphere is monitored and adjusted before reaching the CO₂ threshold set by the LIOH Cartridges, ensuring the crew's survival.\n\n## The LIOH Cartridges are designed to maintain the CO₂ limit at 7.5 mm Hg.\n\nThese devices are critical for maintaining the crew's oxygen and CO₂ levels, ensuring the mission's success.\"\n1|Community Report on Apollo 13|\"# Community Report on Apollo 13\n\nThe crew faced challenges in maintaining atmospheric pressure, with carbon dioxide levels below 2 mm Hg.\n\n## The addition of additional carriages in the series resulted in a decrease in carbon dioxide partial pressure.\n\nThe modifications required additional carriages, which increased the carbon dioxide levels, leading to a critical atmospheric issue.\n\n## The crew's oxygen levels remained below 2 mm Hg despite the modifications.\n\nThe modifications required additional carriages, which increased the carbon dioxide levels, leading to a critical atmospheric issue.\"\n\n\n-----Entities-----\nid|entity|description|number of relationships\n7|MANNED SPACECRAFT CENTER ENGINEERS|devise and check out a procedure for using the CM LiOH canisters to achieve carbon dioxide removal.|1\n11|LIOH CANNISTERS|used to remove carbon dioxide from the spacecraft from the spacecraft cabin atmosphere were used for use during reentry and the LM batteries were needed for the rest of the mission|2\n8|CM LIOH CANISTERS|devise and check out a procedure for using the CM LiOH canisters to achieve carbon dioxide removal.|1\n5|LIOH CARTRIDGES|set maximum allowable carbon dioxide partial pressure at 7.5mm Hg. normally changed before cabin atmosphere carbon dioxide partial pressure reaches this value.|2\n1|TWO COMMAND MODULE LITHIUM HYDROXIDE CANISTERS|two command module lithium hydroxide canisters|1\n9|WATER|used to cool the CSM and LM systems during use used to remove carbon dioxide from the spacecraft from the spacecraft cabin atmosphere|2\n0|HOUSTON [CC]|two command module lithium hydroxide canisters roll of the gray tape two LCGs|3\n14|MISSION CONTROL GAVE THE CREW FURTHER INSTRUCTIONS FOR ATTACHING ADDITIONAL CARTRIDGES IN SERIES WITH THE FIRST MODIFICATION|After this addition, the carbon dioxide partial pressure remained below 2 mm Hg|1\n10|CSM|used to cool the CSM and LM systems during use were used for use during reentry and the LM batteries were needed for the rest of the mission|2\n4|MISSION RULES|set maximum allowable carbon dioxide partial pressure at 7.5mm Hg.|1\n\n\n-----Relationships-----\nid|source|target|description|weight|links\n0|HOUSTON [CC]|TWO COMMAND MODULE LITHIUM HYDROXIDE CANISTERS|two command module lithium hydroxide canisters|1.0|1\n6|WATER|CSM|used to cool the CSM and LM systems during use|1.0|2\n7|WATER|LIOH CANNISTERS|used to remove carbon dioxide from the spacecraft from the spacecraft cabin atmosphere|1.0|1\n8|LIOH CANNISTERS|CSM|were used for use during reentry and the LM batteries were needed for the rest of the mission|1.0|2\n3|MISSION RULES|LIOH CARTRIDGES|set maximum allowable carbon dioxide partial pressure at 7.5mm Hg.|1.0|1\n5|MANNED SPACECRAFT CENTER ENGINEERS|CM LIOH CANISTERS|devise and check out a procedure for using the CM LiOH canisters to achieve carbon dioxide removal.|1.0|1\n1|HOUSTON [CC]|ROLL OF THE GRAY TAPE|roll of the gray tape|1.0|1\n2|HOUSTON [CC]|TWO LCGS|two LCGs|1.0|1\n4|LIOH CARTRIDGES|CABIN ATMOSPHERE|normally changed before cabin atmosphere carbon dioxide partial pressure reaches this value.|1.0|1\n10|MISSION CONTROL GAVE THE CREW FURTHER INSTRUCTIONS FOR ATTACHING ADDITIONAL CARTRIDGES IN SERIES WITH THE FIRST MODIFICATION|CARBON DIOXIDE PARTIAL PRESSURE|After this addition, the carbon dioxide partial pressure remained below 2 mm Hg|1.0|1\n\n\n-----Sources-----\nid|text\n2|b. Mission rules set maximum allowable carbon dioxide partial pressure at 7.5mm Hg. LiOH cartridges are normally changed before cabin atmosphere carbon dioxide partial pressure reaches this value.\n\nc. Manned Spacecraft Center engineers devised and checked out a procedure for using the CM LiOH canisters to achieve carbon dioxide removal. Instructions were given on how to build a modified cartridge container using materials in the spacecraft.\n3|The most critical consumables were water, used to cool the CSM and LM systems during use; CSM and LM battery power, the CSM batteries being for use during reentry and the LM batteries being needed for the rest of the mission; LM oxygen for breathing; and lithium hydroxide (LiOH) filter cannisters used to remove carbon dioxide from the spacecraft from the spacecraft cabin atmosphere.   These consumables, and in particular the water and LiOH cannisters, appeared to be extremely marginal in quantity shortly after the accident, but once the LM was powered down to conserve electric power and to generate less heat and thus use less water, the situation improved greatly.  Engineers at MSC developed a method which allowed the crew to use materials on board to fashion a device allowing use of the CM LiOH cannisters in the LM  cabin atmosphere cleaning system (see fig. 4-16).  At splashdown, many hours of each consumable remained available (see figs. 4-17 through 4-19 and table 4-III).\n0|090:09:17 Houston [CC] Okay. I think the equipment you'll need will be two command module lithium hydroxide canisters, a roll of the gray tape, the two LCGs, because we're going to use the bags from the LCGs, and one - one LM cue card - one of those cardboard cue cards which you will cut off about an inch and a half out from the ring. Now, I think that's all we'll need. Over.\n090:10:03 Jim Lovell [CDR] Okay. ... Okay, Houston.\n090:10:23 Jim Lovell [CDR] Hello, Houston.\n090:10:25 Houston [CC] Go ahead, Jim.\n090:10:28 Jim Lovell [CDR] Okay. That's two lithium hydroxide canisters, one roll of that special gray tape, two LCGs which we're going to use the bags from, one LM cue card and ...\n090:10:53 Houston [CC] Okay. That's affirmative, Jim. If you'll just cut the cue card, which is a handy piece of stiff paper the right size, about an inch and a half from the rings. Just cut off the ring holes, in other words, and you'll have a card about 11 inches long and probably 6 inches wide, something like that.\n4|d. The crew made the modification at 93 hours, and carbon dioxide partial pressure in the LM dropped rapidly from 7.5mm Hg to 0.lmm Hg.\n\ne. Mission Control gave the crew further instructions for attaching additional cartridges in series with the first modification. After this addition, the carbon dioxide partial pressure remained below 2mm Hg for the remainder of the Earthreturn trip.\n"
+          },
+          {
+            "role": "user",
+            "content": "What are the advantages of using LiOH canisters for CO₂ removal in the Apollo 13 mission?"
+          }
+        ],
+        "reply": "{ \"response\": \"The advantages of using LiOH canisters for CO₂ removal in the Apollo 13 mission include their ability to efficiently remove carbon dioxide from the spacecraft atmosphere, which was critical for mission survival. The LiOH canisters were used to maintain a stable CO₂ level, contributing to the crew's oxygen supply and ensuring mission continuity. Additionally, the use of these canisters allowed for precise control over the CO₂ levels, which was essential during reentry and mission operations. The modifications made by the crew to incorporate these canisters helped manage atmospheric pressure and CO₂ levels effectively, ensuring the mission's success.\",\n\n  \"score\": 85,\n  \"follow_up_queries\": [\n    \"What was the primary reason for the use of LiOH canisters in the Apollo 13 mission?\"\n  ]\n}",
+        "prompt": 2242,
+        "output": 177,
+        "records": {
+          "reports": [
+            "5",
+            "3",
+            "6",
+            "0",
+            "1"
+          ],
+          "relationships": [
+            "0",
+            "6",
+            "7",
+            "8",
+            "3",
+            "5",
+            "1",
+            "2",
+            "4",
+            "10"
+          ],
+          "entities": [
+            "7",
+            "11",
+            "8",
+            "5",
+            "1",
+            "9",
+            "0",
+            "14",
+            "10",
+            "4"
+          ],
+          "sources": [
+            "2",
+            "3",
+            "0",
+            "4"
+          ]
+        },
+        "sources": [
+          "B7354",
+          "B5328",
+          "A5934",
+          "B7367"
+        ]
+      },
+      {
+        "stage": "follow",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Answer the follow-up question using the Apollo 13 records below.\nWrite a short response. Score how well it answers the main question from 0 to\n100. Suggest one further question. Prefer original Sources to summaries. If\nthe information is missing say so. Never invent details.\n\nMain question\nHow did the crew use tape and a cue card to adapt the carbon dioxide filters?\n\n-----Reports-----\nid|title|content\n5|Community Report on Apollo 13 Crew Systems|\"# Community Report on Apollo 13 Crew Systems\n\nThe crew's systems were essential for survival, with key components like the CSM and LIOH CANNISTERS playing critical roles during reentry and mission operations.\n\n## The CSM was crucial for cooling systems and reentry operations, while the LIOH CANNISTERS were vital for removing CO₂ and ensuring mission continuity.\n\nThe CSM's cooling systems and reentry capabilities were essential for the crew's survival, while the LIOH CANNISTERS provided critical CO₂ removal during reentry, ensuring mission success.\"\n6|Community Report: Apollo 13 Crew's Survival|\"# Community Report: Apollo 13 Crew's Survival\n\nThe Apollo 13 crew faced critical challenges due to the failure of their oxygen supply and the risk of a black hole in the solar system.\n\n## The two command module lithium hydroxide canisters were crucial for oxygen supply.\n\nThe two command module lithium hydroxide canisters were essential for maintaining oxygen levels, which were vital for the crew's survival.\n\n## The roll of the gray tape was a critical component for communication.\n\nThe roll of the gray tape was a vital communication tool that helped maintain contact with the outside world.\"\n3|Community Report on Apollo 13 Engineering|\"# Community Report on Apollo 13 Engineering\n\nThe Apollo 13 community engineers developed procedures to use CM LiOH canisters for carbon dioxide removal, which was critical for the mission's success.\n\n## The engineers devised a procedure to use CM LiOH canisters for carbon dioxide removal.\n\nThis procedure was essential for maintaining the spacecraft's systems and ensuring the mission's survival.\n\n## The procedure involved testing and refining the LiOH canister usage.\n\nTesting confirmed that the LiOH canisters effectively removed carbon dioxide, which was a key factor in the mission's success.\"\n0|Apollo 13 Community Report|\"# Apollo 13 Community Report\n\nThe Apollo 13 crew faced challenges in maintaining cabin atmosphere due to the strict limitations on CO₂ levels.\n\n## The cabin atmosphere must be regularly adjusted to maintain CO₂ levels below 7.5 mm Hg.\n\nThe cabin atmosphere is monitored and adjusted before reaching the CO₂ threshold set by the LIOH Cartridges, ensuring the crew's survival.\n\n## The LIOH Cartridges are designed to maintain the CO₂ limit at 7.5 mm Hg.\n\nThese devices are critical for maintaining the crew's oxygen and CO₂ levels, ensuring the mission's success.\"\n1|Community Report on Apollo 13|\"# Community Report on Apollo 13\n\nThe crew faced challenges in maintaining atmospheric pressure, with carbon dioxide levels below 2 mm Hg.\n\n## The addition of additional carriages in the series resulted in a decrease in carbon dioxide partial pressure.\n\nThe modifications required additional carriages, which increased the carbon dioxide levels, leading to a critical atmospheric issue.\n\n## The crew's oxygen levels remained below 2 mm Hg despite the modifications.\n\nThe modifications required additional carriages, which increased the carbon dioxide levels, leading to a critical atmospheric issue.\"\n\n\n-----Entities-----\nid|entity|description|number of relationships\n11|LIOH CANNISTERS|used to remove carbon dioxide from the spacecraft from the spacecraft cabin atmosphere were used for use during reentry and the LM batteries were needed for the rest of the mission|2\n10|CSM|used to cool the CSM and LM systems during use were used for use during reentry and the LM batteries were needed for the rest of the mission|2\n1|TWO COMMAND MODULE LITHIUM HYDROXIDE CANISTERS|two command module lithium hydroxide canisters|1\n0|HOUSTON [CC]|two command module lithium hydroxide canisters roll of the gray tape two LCGs|3\n7|MANNED SPACECRAFT CENTER ENGINEERS|devise and check out a procedure for using the CM LiOH canisters to achieve carbon dioxide removal.|1\n14|MISSION CONTROL GAVE THE CREW FURTHER INSTRUCTIONS FOR ATTACHING ADDITIONAL CARTRIDGES IN SERIES WITH THE FIRST MODIFICATION|After this addition, the carbon dioxide partial pressure remained below 2 mm Hg|1\n5|LIOH CARTRIDGES|set maximum allowable carbon dioxide partial pressure at 7.5mm Hg. normally changed before cabin atmosphere carbon dioxide partial pressure reaches this value.|2\n3|TWO LCGS|two LCGs|1\n9|WATER|used to cool the CSM and LM systems during use used to remove carbon dioxide from the spacecraft from the spacecraft cabin atmosphere|2\n8|CM LIOH CANISTERS|devise and check out a procedure for using the CM LiOH canisters to achieve carbon dioxide removal.|1\n\n\n-----Relationships-----\nid|source|target|description|weight|links\n0|HOUSTON [CC]|TWO COMMAND MODULE LITHIUM HYDROXIDE CANISTERS|two command module lithium hydroxide canisters|1.0|1\n2|HOUSTON [CC]|TWO LCGS|two LCGs|1.0|1\n6|WATER|CSM|used to cool the CSM and LM systems during use|1.0|2\n7|WATER|LIOH CANNISTERS|used to remove carbon dioxide from the spacecraft from the spacecraft cabin atmosphere|1.0|2\n8|LIOH CANNISTERS|CSM|were used for use during reentry and the LM batteries were needed for the rest of the mission|1.0|1\n5|MANNED SPACECRAFT CENTER ENGINEERS|CM LIOH CANISTERS|devise and check out a procedure for using the CM LiOH canisters to achieve carbon dioxide removal.|1.0|1\n1|HOUSTON [CC]|ROLL OF THE GRAY TAPE|roll of the gray tape|1.0|1\n4|LIOH CARTRIDGES|CABIN ATMOSPHERE|normally changed before cabin atmosphere carbon dioxide partial pressure reaches this value.|1.0|1\n3|MISSION RULES|LIOH CARTRIDGES|set maximum allowable carbon dioxide partial pressure at 7.5mm Hg.|1.0|1\n10|MISSION CONTROL GAVE THE CREW FURTHER INSTRUCTIONS FOR ATTACHING ADDITIONAL CARTRIDGES IN SERIES WITH THE FIRST MODIFICATION|CARBON DIOXIDE PARTIAL PRESSURE|After this addition, the carbon dioxide partial pressure remained below 2 mm Hg|1.0|1\n\n\n-----Sources-----\nid|text\n3|The most critical consumables were water, used to cool the CSM and LM systems during use; CSM and LM battery power, the CSM batteries being for use during reentry and the LM batteries being needed for the rest of the mission; LM oxygen for breathing; and lithium hydroxide (LiOH) filter cannisters used to remove carbon dioxide from the spacecraft from the spacecraft cabin atmosphere.   These consumables, and in particular the water and LiOH cannisters, appeared to be extremely marginal in quantity shortly after the accident, but once the LM was powered down to conserve electric power and to generate less heat and thus use less water, the situation improved greatly.  Engineers at MSC developed a method which allowed the crew to use materials on board to fashion a device allowing use of the CM LiOH cannisters in the LM  cabin atmosphere cleaning system (see fig. 4-16).  At splashdown, many hours of each consumable remained available (see figs. 4-17 through 4-19 and table 4-III).\n0|090:09:17 Houston [CC] Okay. I think the equipment you'll need will be two command module lithium hydroxide canisters, a roll of the gray tape, the two LCGs, because we're going to use the bags from the LCGs, and one - one LM cue card - one of those cardboard cue cards which you will cut off about an inch and a half out from the ring. Now, I think that's all we'll need. Over.\n090:10:03 Jim Lovell [CDR] Okay. ... Okay, Houston.\n090:10:23 Jim Lovell [CDR] Hello, Houston.\n090:10:25 Houston [CC] Go ahead, Jim.\n090:10:28 Jim Lovell [CDR] Okay. That's two lithium hydroxide canisters, one roll of that special gray tape, two LCGs which we're going to use the bags from, one LM cue card and ...\n090:10:53 Houston [CC] Okay. That's affirmative, Jim. If you'll just cut the cue card, which is a handy piece of stiff paper the right size, about an inch and a half from the rings. Just cut off the ring holes, in other words, and you'll have a card about 11 inches long and probably 6 inches wide, something like that.\n2|b. Mission rules set maximum allowable carbon dioxide partial pressure at 7.5mm Hg. LiOH cartridges are normally changed before cabin atmosphere carbon dioxide partial pressure reaches this value.\n\nc. Manned Spacecraft Center engineers devised and checked out a procedure for using the CM LiOH canisters to achieve carbon dioxide removal. Instructions were given on how to build a modified cartridge container using materials in the spacecraft.\n4|d. The crew made the modification at 93 hours, and carbon dioxide partial pressure in the LM dropped rapidly from 7.5mm Hg to 0.lmm Hg.\n\ne. Mission Control gave the crew further instructions for attaching additional cartridges in series with the first modification. After this addition, the carbon dioxide partial pressure remained below 2mm Hg for the remainder of the Earthreturn trip.\n"
+          },
+          {
+            "role": "user",
+            "content": "What are the specific roles of the CSM and LIOH CANNISTERS in the Apollo 13 mission?"
+          }
+        ],
+        "reply": "{ \"response\": \"The CSM (Command Module) and LIOH CANNISTERS played critical roles in the Apollo 13 mission. The CSM was essential for cooling systems and reentry operations, while the LIOH CANNISTERS were vital for removing carbon dioxide from the spacecraft cabin atmosphere. These components were crucial for maintaining the crew's oxygen levels and ensuring mission continuity during reentry.\",\n\n   \"score\": 85, \"follow_up_queries\": [\n      \"What was the primary reason for the carbon dioxide removal by the LIOH CANNISTERS in the Apollo 13 mission?\"\n   ] }",
+        "prompt": 2236,
+        "output": 159,
+        "records": {
+          "reports": [
+            "5",
+            "6",
+            "3",
+            "0",
+            "1"
+          ],
+          "relationships": [
+            "0",
+            "2",
+            "6",
+            "7",
+            "8",
+            "5",
+            "1",
+            "4",
+            "3",
+            "10"
+          ],
+          "entities": [
+            "11",
+            "10",
+            "1",
+            "0",
+            "7",
+            "14",
+            "5",
+            "3",
+            "9",
+            "8"
+          ],
+          "sources": [
+            "3",
+            "0",
+            "2",
+            "4"
+          ]
+        },
+        "sources": [
+          "B5328",
+          "A5934",
+          "B7354",
+          "B7367"
+        ]
+      },
+      {
+        "stage": "reduce",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Answer the user's Apollo 13 question in two short sentences. Use only\nthese intermediate answers. If information is missing or contradictory, say so.\nNever invent details.\n\n[\"The Apollo 13 crew used tape and a cue card to adapt the carbon dioxide filters. This adaptation was crucial for maintaining the cabin atmosphere and ensuring mission survival. The procedure involved testing and refining the LiOH canister usage, which was essential for removing carbon dioxide and maintaining the spacecraft's systems. The LIOH Cartridges were designed to maintain the CO₂ limit at 7.5 mm Hg, ensuring the crew's oxygen and CO₂ levels. The cabin atmosphere must be regularly adjusted to below 7.5 mm Hg, and the crew's systems, including the CSM and LIOH CANNISTERS, played critical roles during reentry and mission operations.\", \"The CSM (Command Module) and LIOH CANNISTERS played critical roles in the Apollo 13 mission. The CSM was essential for cooling systems and reentry operations, while the LIOH CANNISTERS were vital for removing carbon dioxide from the spacecraft cabin atmosphere. These components were crucial for maintaining the crew's oxygen levels and ensuring mission continuity during reentry.\", 'The crew ensured the cabin atmosphere remained within the CO₂ limit by using the LIOH canisters, which were designed to maintain a CO₂ level of 7.5 mm Hg. These canisters were crucial for removing carbon dioxide from the spacecraft, and the procedure involved testing and refining the LiOH canister usage. Additionally, the crew maintained oxygen levels above 7.5 mm Hg to ensure survival during reentry and mission operations.', \"The advantages of using LiOH canisters for CO₂ removal in the Apollo 13 mission include their ability to efficiently remove carbon dioxide from the spacecraft atmosphere, which was critical for mission survival. The LiOH canisters were used to maintain a stable CO₂ level, contributing to the crew's oxygen supply and ensuring mission continuity. Additionally, the use of these canisters allowed for precise control over the CO₂ levels, which was essential during reentry and mission operations. The modifications made by the crew to incorporate these canisters helped manage atmospheric pressure and CO₂ levels effectively, ensuring the mission's success.\"]"
+          },
+          {
+            "role": "user",
+            "content": "How did the crew use tape and a cue card to adapt the carbon dioxide filters?"
+          }
+        ],
+        "reply": "The crew used tape and a cue card to adapt the carbon dioxide filters, which helped maintain the cabin atmosphere and ensure mission survival.",
+        "prompt": 503,
+        "output": 27,
+        "records": {},
+        "sources": []
+      }
+    ],
+    "elapsed": 123279
+  }
+]

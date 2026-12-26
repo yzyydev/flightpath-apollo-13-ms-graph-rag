@@ -62,8 +62,11 @@ def test_study_inputs_are_bounded_and_generation_is_opt_in(web):
         assert web.post("/api/study", json={**question, **params}).status_code == 422
     assert web.post("/api/study", json={**question, "generate": True}).status_code == 404
     assert web.post("/api/draft", json=TAPE).status_code == 404
+    assert web.post("/api/model-method", json=TAPE).status_code == 404
+    for update in [{"run": 3}, {"run": True}, {"mode": "other"}, {"messages": []}]:
+        assert web.post("/api/model-method", json={**TAPE, **update}).status_code == 422
     assert web.post("/api/ask", content=b"q").status_code == 415
-    for route in ["ask", "study", "draft", "radio"]:
+    for route in ["ask", "study", "draft", "radio", "model-method"]:
         reply = web.post(
             "/api/" + route,
             content=iter([b" " * 4000, b" " * 4001]),
@@ -128,6 +131,7 @@ def test_model_lifecycle_isolation_busy_response_and_cited_inputs(monkeypatch):
             {"sec-fetch-site": "cross-site"},
         ]:
             assert client.post("/api/draft", json=TAPE, headers=headers).status_code == 403
+            assert client.post("/api/model-method", json=TAPE, headers=headers).status_code == 403
         assert client.post("/api/draft", json={**TAPE, "blocks": []}).status_code == 422
         assert (
             client.post("/api/draft", json={"question": "Who won the World Cup?"}).status_code
@@ -139,6 +143,7 @@ def test_model_lifecycle_isolation_busy_response_and_cited_inputs(monkeypatch):
             try:
                 assert waiting.wait(10)
                 assert client.post("/api/draft", json=TAPE).status_code == 429
+                assert client.post("/api/model-method", json=TAPE).status_code == 429
                 assert (
                     client.post(
                         "/api/study", json={"question": QUESTION, "run": 2, "generate": True}
@@ -163,4 +168,15 @@ def test_model_lifecycle_isolation_busy_response_and_cited_inputs(monkeypatch):
         assert value["context"] in calls[1][0]["content"]
         assert value["tokenizer"] == "Qwen3"
         assert value["sources"]
+        method = client.post("/api/model-method", json={"question": QUESTION})
+        assert method.status_code == 200
+        trace = method.json()
+        assert trace["mode"] == "local" and trace["run"] == 2
+        assert trace["answer"] == value["answer"]
+        assert len(trace["calls"]) == 1
+        trace_call = trace["calls"][0]
+        assert trace_call["messages"] == calls[1] == calls[2]
+        assert trace_call["records"] == value["records"]
+        assert trace_call["sources"] == value["sources"]
+        assert trace_call["output"] == 6 and trace_call["prompt"] == 38
     assert closed.is_set()

@@ -31,6 +31,10 @@ class Question(Prompt):
     mode: Literal["local", "global", "drift", "basic"] = "local"
 
 
+class MethodQuery(Question):
+    run: int = Field(default=2, ge=1, le=2)
+
+
 class Experiment(Prompt):
     run: int = Field(ge=1, le=2)
     seeds: int = Field(default=5, ge=1, le=8)
@@ -189,6 +193,17 @@ async def draft(body: Question, request: Request):
         if not result["blocks"]:
             raise HTTPException(422, "No evidence was retrieved for this question.")
         return await asyncio.to_thread(summarize, model, result)
+
+
+@app.post("/api/model-method")
+async def model_method(body: MethodQuery, request: Request):
+    """Run one complete, unreviewed experiment in the private CPU slot."""
+    async with local_model(request) as model:
+        from atlas.model_methods import run_method
+
+        index = request.app.state.studies[body.run]
+        query = run_method(index, model, body.mode, body.question)
+        return await asyncio.to_thread(asyncio.run, query)
 
 
 if (ROOT / "dist" / "index.html").is_file():
