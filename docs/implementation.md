@@ -1,6 +1,6 @@
 # Implementation and reproducibility
 
-Flightpath has two separate indexes. Only the reviewed graph feeds the answers. The automatic phrase graphs show what an extraction algorithm can find before human review. See [the research rationale](research.md) and [the source manifest](../data/README.md).
+Flightpath uses three approaches to indexing. The Explorer searches a reviewed graph and its source passages. Index lab has separate experiments using automatic phrase graphs and a [complete language model workflow](standard.md). See [the research rationale](research.md) and [the source manifest](../data/README.md).
 
 ```mermaid
 flowchart TD
@@ -10,6 +10,10 @@ flowchart TD
   A --> N[FastGraphRAG NLP at two unit sizes]
   F --> N
   N --> I[Index lab]
+  P --> S[Seven passages about the filters]
+  S --> M[Two Standard GraphRAG runs with Qwen3]
+  M --> D[Local search with LanceDB]
+  D --> I
   P --> H[Reviewed entities and links]
   H --> L[GraphRAG hierarchical Leiden]
   L --> C[Reviewed community reports]
@@ -41,6 +45,8 @@ Run the [three rebuild commands](../README.md#verify-and-rebuild) from the proje
 | `public/archive.json` | All source passages. `A`, `F` and `B` distinguish the three records. |
 | `public/graph.json` | Entity, relationship and community records shared between Python and React. |
 | `public/phrases.json` | Both automatic indexes, with references to exact transmissions or groups. |
+| `public/model-study.json` | Two generated graphs, report summaries, link proposals, questions, answers and context IDs for the model audit. |
+| `public/evaluation.json` | [Citation coverage](evaluation.md) for all 120 searches in the development set. |
 | `public/telemetry.json` | Chart samples in elapsed seconds. Missing measurements are null. |
 | `data/*.psv` | Human-readable entity list, links, community summaries and term vocabulary. |
 | `data/vectors.npz` | Normalized passage, entity, relationship and report vectors. |
@@ -68,7 +74,7 @@ The checked-in layout and report prose are specific to Apollo 13. Adding a new e
 
 For graph searches, [topics.psv](../data/topics.psv) gives extra weight to relevant links for Apollo-specific vocabulary. For explicit connections between two known entities the ranker can boost a shortest undirected path. The path is reported only when all its links are present in order in the answer. The separate **Find path** tool traverses the reviewed graph directly.
 
-Answers are extractive. The adapter returns whole reviewed statements or source excerpts from records present in the search context. It does not generate free-form claims. The graph statements cite the underlying records used to curate the links. A Global search can therefore cite a passage without retrieving its raw text during the query. A citation in the final answer and a record in the search context mean different things.
+Explorer answers are extractive. The adapter returns whole reviewed statements or source excerpts from records present in the search context. The graph statements cite the underlying records used to curate the links. A Global search can therefore cite a passage without retrieving its raw text during the query. A citation in the final answer and a record in the search context mean different things.
 
 The archive has scope checks for unsupported questions. If no graph match is found, the query uses Basic. An empty answer means the system did not find sufficient evidence. This heuristic can miss real answers and let through unrelated requests. Inspect the sources, particularly for negative claims and quoted speech.
 

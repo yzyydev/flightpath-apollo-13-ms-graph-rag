@@ -6,7 +6,7 @@
 
 Built with [Microsoft GraphRAG 3.3.0](https://github.com/microsoft/graphrag/tree/v3.3.0), React, TypeScript and FastAPI. The default demo needs **no API key or GPU**. The historical data, reviewed graph, phrase indexes and vectors ship with the repository. After setup, searches run locally on CPU.
 
-[Five-minute walkthrough](docs/walkthrough.md) · [Research notes](docs/research.md) · [Data and attribution](data/README.md) · [Implementation](docs/implementation.md) · [Evaluation](docs/evaluation.md)
+[Five-minute walkthrough](docs/walkthrough.md) · [Research notes](docs/research.md) · [Data and attribution](data/README.md) · [Implementation](docs/implementation.md) · [Evaluation](docs/evaluation.md) · [Run a local LLM](docs/standard.md)
 
 ## Run it
 
@@ -46,6 +46,7 @@ Follow the Vite URL, normally [localhost:3000](http://localhost:3000). The encod
 | **Timeline** | Step from the bang to the call at `055:55:35`, then inspect the charts. | What the crew knew in flight differs from what investigators later concluded. The route and telemetry are illustrative. |
 | **Sources** | Look up `A829`, a speaker, a Board section or a mission time. | One crew member was worried about filing his taxes. |
 | **Index lab** | Compare **Houston** and **Roger**. Filter to phrases linked only in passages. | The same words produce very different graphs when you change the unit of text. |
+| **Model audit** | In Index lab, find two mistakes in a generated report. Switch between an explanation and a time lookup. | Both runs found the time. Even with the instructions in context, the larger graph yielded the wrong explanation. |
 | **How it works** | Explore the four-step lesson and run each method’s example. | Connect a text passage to an entity, a relationship and a community report. |
 
 ## Where GraphRAG comes in
@@ -54,6 +55,7 @@ Follow the Vite URL, normally [localhost:3000](http://localhost:3000). The encod
 - **Live retrieval.** Every search uses a Microsoft query engine. Basic searches passages. Local gathers an entity neighborhood. Global maps and reduces community reports. DRIFT uses a report primer and three local follow-ups. A missing graph match can switch to Basic, which the UI identifies.
 - **Answer generation.** A deterministic extractive adapter selects reviewed statements or quotes from the retrieved evidence. It uses MiniLM, text matching and a mission-specific vocabulary. It can miss relevant facts, abstain or return related material that fails to answer the question. Each question stands alone.
 - **Independent extraction experiment.** Microsoft’s FastGraphRAG NLP workflow processed the same 15,143 lines twice. It found 32,760 distinct phrase pairs in individual calls and 82,358 in grouped passages. The lab exposes the underlying exchanges. The Explorer keeps these unreviewed connections separate.
+- **Standard GraphRAG with a language model.** Two runs with Qwen3, Microsoft’s full Standard indexing pipeline, MiniLM and LanceDB produced the [model audit](docs/standard.md). Compare the saved outputs in the browser or install llama.cpp, run `npm run index:standard` and ask new questions locally. The seven-passage experiment lets you see every proposal, retained link and retrieved source.
 
 ## Verify and rebuild
 

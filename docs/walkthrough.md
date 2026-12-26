@@ -47,9 +47,15 @@ The two columns show how often both words occur in the same unit. The number jum
 
 ## 4:30 · Try to break it
 
-Ask “What was Fred Haise’s favorite song?” The app should decline to answer. Try a question of your own, then check its sources. The filter can miss unsupported requests. The demo has no general-purpose model filling gaps from memory.
+Ask “What was Fred Haise’s favorite song?” The app should decline to answer. Try a question of your own, then check its sources. The filter can miss unsupported requests. The Explorer uses an extractive model that only selects from the retrieved evidence.
 
 Finish with **Sources → A829**. In the middle of an extraordinary voyage, Jack Swigert still needed help with an income tax extension.
+
+## Bonus · Catch the model in a mistake
+
+In **Index lab → Model audit**, ask the audience to check the model’s report against the Review Board paragraph. Which gas was measured? What did the crew add? Compare **Explain the fix** with **Look up a time**. The second graph retrieved the exact instructions in `A5995`. The free-form answer still misunderstood the cue card. Open **See reviewed answer** to check what the Explorer finds in the larger archive.
+
+The [language model guide](standard.md) explains how to rerun the seven-passage experiment, inspect the generated files and ask new questions.
 
 ## Controls
 

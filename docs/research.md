@@ -17,3 +17,9 @@ Research snapshot, 26 December 2026
 A crew trying to breathe, keep warm and return home presents a familiar goal. One failure put three resources at risk. People and machines recur across a public, time-stamped record, allowing visitors to verify why a path is meaningful. The flight loop documents guesses and improvised work. The Board describes evidence assembled afterward. Confusing the two would erase the conditions under which the crew had to make decisions.
 
 Three useful investigations are the origin of the undervoltage call, the improvised carbon dioxide filter and the reason a course correction could change how long supplies had to last. Readers can test whether retrieval changes with the scale of their question. A path is a sequence of documented associations. Its existence alone never establishes causation.
+
+## What the experiments reveal
+
+Two different questions can fail at different stages. In the [phrase experiment](../data/README.md#index-lab), a parser can mistake a radio acknowledgment for a name. Increasing the chunk size then multiplies the number of nearby phrases. In the [language model experiment](standard.md), the larger graph brought a missing passage into Local search, yet a model that correctly copied a time still misunderstood an instruction. This is why Flightpath exposes proposed links, retrieved context, final citations and the underlying words separately.
+
+The [120-search check](evaluation.md) tests whether the live engines cite a set of selected sources and decline unsupported questions. It is an inspection tool for this archive. There is no independent test set or blind grading of answer quality.

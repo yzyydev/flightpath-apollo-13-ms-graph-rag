@@ -1,0 +1,4 @@
+Summarize only the stated facts about {entity_name} in one short sentence.
+Do not add facts. Retain technical numbers, units and uncertainty.
+
+{description_list}

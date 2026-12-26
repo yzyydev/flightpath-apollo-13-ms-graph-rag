@@ -476,3 +476,60 @@ test("coverage chart exposes reference targets and reruns the chosen example", a
   await expect(page.locator(".compare-grid .answers")).toHaveCount(4);
   await expect(page.locator(".compare-grid")).toContainText("Swigert");
 });
+
+test("Model audit checks a report against its source and follows evidence into live Local search", async ({
+  page,
+}) => {
+  await page.goto("/#lab");
+  await button(page, "Model audit").click();
+  const quiz = page.locator(".fact-check");
+  const check = button(page, "Check answer");
+  await expect(check).toBeDisabled();
+  await button(page, "below").click();
+  await button(page, "2 mm Hg").click();
+  await check.click();
+  await expect(quiz.getByRole("status")).toContainText("Check the gas");
+  await button(page, "Try again").click();
+  await button(page, "oxygen").click();
+  await button(page, "carriages").click();
+  await check.click();
+  await expect(quiz.getByRole("status")).toContainText(
+    "You caught both changes",
+  );
+  await quiz.getByRole("button", { name: "Open source B7367" }).click();
+  await expect(page.locator(".reader")).toContainText(
+    "carbon dioxide partial pressure",
+  );
+  await page.keyboard.press("Escape");
+  const cards = page.locator(".run-cards");
+  await expect(cards.locator("mark")).toHaveText([
+    "carriages",
+    "communication tool",
+  ]);
+  const diff = page.locator(".source-diff");
+  await expect(diff.locator(".proposal")).toHaveCount(3);
+  await expect(diff.locator(".diff-grid")).toContainText("Passage retrieved");
+  await button(page, "A6017").click();
+  await expect(diff.locator(".proposal")).toHaveCount(0);
+  await button(page, "Proposed").click();
+  await expect(diff.locator(".proposal")).toHaveCount(3);
+  await button(page, "A5995").click();
+  await button(page, "Kept").click();
+  await button(page, "Look up a time").click();
+  await expect(cards.locator("mark")).toHaveText(["93 hours", "93 hours"]);
+  await expect(diff.locator(".context-status.included")).toHaveCount(0);
+  await button(page, "Inspect the record").click();
+  await expect(page.locator(".reader")).toContainText("93 hours");
+  await page.keyboard.press("Escape");
+  await button(page, "Explain the fix").click();
+  await page.getByText("See all 11 generated community summaries").click();
+  await expect(page.locator(".audit-recipe article")).toHaveCount(11);
+  await page.getByText("How to reproduce these runs").click();
+  await expect(page.locator(".audit-recipe ol li")).toHaveCount(10);
+  await audit(page);
+  await button(page, "See reviewed answer").click();
+  await expect(page.locator(".answers")).toContainText("arch");
+  await expect(page.locator(".answers")).not.toContainText(
+    "communication tool",
+  );
+});

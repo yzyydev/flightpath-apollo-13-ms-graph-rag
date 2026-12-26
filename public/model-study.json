@@ -1,0 +1,1001 @@
+[
+  {
+    "version": "3.3.0",
+    "model": "Qwen3-0.6B-Q4_K_M",
+    "sha256": "ac2d97712095a558e31573f62f466a3f9d93990898b0ec79d7c974c1780d524a",
+    "passages": [
+      "A5934",
+      "A5995",
+      "A6017",
+      "A7597",
+      "B5328",
+      "B7354",
+      "B7367"
+    ],
+    "unit_ids": {
+      "0": "A5934",
+      "1": "A6017",
+      "2": "B7354",
+      "3": "B5328",
+      "4": "B7367",
+      "5": "A7597",
+      "6": "A5995"
+    },
+    "workflows": [
+      "load_input_documents",
+      "create_base_text_units",
+      "create_final_documents",
+      "extract_graph",
+      "finalize_graph",
+      "extract_covariates",
+      "create_communities",
+      "create_final_text_units",
+      "create_community_reports",
+      "generate_text_embeddings"
+    ],
+    "prompts": {
+      "answer": "346b11b896088ebfe466ad055465272b4546a1dbe68f24bb7187be6cb362346a",
+      "describe": "ef9d0b7fc26d4bb7a9cba703db65806c3af8543c8076c72909b52effad42384e",
+      "extract": "95645c3905aee04f8b54faf7d0723c647eba94eda1b9e57846bce7cae8ebcb2b",
+      "report": "c061f2d3588919f13dc4f6547817fd1f08bfa643264cd0e80efa61aa2ce5d86d"
+    },
+    "calls": {
+      "extract": 7,
+      "report": 4,
+      "answer": 2
+    },
+    "tokens": {
+      "prompt": 5618,
+      "output": 1472
+    },
+    "nodes": [
+      {
+        "id": 0,
+        "name": "MISSION RULES",
+        "refs": [
+          "B7354"
+        ],
+        "description": "set maximum allowable carbon dioxide partial pressure at 7.5mm Hg."
+      },
+      {
+        "id": 1,
+        "name": "LIOH CARTRIDGES",
+        "refs": [
+          "B7354"
+        ],
+        "description": "set maximum allowable carbon dioxide partial pressure at 7.5mm Hg. normally changed before cabin atmosphere carbon dioxide partial pressure reaches this value."
+      },
+      {
+        "id": 2,
+        "name": "CABIN ATMOSPHERE",
+        "refs": [
+          "B7354"
+        ],
+        "description": "normally changed before cabin atmosphere carbon dioxide partial pressure reaches this value."
+      },
+      {
+        "id": 3,
+        "name": "MANNED SPACECRAFT CENTER ENGINEERS",
+        "refs": [
+          "B7354"
+        ],
+        "description": "devise and check out a procedure for using the CM LiOH canisters to achieve carbon dioxide removal."
+      },
+      {
+        "id": 4,
+        "name": "CM LIOH CANISTERS",
+        "refs": [
+          "B7354"
+        ],
+        "description": "devise and check out a procedure for using the CM LiOH canisters to achieve carbon dioxide removal."
+      },
+      {
+        "id": 5,
+        "name": "THE CREW MADE THE MODIFICATION AT 93 HOURS",
+        "refs": [
+          "B7367"
+        ],
+        "description": "93 hours, 7.5 mm Hg to 0.1 mm Hg"
+      },
+      {
+        "id": 6,
+        "name": "CARBON DIOXIDE PARTIAL PRESSURE IN THE LM",
+        "refs": [
+          "B7367"
+        ],
+        "description": "93 hours, 7.5 mm Hg to 0.1 mm Hg"
+      },
+      {
+        "id": 7,
+        "name": "MISSION CONTROL GAVE THE CREW FURTHER INSTRUCTIONS FOR ATTACHING ADDITIONAL CARTRIDGES IN SERIES WITH THE FIRST MODIFICATION",
+        "refs": [
+          "B7367"
+        ],
+        "description": "After this addition, the carbon dioxide partial pressure remained below 2 mm Hg"
+      },
+      {
+        "id": 8,
+        "name": "CARBON DIOXIDE PARTIAL PRESSURE",
+        "refs": [
+          "B7367"
+        ],
+        "description": "After this addition, the carbon dioxide partial pressure remained below 2 mm Hg"
+      }
+    ],
+    "edges": [
+      {
+        "id": 0,
+        "source": "MISSION RULES",
+        "target": "LIOH CARTRIDGES",
+        "description": "set maximum allowable carbon dioxide partial pressure at 7.5mm Hg.",
+        "refs": [
+          "B7354"
+        ]
+      },
+      {
+        "id": 1,
+        "source": "LIOH CARTRIDGES",
+        "target": "CABIN ATMOSPHERE",
+        "description": "normally changed before cabin atmosphere carbon dioxide partial pressure reaches this value.",
+        "refs": [
+          "B7354"
+        ]
+      },
+      {
+        "id": 2,
+        "source": "MANNED SPACECRAFT CENTER ENGINEERS",
+        "target": "CM LIOH CANISTERS",
+        "description": "devise and check out a procedure for using the CM LiOH canisters to achieve carbon dioxide removal.",
+        "refs": [
+          "B7354"
+        ]
+      },
+      {
+        "id": 3,
+        "source": "THE CREW MADE THE MODIFICATION AT 93 HOURS",
+        "target": "CARBON DIOXIDE PARTIAL PRESSURE IN THE LM",
+        "description": "93 hours, 7.5 mm Hg to 0.1 mm Hg",
+        "refs": [
+          "B7367"
+        ]
+      },
+      {
+        "id": 4,
+        "source": "MISSION CONTROL GAVE THE CREW FURTHER INSTRUCTIONS FOR ATTACHING ADDITIONAL CARTRIDGES IN SERIES WITH THE FIRST MODIFICATION",
+        "target": "CARBON DIOXIDE PARTIAL PRESSURE",
+        "description": "After this addition, the carbon dioxide partial pressure remained below 2 mm Hg",
+        "refs": [
+          "B7367"
+        ]
+      }
+    ],
+    "reports": [
+      {
+        "community": 0,
+        "title": "Apollo 13 Community Report",
+        "summary": "The Apollo 13 crew faced challenges in maintaining cabin atmosphere and CO₂ levels, which were critical for survival.",
+        "level": 0,
+        "members": [
+          0,
+          1,
+          2
+        ],
+        "refs": [
+          "B7354"
+        ]
+      },
+      {
+        "community": 1,
+        "title": "Community Report on Apollo 13",
+        "summary": "The crew's oxygen levels remained below 2 mm Hg after adding additional carriages, a critical issue for survival.",
+        "level": 0,
+        "members": [
+          7,
+          8
+        ],
+        "refs": [
+          "B7367"
+        ]
+      },
+      {
+        "community": 2,
+        "title": "Community Report on Apollo 13",
+        "summary": "The crew made a modification at 93 hours, which affected the partial pressure of carbon dioxide in the LM.",
+        "level": 0,
+        "members": [
+          5,
+          6
+        ],
+        "refs": [
+          "B7367"
+        ]
+      },
+      {
+        "community": 3,
+        "title": "Community Report on Apollo 13",
+        "summary": "The Apollo 13 community engineers developed procedures to remove carbon dioxide using LiOH canisters.",
+        "level": 0,
+        "members": [
+          3,
+          4
+        ],
+        "refs": [
+          "B7354"
+        ]
+      }
+    ],
+    "query": {
+      "question": "How did the crew use tape and a cue card to adapt the carbon dioxide filters?",
+      "answer": "The crew used tape and a cue card to adapt the carbon dioxide filters by modifying the cartridge containers to accommodate the additional carriages.",
+      "sources": [
+        "B7367",
+        "B7354"
+      ],
+      "records": {
+        "reports": [
+          "0",
+          "1",
+          "3",
+          "2"
+        ],
+        "relationships": [
+          "0",
+          "1",
+          "2",
+          "3",
+          "4"
+        ],
+        "entities": [
+          "7",
+          "3",
+          "4",
+          "0",
+          "1",
+          "6",
+          "5",
+          "8",
+          "2"
+        ],
+        "sources": [
+          "4",
+          "2"
+        ]
+      }
+    },
+    "lookup": {
+      "question": "At what hour did the crew make the modification to the filters?",
+      "answer": "The crew made the modification at 93 hours.",
+      "sources": [
+        "B7367",
+        "B7354"
+      ],
+      "records": {
+        "reports": [
+          "0",
+          "2",
+          "1",
+          "3"
+        ],
+        "relationships": [
+          "0",
+          "1",
+          "2",
+          "3",
+          "4"
+        ],
+        "entities": [
+          "5",
+          "7",
+          "3",
+          "2",
+          "1",
+          "0",
+          "6",
+          "4",
+          "8"
+        ],
+        "sources": [
+          "4",
+          "2"
+        ]
+      }
+    },
+    "minimum": 0,
+    "proposals": {
+      "A5934": [],
+      "A5995": [],
+      "A6017": [],
+      "A7597": [
+        {
+          "source": "106:50:13",
+          "target": "106:50:13",
+          "description": "Houston [CC] Aquarius, Houston. In regards to the C02 canisters, by the way the PCO2 is reading 1.6 down here now."
+        }
+      ],
+      "B5328": [],
+      "B7354": [
+        {
+          "source": "Mission rules",
+          "target": "LiOH cartridges",
+          "description": "set maximum allowable carbon dioxide partial pressure at 7.5mm Hg."
+        },
+        {
+          "source": "LiOH cartridges",
+          "target": "cabin atmosphere",
+          "description": "normally changed before cabin atmosphere carbon dioxide partial pressure reaches this value."
+        },
+        {
+          "source": "Manned Spacecraft Center engineers",
+          "target": "CM LiOH canisters",
+          "description": "devise and check out a procedure for using the CM LiOH canisters to achieve carbon dioxide removal."
+        }
+      ],
+      "B7367": [
+        {
+          "source": "The crew made the modification at 93 hours",
+          "target": "carbon dioxide partial pressure in the LM",
+          "description": "93 hours, 7.5 mm Hg to 0.1 mm Hg"
+        },
+        {
+          "source": "Mission Control gave the crew further instructions for attaching additional cartridges in series with the first modification",
+          "target": "carbon dioxide partial pressure",
+          "description": "After this addition, the carbon dioxide partial pressure remained below 2 mm Hg"
+        }
+      ]
+    }
+  },
+  {
+    "version": "3.3.0",
+    "model": "Qwen3-0.6B-Q4_K_M",
+    "sha256": "ac2d97712095a558e31573f62f466a3f9d93990898b0ec79d7c974c1780d524a",
+    "passages": [
+      "A5934",
+      "A5995",
+      "A6017",
+      "A7597",
+      "B5328",
+      "B7354",
+      "B7367"
+    ],
+    "unit_ids": {
+      "0": "A5934",
+      "1": "A6017",
+      "2": "B7354",
+      "3": "B5328",
+      "4": "B7367",
+      "5": "A7597",
+      "6": "A5995"
+    },
+    "workflows": [
+      "load_input_documents",
+      "create_base_text_units",
+      "create_final_documents",
+      "extract_graph",
+      "finalize_graph",
+      "extract_covariates",
+      "create_communities",
+      "create_final_text_units",
+      "create_community_reports",
+      "generate_text_embeddings"
+    ],
+    "prompts": {
+      "answer": "346b11b896088ebfe466ad055465272b4546a1dbe68f24bb7187be6cb362346a",
+      "describe": "ef9d0b7fc26d4bb7a9cba703db65806c3af8543c8076c72909b52effad42384e",
+      "extract": "95645c3905aee04f8b54faf7d0723c647eba94eda1b9e57846bce7cae8ebcb2b",
+      "report": "c061f2d3588919f13dc4f6547817fd1f08bfa643264cd0e80efa61aa2ce5d86d"
+    },
+    "calls": {
+      "extract": 7,
+      "report": 7,
+      "answer": 2
+    },
+    "tokens": {
+      "prompt": 8659,
+      "output": 2848
+    },
+    "nodes": [
+      {
+        "id": 0,
+        "name": "HOUSTON [CC]",
+        "refs": [
+          "A5934"
+        ],
+        "description": "two command module lithium hydroxide canisters roll of the gray tape two LCGs"
+      },
+      {
+        "id": 1,
+        "name": "TWO COMMAND MODULE LITHIUM HYDROXIDE CANISTERS",
+        "refs": [
+          "A5934"
+        ],
+        "description": "two command module lithium hydroxide canisters"
+      },
+      {
+        "id": 2,
+        "name": "ROLL OF THE GRAY TAPE",
+        "refs": [
+          "A5934"
+        ],
+        "description": "roll of the gray tape"
+      },
+      {
+        "id": 3,
+        "name": "TWO LCGS",
+        "refs": [
+          "A5934"
+        ],
+        "description": "two LCGs"
+      },
+      {
+        "id": 4,
+        "name": "MISSION RULES",
+        "refs": [
+          "B7354"
+        ],
+        "description": "set maximum allowable carbon dioxide partial pressure at 7.5mm Hg."
+      },
+      {
+        "id": 5,
+        "name": "LIOH CARTRIDGES",
+        "refs": [
+          "B7354"
+        ],
+        "description": "set maximum allowable carbon dioxide partial pressure at 7.5mm Hg. normally changed before cabin atmosphere carbon dioxide partial pressure reaches this value."
+      },
+      {
+        "id": 6,
+        "name": "CABIN ATMOSPHERE",
+        "refs": [
+          "B7354"
+        ],
+        "description": "normally changed before cabin atmosphere carbon dioxide partial pressure reaches this value."
+      },
+      {
+        "id": 7,
+        "name": "MANNED SPACECRAFT CENTER ENGINEERS",
+        "refs": [
+          "B7354"
+        ],
+        "description": "devise and check out a procedure for using the CM LiOH canisters to achieve carbon dioxide removal."
+      },
+      {
+        "id": 8,
+        "name": "CM LIOH CANISTERS",
+        "refs": [
+          "B7354"
+        ],
+        "description": "devise and check out a procedure for using the CM LiOH canisters to achieve carbon dioxide removal."
+      },
+      {
+        "id": 9,
+        "name": "WATER",
+        "refs": [
+          "B5328"
+        ],
+        "description": "used to cool the CSM and LM systems during use used to remove carbon dioxide from the spacecraft from the spacecraft cabin atmosphere"
+      },
+      {
+        "id": 10,
+        "name": "CSM",
+        "refs": [
+          "B5328"
+        ],
+        "description": "used to cool the CSM and LM systems during use were used for use during reentry and the LM batteries were needed for the rest of the mission"
+      },
+      {
+        "id": 11,
+        "name": "LIOH CANNISTERS",
+        "refs": [
+          "B5328"
+        ],
+        "description": "used to remove carbon dioxide from the spacecraft from the spacecraft cabin atmosphere were used for use during reentry and the LM batteries were needed for the rest of the mission"
+      },
+      {
+        "id": 12,
+        "name": "THE CREW MADE THE MODIFICATION AT 93 HOURS",
+        "refs": [
+          "B7367"
+        ],
+        "description": "93 hours, 7.5 mm Hg to 0.1 mm Hg"
+      },
+      {
+        "id": 13,
+        "name": "CARBON DIOXIDE PARTIAL PRESSURE IN THE LM",
+        "refs": [
+          "B7367"
+        ],
+        "description": "93 hours, 7.5 mm Hg to 0.1 mm Hg"
+      },
+      {
+        "id": 14,
+        "name": "MISSION CONTROL GAVE THE CREW FURTHER INSTRUCTIONS FOR ATTACHING ADDITIONAL CARTRIDGES IN SERIES WITH THE FIRST MODIFICATION",
+        "refs": [
+          "B7367"
+        ],
+        "description": "After this addition, the carbon dioxide partial pressure remained below 2 mm Hg"
+      },
+      {
+        "id": 15,
+        "name": "CARBON DIOXIDE PARTIAL PRESSURE",
+        "refs": [
+          "B7367"
+        ],
+        "description": "After this addition, the carbon dioxide partial pressure remained below 2 mm Hg"
+      },
+      {
+        "id": 16,
+        "name": "JACK SWIGERT [CMP]",
+        "refs": [
+          "A5995"
+        ],
+        "description": "equipment materials equipment"
+      },
+      {
+        "id": 17,
+        "name": "CUE CARD",
+        "refs": [
+          "A5995"
+        ],
+        "description": "equipment"
+      },
+      {
+        "id": 18,
+        "name": "TAPE",
+        "refs": [
+          "A5995"
+        ],
+        "description": "materials"
+      },
+      {
+        "id": 19,
+        "name": "CONTAINER",
+        "refs": [
+          "A5995"
+        ],
+        "description": "equipment"
+      }
+    ],
+    "edges": [
+      {
+        "id": 0,
+        "source": "HOUSTON [CC]",
+        "target": "TWO COMMAND MODULE LITHIUM HYDROXIDE CANISTERS",
+        "description": "two command module lithium hydroxide canisters",
+        "refs": [
+          "A5934"
+        ]
+      },
+      {
+        "id": 1,
+        "source": "HOUSTON [CC]",
+        "target": "ROLL OF THE GRAY TAPE",
+        "description": "roll of the gray tape",
+        "refs": [
+          "A5934"
+        ]
+      },
+      {
+        "id": 2,
+        "source": "HOUSTON [CC]",
+        "target": "TWO LCGS",
+        "description": "two LCGs",
+        "refs": [
+          "A5934"
+        ]
+      },
+      {
+        "id": 3,
+        "source": "MISSION RULES",
+        "target": "LIOH CARTRIDGES",
+        "description": "set maximum allowable carbon dioxide partial pressure at 7.5mm Hg.",
+        "refs": [
+          "B7354"
+        ]
+      },
+      {
+        "id": 4,
+        "source": "LIOH CARTRIDGES",
+        "target": "CABIN ATMOSPHERE",
+        "description": "normally changed before cabin atmosphere carbon dioxide partial pressure reaches this value.",
+        "refs": [
+          "B7354"
+        ]
+      },
+      {
+        "id": 5,
+        "source": "MANNED SPACECRAFT CENTER ENGINEERS",
+        "target": "CM LIOH CANISTERS",
+        "description": "devise and check out a procedure for using the CM LiOH canisters to achieve carbon dioxide removal.",
+        "refs": [
+          "B7354"
+        ]
+      },
+      {
+        "id": 6,
+        "source": "WATER",
+        "target": "CSM",
+        "description": "used to cool the CSM and LM systems during use",
+        "refs": [
+          "B5328"
+        ]
+      },
+      {
+        "id": 7,
+        "source": "WATER",
+        "target": "LIOH CANNISTERS",
+        "description": "used to remove carbon dioxide from the spacecraft from the spacecraft cabin atmosphere",
+        "refs": [
+          "B5328"
+        ]
+      },
+      {
+        "id": 8,
+        "source": "LIOH CANNISTERS",
+        "target": "CSM",
+        "description": "were used for use during reentry and the LM batteries were needed for the rest of the mission",
+        "refs": [
+          "B5328"
+        ]
+      },
+      {
+        "id": 9,
+        "source": "THE CREW MADE THE MODIFICATION AT 93 HOURS",
+        "target": "CARBON DIOXIDE PARTIAL PRESSURE IN THE LM",
+        "description": "93 hours, 7.5 mm Hg to 0.1 mm Hg",
+        "refs": [
+          "B7367"
+        ]
+      },
+      {
+        "id": 10,
+        "source": "MISSION CONTROL GAVE THE CREW FURTHER INSTRUCTIONS FOR ATTACHING ADDITIONAL CARTRIDGES IN SERIES WITH THE FIRST MODIFICATION",
+        "target": "CARBON DIOXIDE PARTIAL PRESSURE",
+        "description": "After this addition, the carbon dioxide partial pressure remained below 2 mm Hg",
+        "refs": [
+          "B7367"
+        ]
+      },
+      {
+        "id": 11,
+        "source": "JACK SWIGERT [CMP]",
+        "target": "CUE CARD",
+        "description": "equipment",
+        "refs": [
+          "A5995"
+        ]
+      },
+      {
+        "id": 12,
+        "source": "JACK SWIGERT [CMP]",
+        "target": "TAPE",
+        "description": "materials",
+        "refs": [
+          "A5995"
+        ]
+      },
+      {
+        "id": 13,
+        "source": "JACK SWIGERT [CMP]",
+        "target": "CONTAINER",
+        "description": "equipment",
+        "refs": [
+          "A5995"
+        ]
+      }
+    ],
+    "reports": [
+      {
+        "community": 0,
+        "title": "Apollo 13 Community Report",
+        "summary": "The Apollo 13 crew faced challenges in maintaining cabin atmosphere due to the strict limitations on CO₂ levels.",
+        "level": 0,
+        "members": [
+          4,
+          5,
+          6
+        ],
+        "refs": [
+          "B7354"
+        ]
+      },
+      {
+        "community": 1,
+        "title": "Community Report on Apollo 13",
+        "summary": "The crew faced challenges in maintaining atmospheric pressure, with carbon dioxide levels below 2 mm Hg.",
+        "level": 0,
+        "members": [
+          14,
+          15
+        ],
+        "refs": [
+          "B7367"
+        ]
+      },
+      {
+        "community": 2,
+        "title": "Apollo 13 Crew's Survival and System Performance",
+        "summary": "The crew made a critical modification at 93 hours, which improved oxygen levels, and maintained a stable carbon dioxide pressure in the LM system.",
+        "level": 0,
+        "members": [
+          12,
+          13
+        ],
+        "refs": [
+          "B7367"
+        ]
+      },
+      {
+        "community": 3,
+        "title": "Community Report on Apollo 13 Engineering",
+        "summary": "The Apollo 13 community engineers developed procedures to use CM LiOH canisters for carbon dioxide removal, which was critical for the mission's success.",
+        "level": 0,
+        "members": [
+          7,
+          8
+        ],
+        "refs": [
+          "B7354"
+        ]
+      },
+      {
+        "community": 4,
+        "title": "Community Report: Apollo 13 Crew's Survival Status",
+        "summary": "The Apollo 13 crew faced significant challenges, with key components failing, and the community's support was crucial for survival.",
+        "level": 0,
+        "members": [
+          16,
+          17,
+          18,
+          19
+        ],
+        "refs": [
+          "A5995"
+        ]
+      },
+      {
+        "community": 5,
+        "title": "Community Report on Apollo 13 Crew Systems",
+        "summary": "The crew's systems were essential for survival, with key components like the CSM and LIOH CANNISTERS playing critical roles during reentry and mission operations.",
+        "level": 0,
+        "members": [
+          9,
+          10,
+          11
+        ],
+        "refs": [
+          "B5328"
+        ]
+      },
+      {
+        "community": 6,
+        "title": "Community Report: Apollo 13 Crew's Survival",
+        "summary": "The Apollo 13 crew faced critical challenges due to the failure of their oxygen supply and the risk of a black hole in the solar system.",
+        "level": 0,
+        "members": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "refs": [
+          "A5934"
+        ]
+      }
+    ],
+    "query": {
+      "question": "How did the crew use tape and a cue card to adapt the carbon dioxide filters?",
+      "answer": "The crew used a roll of the gray tape and a cue card to adapt the carbon dioxide filters. The roll of the gray tape was used to anchor the filters to the spacecraft, while the cue card served as a communication tool to maintain contact with the outside world.",
+      "sources": [
+        "B7367",
+        "A5995",
+        "B7354",
+        "B5328",
+        "A5934"
+      ],
+      "records": {
+        "reports": [
+          "3",
+          "5",
+          "4",
+          "0",
+          "6",
+          "1"
+        ],
+        "relationships": [
+          "7",
+          "3",
+          "5",
+          "6",
+          "8",
+          "11",
+          "12",
+          "1",
+          "4",
+          "10"
+        ],
+        "entities": [
+          "14",
+          "17",
+          "7",
+          "18",
+          "8",
+          "11",
+          "4",
+          "9",
+          "5",
+          "2"
+        ],
+        "sources": [
+          "4",
+          "6",
+          "2",
+          "3",
+          "0"
+        ]
+      }
+    },
+    "lookup": {
+      "question": "At what hour did the crew make the modification to the filters?",
+      "answer": "The crew made the modification at 93 hours.",
+      "sources": [
+        "B7367",
+        "B7354",
+        "B5328",
+        "A5934"
+      ],
+      "records": {
+        "reports": [
+          "0",
+          "2",
+          "5",
+          "3",
+          "6",
+          "1"
+        ],
+        "relationships": [
+          "7",
+          "3",
+          "4",
+          "9",
+          "6",
+          "8",
+          "0",
+          "1",
+          "2",
+          "5",
+          "10"
+        ],
+        "entities": [
+          "12",
+          "14",
+          "7",
+          "6",
+          "11",
+          "5",
+          "4",
+          "9",
+          "0",
+          "13"
+        ],
+        "sources": [
+          "4",
+          "2",
+          "3",
+          "0"
+        ]
+      }
+    },
+    "minimum": 2,
+    "proposals": {
+      "A5934": [
+        {
+          "source": "Houston [CC]",
+          "target": "two command module lithium hydroxide canisters",
+          "description": "two command module lithium hydroxide canisters"
+        },
+        {
+          "source": "Houston [CC]",
+          "target": "roll of the gray tape",
+          "description": "roll of the gray tape"
+        },
+        {
+          "source": "Houston [CC]",
+          "target": "two LCGs",
+          "description": "two LCGs"
+        }
+      ],
+      "A5995": [
+        {
+          "source": "Jack Swigert [CMP]",
+          "target": "cue card",
+          "description": "equipment"
+        },
+        {
+          "source": "Jack Swigert [CMP]",
+          "target": "tape",
+          "description": "materials"
+        },
+        {
+          "source": "Jack Swigert [CMP]",
+          "target": "container",
+          "description": "equipment"
+        }
+      ],
+      "A6017": [
+        {
+          "source": "{  ",
+          "target": "{  ",
+          "description": "{  "
+        },
+        {
+          "source": "{  ",
+          "target": "{  ",
+          "description": "{  "
+        },
+        {
+          "source": "{  ",
+          "target": "{  ",
+          "description": "{  "
+        }
+      ],
+      "A7597": [
+        {
+          "source": "106:50:13",
+          "target": "106:50:13",
+          "description": "Houston [CC] Aquarius, Houston. In regards to the C02 canisters, by the way the PCO2 is reading 1.6 down here now."
+        },
+        {
+          "source": "106:50:52",
+          "target": "106:50:52",
+          "description": "Jack Swigert [CMP] Okay. Copy that. Jack."
+        }
+      ],
+      "B5328": [
+        {
+          "source": "water",
+          "target": "CSM",
+          "description": "used to cool the CSM and LM systems during use"
+        },
+        {
+          "source": "water",
+          "target": "LiOH cannisters",
+          "description": "used to remove carbon dioxide from the spacecraft from the spacecraft cabin atmosphere"
+        },
+        {
+          "source": "LiOH cannisters",
+          "target": "CSM",
+          "description": "were used for use during reentry and the LM batteries were needed for the rest of the mission"
+        }
+      ],
+      "B7354": [
+        {
+          "source": "Mission rules",
+          "target": "LiOH cartridges",
+          "description": "set maximum allowable carbon dioxide partial pressure at 7.5mm Hg."
+        },
+        {
+          "source": "LiOH cartridges",
+          "target": "cabin atmosphere",
+          "description": "normally changed before cabin atmosphere carbon dioxide partial pressure reaches this value."
+        },
+        {
+          "source": "Manned Spacecraft Center engineers",
+          "target": "CM LiOH canisters",
+          "description": "devise and check out a procedure for using the CM LiOH canisters to achieve carbon dioxide removal."
+        }
+      ],
+      "B7367": [
+        {
+          "source": "The crew made the modification at 93 hours",
+          "target": "carbon dioxide partial pressure in the LM",
+          "description": "93 hours, 7.5 mm Hg to 0.1 mm Hg"
+        },
+        {
+          "source": "Mission Control gave the crew further instructions for attaching additional cartridges in series with the first modification",
+          "target": "carbon dioxide partial pressure",
+          "description": "After this addition, the carbon dioxide partial pressure remained below 2 mm Hg"
+        }
+      ]
+    }
+  }
+]

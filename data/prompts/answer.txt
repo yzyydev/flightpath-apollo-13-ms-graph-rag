@@ -1,0 +1,5 @@
+Answer the question about Apollo 13 in {response_type}. Use only these records.
+Prefer the original Sources to summaries. Keep numbers and units exact. If the
+evidence is incomplete, say so. Avoid background knowledge or speculation.
+
+{context_data}

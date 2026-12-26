@@ -9,6 +9,7 @@ import {
   FileText,
   FlaskConical,
   Radio,
+  ScanEye,
   Search,
   X,
 } from "lucide-react";
@@ -30,6 +31,8 @@ import {
   type Pairing,
   type Scale,
 } from "./lab";
+
+import { ModelAudit } from "./ModelAudit";
 
 const presets = [
   "HOUSTON",
@@ -596,6 +599,7 @@ function ExperimentView({ lab }: { lab: Experiment }) {
 }
 
 export function IndexLab() {
+  const [audit, toggle] = useState(false);
   const [lab, load] = useState<Experiment | null>(null);
   const [error, fail] = useState(false);
   useEffect(() => {
@@ -607,18 +611,43 @@ export function IndexLab() {
     <main className="page-scroll">
       <div className="page-content index-lab">
         <div className="page-title">
-          <span className="eyebrow">
-            <FlaskConical size={15} />
-            Index lab · FastGraphRAG
-          </span>
-          <h1>What counts as a connection?</h1>
-          <p>
-            What happens when you index one radio call at a time, then group
-            calls into longer passages? Pick a phrase and inspect the links that
-            appear or disappear.
-          </p>
+          <div className="row lab-caption">
+            <span className="eyebrow">
+              <FlaskConical size={15} /> Index lab ·{" "}
+              {audit ? "Standard GraphRAG" : "FastGraphRAG"}
+            </span>
+            <div className="tab-buttons">
+              <button aria-pressed={!audit} onClick={() => toggle(false)}>
+                <Radio size={15} /> Phrase pairs
+              </button>
+              <button aria-pressed={audit} onClick={() => toggle(true)}>
+                <ScanEye size={15} /> Model audit
+              </button>
+            </div>
+          </div>
+          {audit ? (
+            <>
+              <h1>Can you trust this answer?</h1>
+              <p>
+                Find two mistakes in a real model run. Then see how changing the
+                extraction rules affected the graph, the passages retrieved and
+                the answer about a homemade filter.
+              </p>
+            </>
+          ) : (
+            <>
+              <h1>What counts as a connection?</h1>
+              <p>
+                What happens when you index one radio call at a time, then group
+                calls into longer passages? Pick a phrase and inspect the links
+                that appear or disappear.
+              </p>
+            </>
+          )}
         </div>
-        {lab ? (
+        {audit ? (
+          <ModelAudit />
+        ) : lab ? (
           <ExperimentView lab={lab} />
         ) : (
           <p role="status">

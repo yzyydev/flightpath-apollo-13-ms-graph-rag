@@ -1,0 +1,7 @@
+Extract up to three concrete relationships between items in this Apollo 13 passage.
+Use short noun phrases found in the passage for each source and target. Prefer
+equipment, materials, measurements and actions. Omit timestamps and speaker labels.
+Give each pair a single short sentence that states the relationship. Keep numbers,
+units and qualifiers exactly as written. Do not guess missing information.
+
+{input_text}
