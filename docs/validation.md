@@ -32,6 +32,18 @@ A [paced visit](../scripts/measure-search.mjs) to a fresh local private containe
 
 Two further local checks started four different custom questions at the same time. Each sent a Local search and then compared the remaining three methods. All 32 answers matched the intended question and method. The two batches finished in 1.59 and 1.50 seconds. These were short checks on an initialized worker, separate from the live timings above.
 
+### When a connection stops delivering data
+
+Three Chromium sessions shared a local private container limited to one CPU. An HTTPS proxy on the same machine forwarded the real response headers and then held a connection open in each session. These checks used test credentials and real elapsed time. The proxy logged the interval from forwarding headers until the client closed the connection.
+
+| Viewport and interruption | What happened |
+| --- | --- |
+| 320 × 568 · no guided answer body | **Continue** closed the stalled connection after 2.97 s. The report opened at the highlighted 7.5 mm Hg measurement without a second search. |
+| 390 × 844 · no guided answer body | The browser closed the connection after 22.06 s. **Retry** sent one new Local request. The visitor could inspect the link and open the same report. |
+| 1440 × 900 · only Global and DRIFT arrived during comparison | Local was already available. All three previews appeared within 1.07 s of opening Compare. Local expanded while Basic was still pending. The browser closed the stream after 21.99 s. Retrying Basic made the citation table available. Reopening Compare made no requests. |
+
+The [automated interruption tests](../tests/search.spec.ts) exercise these states with a controlled browser clock. They also cover cancellation before the deadline, switching methods during a request, a mid-character split in the stream and retrying an unavailable archive independently of a search.
+
 ## Reading the graph
 
 The answer to “What was venting into space?” exposed a misleading line. At 1,344 × 1,100 the curve from gas venting to tank 1 crossed the label for tank 2. At other widths the same line passed under the tank 2 symbol. The graph now routes selected links around unrelated nodes. It checks every highlighted curve when placing a name. If space is tight it can measure the text in Inter, wrap it or add a thin line back to its node. The same SVG path is used for the stroke and the click target.
@@ -68,3 +80,9 @@ The browser checks used Chromium, with additional end-to-end sessions in Firefox
 - [Protected deployment checks](implementation.md#password-protected-vercel-deployment) use a private file for credentials. Keep that file outside the repository.
 
 Automated coverage cannot establish how every person will use the app. Mobile dimensions were emulated. The cross-browser checks used Linux engines, and the timing samples are separate from sustained capacity testing.
+
+## Social film
+
+The [82-second demo](social/README.md) uses real results and compresses the waiting time. There are two framings, each with an open-caption version and an alternate version for selectable captions. The checked-in files have open captions.
+
+All four exports decoded to 2,460 frames at 30 fps. No black or frozen intervals were detected. The four AAC streams were identical at −15.8 LUFS integrated and −1.7 dB true peak. Each file passed 15 browser seeks and played through the end. On the alternate edits the browser loaded all 29 English cues and displayed the right caption, or no caption, at every seek. These tests cover the exported MP4s before any social network processes them.
