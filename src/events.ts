@@ -18,7 +18,7 @@ export const events: Event[] = [
     refs: ["B3907", "A1"],
     quote: ["A1", "000:00:02"],
     story:
-      "Three astronauts leave Kennedy Space Center aboard a Saturn V. The second stage loses its center engine early. The other engines burn longer to make up the difference.",
+      "Three astronauts leave Florida on a Saturn V. When one engine cuts out early, the others burn longer.",
     question: "What happened during launch?",
   },
   {
@@ -27,7 +27,7 @@ export const events: Event[] = [
     node: "sivb",
     refs: ["B4523"],
     story:
-      "The third stage restarts. For now, the spacecraft is on a free-return trajectory. Gravity would bring it back around the Moon toward Earth without another large burn.",
+      "The third stage restarts. The new path would carry Apollo 13 around the Moon and back toward Earth.",
     question: "What was the original landing site?",
   },
   {
@@ -37,7 +37,7 @@ export const events: Event[] = [
     refs: ["A823", "A829", "B4490"],
     quote: ["A829", "024:18:32"],
     story:
-      "One consequence of a last-minute crew change is still on Jack Swigert’s mind. He asks for help with a tax extension, to the amusement of Mission Control.",
+      "Jack Swigert joined the crew at the last minute. Midflight, he asks Houston for a tax extension.",
     question: "Why did Swigert ask for a tax extension?",
   },
   {
@@ -46,7 +46,7 @@ export const events: Event[] = [
     node: "return",
     refs: ["B4566"],
     story:
-      "The service module engine fires to put the crew on a better path for the planned landing. Their new route will require another maneuver to get them back to Earth.",
+      "A course change sets up the lunar landing. The crew will need another maneuver to get home.",
     question: "How did they restore the free-return trajectory?",
   },
   {
@@ -55,7 +55,7 @@ export const events: Event[] = [
     node: "gauge",
     refs: ["B4581"],
     story:
-      "During a routine stir, the quantity gauge for oxygen tank 2 jumps from about 82 percent to more than full. The crew has lost a reliable way to see how much is left in that tank.",
+      "Oxygen tank 2’s gauge jumps from 82 percent to more than full. The crew can no longer trust it.",
     question: "What went wrong with the oxygen gauge?",
   },
   {
@@ -65,7 +65,7 @@ export const events: Event[] = [
     refs: ["A2190", "B4621"],
     quote: ["A2190", "055:52:58"],
     story:
-      "Houston asks for another stir of the cryogenic tanks. The electrical record later shows the fans in oxygen tank 2 starting at 055:53:20.",
+      "Houston requests another tank stir. The fans in oxygen tank 2 start at 055:53:20.",
     question: "Why did Houston ask for a tank stir?",
   },
   {
@@ -75,7 +75,7 @@ export const events: Event[] = [
     refs: ["B4621", "B4633", "B5623"],
     approximate: true,
     story:
-      "Nearly all telemetry drops out for 1.8 seconds. The crew hears a bang and a low-voltage warning sounds. Only later will investigators piece together what happened inside the oxygen tank.",
+      "The crew hears a bang. A low-voltage alarm sounds, and nearly all telemetry cuts out for 1.8 seconds.",
     question: "What caused the explosion?",
   },
   {
@@ -85,7 +85,7 @@ export const events: Event[] = [
     refs: ["A2197", "B4621"],
     quote: ["A2197", "055:55:35"],
     story:
-      "Houston asks the crew to repeat the call. Commander Jim Lovell identifies the immediate symptom, a voltage drop on one of the spacecraft’s two main electrical buses.",
+      "Houston asks for a repeat. Jim Lovell reports a voltage drop on one of the two main electrical buses.",
     question: "Who reported the problem?",
   },
   {
@@ -95,7 +95,7 @@ export const events: Event[] = [
     refs: ["A2239", "B4633"],
     quote: ["A2239", "056:09:07"],
     story:
-      "A look through the hatch gives the crew a clue an instrument alone cannot provide. Lovell can see something escaping from the spacecraft.",
+      "Through the hatch, Jim Lovell sees something escaping from the spacecraft.",
     question: "What was venting into space?",
   },
   {
@@ -105,7 +105,7 @@ export const events: Event[] = [
     refs: ["F850", "F3093"],
     quote: ["F850", "056:10:45"],
     story:
-      "On the internal loop the flight director points out that the lunar module is still attached. The priority is to protect the remaining fuel cell and the command module batteries.",
+      "The flight director wants to protect the last working fuel cell and the command module batteries.",
     question: "How did Mission Control help the crew survive?",
   },
   {
@@ -115,7 +115,7 @@ export const events: Event[] = [
     refs: ["F3093"],
     quote: ["F3093", "057:23:11"],
     story:
-      "The lunar module specialist known as TELMU discusses a way to use the lander to get home. Some of the procedures the team needs exist only on the ground.",
+      "Houston considers using the lander as a lifeboat. Some of the instructions are only available on the ground.",
     question: "Why was Aquarius a lifeboat?",
   },
   {
@@ -125,7 +125,7 @@ export const events: Event[] = [
     refs: ["A2543", "B5281"],
     quote: ["A2543", "058:00:18"],
     story:
-      "Fred Haise calls from the lunar module. By 058:40, guidance has been transferred to Aquarius and the command and service module systems are switched off.",
+      "Fred Haise calls from the lander. By 058:40, Aquarius handles guidance and the command and service module systems are off.",
     question: "How did they conserve water?",
   },
   {
@@ -135,7 +135,7 @@ export const events: Event[] = [
     refs: ["B3993", "B7508"],
     approximate: true,
     story:
-      "The lander’s descent engine changes the spacecraft’s speed by 38 feet per second. It puts the crew back on a free-return path, with a projected landing in the Indian Ocean.",
+      "The lander’s engine changes speed by 38 feet per second, restoring a free-return path toward the Indian Ocean.",
     question: "How was the descent engine used?",
   },
   {
@@ -144,7 +144,7 @@ export const events: Event[] = [
     node: "sivb",
     refs: ["B4547"],
     story:
-      "A part of the original science plan succeeds. The discarded third stage hits the lunar surface. A seismometer left by Apollo 12 relays signals that last almost four hours.",
+      "The discarded third stage hits the Moon. A seismometer left by Apollo 12 detects vibrations for nearly four hours.",
     question: "Did Apollo 13 carry out a science experiment?",
   },
   {
@@ -154,7 +154,7 @@ export const events: Event[] = [
     refs: ["B4002", "B7508"],
     approximate: true,
     story:
-      "Two hours after swinging past the Moon, the crew fires the lander’s descent engine again. The burn shortens the return by about nine hours and moves the landing point into the Pacific.",
+      "The crew fires the lander’s engine again, cutting nine hours off the return and moving splashdown to the Pacific.",
     question: "How did the PC+2 burn shorten the trip?",
   },
   {
@@ -164,7 +164,7 @@ export const events: Event[] = [
     refs: ["A5934", "A5995", "A6017"],
     quote: ["A5934", "090:09:17"],
     story:
-      "Carbon dioxide is accumulating in the lander. Houston reads out a shopping list for an adapter to make the command module’s spare filters fit. The crew must build it from what they have.",
+      "Carbon dioxide is building up. Houston lists the materials needed to adapt the command module’s spare filters.",
     question: "How did duct tape save lives?",
   },
   {
@@ -174,7 +174,7 @@ export const events: Event[] = [
     refs: ["B7354", "B7367"],
     approximate: true,
     story:
-      "The new filter adapter brings the partial pressure of carbon dioxide down from 7.5 to about 0.1 mm Hg. Extra cartridges keep it below 2 for the rest of the flight.",
+      "Carbon dioxide pressure falls from 7.5 to about 0.1 mm Hg. Extra cartridges keep it below 2 for the rest of the flight.",
     question: "What was the mailbox made of?",
   },
   {
@@ -184,7 +184,7 @@ export const events: Event[] = [
     refs: ["B7474"],
     approximate: true,
     story:
-      "The crew starts recharging two command module batteries. By hour 128 both are fully charged, leaving a larger margin of safety for the last part of the flight.",
+      "The crew recharges two command module batteries. Both are full by hour 128.",
     question: "How did they recharge the batteries?",
   },
   {
@@ -194,7 +194,7 @@ export const events: Event[] = [
     refs: ["A9795"],
     quote: ["A9795", "132:37:40"],
     story:
-      "As reentry preparations approach, Swigert tells Houston how hard it has been to sleep in the cold spacecraft.",
+      "Swigert tells Houston how hard it is to sleep in the cold spacecraft.",
     question: "Why was it so cold?",
   },
   {
@@ -204,7 +204,7 @@ export const events: Event[] = [
     refs: ["B4032", "A10256"],
     quote: ["A10256", "138:04:46"],
     story:
-      "The crew has jettisoned the service module. Now they can see what the explosion did to it. An entire external panel is missing.",
+      "After releasing the service module, the astronauts see an entire panel missing.",
     question: "What damage did the astronauts photograph?",
   },
   {
@@ -214,7 +214,7 @@ export const events: Event[] = [
     refs: ["B4032", "A10728"],
     quote: ["A10728", "141:30:05"],
     story:
-      "Back inside the command module Odyssey, the crew releases the lander that kept them alive. Houston sends a final thank you.",
+      "Back in Odyssey, the crew releases the lander that kept them alive. Houston sends a final thank you.",
     question: "What happened during reentry?",
   },
   {
@@ -224,7 +224,7 @@ export const events: Event[] = [
     refs: ["B4041", "A10869"],
     quote: ["A10869", "142:54:44"],
     story:
-      "Odyssey lands about three and a half nautical miles from USS Iwo Jima. All three astronauts have survived. The recovery team’s radio confirmation follows seconds after touchdown.",
+      "Odyssey splashes down about 3½ nautical miles from USS Iwo Jima. All three astronauts survive.",
     question: "Where did Apollo 13 splash down?",
   },
 ];

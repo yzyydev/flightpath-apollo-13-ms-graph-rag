@@ -3,18 +3,18 @@ import {
   ArrowUpRight,
   ChevronLeft,
   ChevronRight,
-  Orbit,
+  Activity,
+  List,
   Pause,
   Play,
   Radio,
-  Rocket,
   Sparkles,
   Zap,
 } from "lucide-react";
 import { events } from "./events";
 import { stars } from "./layout";
 import { seconds, speakers, useMission } from "./model";
-import { Citation } from "./ui";
+import { Citation, Modal } from "./ui";
 import { Telemetry } from "./Telemetry";
 import { RadioSearch } from "./RadioSearch";
 
@@ -155,7 +155,16 @@ function RoutePlot({ elapsed }: { elapsed: number }) {
 export function Timeline() {
   const [current, update] = useState(accident);
   const [playing, play] = useState(false);
-  const [radioOpen, setRadioOpen] = useState(false);
+  const [panel, setPanel] = useState<"radio" | "list" | "telemetry" | null>(
+    null,
+  );
+  function openPanel(name: NonNullable<typeof panel>) {
+    play(false);
+    setPanel(name);
+  }
+  function closePanel() {
+    setPanel(null);
+  }
   const { units, select, nodes, ask } = useMission();
   const list = useRef<HTMLDivElement>(null);
   const event = events[current];
@@ -189,7 +198,7 @@ export function Timeline() {
         active.offsetTop - el.clientHeight / 2 + active.offsetHeight / 2,
       );
     }
-  }, [current]);
+  }, [current, panel]);
   useEffect(() => {
     if (!playing) return;
     if (current === last) {
@@ -204,49 +213,37 @@ export function Timeline() {
   }, [current, playing, last]);
   function jump(idx: number) {
     play(false);
+    closePanel();
     update(idx);
   }
   function toggle() {
     if (!playing && current === last) update(0);
     play(!playing);
   }
+  const playLabel = playing
+    ? "Pause"
+    : current === last
+      ? "Replay"
+      : "Play timeline";
   return (
     <main className="page-scroll">
       <div className="page-content time-page">
         <div className="page-title row">
-          <div>
-            <span className="eyebrow">
-              <Orbit size={15} /> Apollo 13 · April 11–17, 1970
-            </span>
-            <h1>Mission timeline</h1>
-          </div>
+          <h1>Mission timeline</h1>
           <div className="page-actions">
             <button
               className="button secondary"
-              onClick={() => {
-                play(false);
-                setRadioOpen(true);
-              }}
+              onClick={() => openPanel("radio")}
+              aria-haspopup="dialog"
             >
-              <Radio size={16} />
-              Radio search
+              <Radio size={16} /> Radio search
             </button>
-            <button className="button secondary" onClick={() => jump(accident)}>
-              <Zap size={15} />
-              Jump to accident
-            </button>
-            <button className="button primary" onClick={toggle}>
-              {playing ? (
-                <>
-                  <Pause size={15} fill="currentColor" />
-                  Pause
-                </>
-              ) : (
-                <>
-                  <Play size={14} fill="currentColor" />
-                  {current === last ? "Replay" : "Play timeline"}
-                </>
-              )}
+            <button
+              className="button secondary"
+              onClick={() => openPanel("telemetry")}
+              aria-haspopup="dialog"
+            >
+              <Activity size={16} /> Telemetry
             </button>
           </div>
         </div>
@@ -277,10 +274,23 @@ export function Timeline() {
             </div>
             <div className="route">
               <RoutePlot elapsed={elapsed} />
-              <small>Illustrative route · approximate position</small>
+              <small>Approximate route</small>
             </div>
           </div>
           <div className="time-scrub">
+            <button
+              className="button primary play-timeline"
+              onClick={toggle}
+              aria-label={playLabel}
+              title={playLabel}
+            >
+              {playing ? (
+                <Pause size={15} fill="currentColor" />
+              ) : (
+                <Play size={14} fill="currentColor" />
+              )}
+              <span>{playLabel}</span>
+            </button>
             <button
               className="icon"
               aria-label="Previous event"
@@ -323,30 +333,22 @@ export function Timeline() {
             </small>
           </div>
         </div>
-        <section className="mission-log surface">
-          <div className="event-list" ref={list} aria-label="Mission events">
-            {events.map((e, i) => (
-              <button
-                key={e.time}
-                onClick={() => jump(i)}
-                aria-current={i === current ? "step" : undefined}
-              >
-                <time>{e.time}</time>
-                <span>{e.title}</span>
-                <ChevronRight size={15} />
-              </button>
-            ))}
+        <div className="mission-log">
+          <div className="event-heading">
+            <h2>{event.title}</h2>
+            <button
+              className="text-button"
+              aria-haspopup="dialog"
+              onClick={() => openPanel("list")}
+            >
+              <List size={16} /> All events
+            </button>
           </div>
           <article
-            key={current}
             className="event-detail"
             aria-live={playing ? "off" : "polite"}
+            aria-label={event.title}
           >
-            <span className="eyebrow">
-              <Rocket size={15} />
-              {phase} · Event {String(current + 1).padStart(2, "0")}
-            </span>
-            <h2>{event.title}</h2>
             <p>
               {event.story}{" "}
               {event.refs.map((r) => (
@@ -360,7 +362,11 @@ export function Timeline() {
                   {speakers[quote[1]] ?? quote[1]} · {quote[0]}
                 </div>
                 <p>
-                  “{quote[2]}” <Citation uid={event.quote![0]} />
+                  “
+                  {quote[2].length > 165
+                    ? quote[2].slice(0, 165).replace(/\s+\S*$/, "") + "…"
+                    : quote[2]}
+                  ” <Citation uid={event.quote![0]} />
                 </p>
               </blockquote>
             )}
@@ -381,11 +387,50 @@ export function Timeline() {
               </button>
             </div>
           </article>
-        </section>
-        <Telemetry />
+        </div>
       </div>
-      {radioOpen && (
-        <RadioSearch initialTime={elapsed} close={() => setRadioOpen(false)} />
+      {panel === "radio" && (
+        <RadioSearch initialTime={elapsed} close={closePanel} />
+      )}
+      {panel === "list" && (
+        <Modal
+          title="Mission events"
+          className="event-picker"
+          onClose={closePanel}
+        >
+          <div className="event-list" ref={list}>
+            {events.map((e, i) => (
+              <button
+                key={e.time}
+                onClick={() => jump(i)}
+                aria-current={i === current ? "step" : undefined}
+              >
+                <time>{e.time}</time>
+                <span>{e.title}</span>
+                <ChevronRight size={15} />
+              </button>
+            ))}
+          </div>
+          {current !== accident && (
+            <div className="dialog-actions">
+              <button
+                className="button secondary"
+                onClick={() => jump(accident)}
+              >
+                <Zap size={15} /> Jump to accident
+              </button>
+            </div>
+          )}
+        </Modal>
+      )}
+      {panel === "telemetry" && (
+        <Modal
+          title="Accident telemetry"
+          className="telemetry-dialog"
+          onClose={closePanel}
+        >
+          <Telemetry />
+        </Modal>
       )}
     </main>
   );

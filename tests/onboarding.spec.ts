@@ -44,11 +44,8 @@ test("a cold visit teaches through real records before loading the graph", async
   });
   await page.goto("/");
   await expect(title(page)).toHaveText("Apollo 13");
-  await expect(page.locator(".mission-stats dd")).toHaveText([
-    archive.length.toLocaleString("en-US"),
-    String(graph.nodes.length),
-    String(graph.edges.length),
-  ]);
+  await expect(page.locator(".launch-copy p")).toHaveCount(1);
+  await expect(page.locator(".launch-copy dl")).toHaveCount(0);
   await expect(button(page, "Start exploring")).toBeInViewport({ ratio: 1 });
   await button(page, "Start exploring").click();
   await expect(title(page)).toBeFocused();
@@ -70,14 +67,16 @@ test("a cold visit teaches through real records before loading the graph", async
   await expect(title(page)).toHaveText("Inside Apollo 13");
   await button(page, "Next").click();
   await expect(page).toHaveURL(/#intro\/3$/);
-  const proof = button(page, "Citation 1, Review Board report");
+  const proof = button(page, "1 Open source");
   await proof.focus();
   await page.keyboard.press("Enter");
-  await expect(proof).toHaveAttribute("aria-expanded", "true");
+  const hide = button(page, "1 Hide source");
+  await expect(hide).toBeFocused();
+  await expect(hide).toHaveAttribute("aria-expanded", "true");
   expect(normalize(source("B7367").text!)).toContain(
     normalize(await page.locator("#sample-report blockquote").innerText()),
   );
-  await button(page, "Hide source").click();
+  await hide.click();
   await expect(page.locator("#sample-report")).toBeHidden();
   expect(heavy).toEqual([]);
   await button(page, "Open Explorer").click();
@@ -91,6 +90,13 @@ test("a cold visit teaches through real records before loading the graph", async
   await button(page, "Open Explorer").click();
   await expect(title(page)).toHaveText("Ask the graph");
   await link(page, "How it works").click();
+  await button(page, "About").click();
+  await expect(page.locator(".guide-stats dd")).toHaveText([
+    archive.length.toLocaleString("en-US"),
+    String(graph.nodes.length),
+    String(graph.edges.length),
+    String(graph.groups.length),
+  ]);
   await button(page, "Replay introduction").click();
   await expect(page).toHaveURL(/#intro$/);
   await button(page, "Skip intro").click();
@@ -161,6 +167,42 @@ test("a fresh timeline visitor can carry a question through the introduction", a
   await link(page, "Overview").click();
   await button(page, "Open Explorer").click();
   await expect(page.locator(".question")).toContainText("splash down");
+});
+
+test("the charts and model exercises only download when opened", async ({
+  page,
+}) => {
+  const requested = new Set<string>();
+  page.on("request", (req) => {
+    const path = new URL(req.url()).pathname;
+    if (path.endsWith(".json")) requested.add(path);
+  });
+
+  await page.goto("/#timeline");
+  await expect(page.locator(".flight-clock")).toBeVisible();
+  expect(requested.has("/telemetry.json")).toBe(false);
+  await button(page, "Telemetry").click();
+  await expect(page.getByLabel("Telemetry sample")).toBeVisible();
+  expect(requested.has("/telemetry.json")).toBe(true);
+  await page.keyboard.press("Escape");
+
+  await link(page, "How it works").click();
+  await expect(page.locator(".radio-example")).toBeVisible();
+  expect(requested.has("/evaluation.json")).toBe(false);
+  await button(page, "Evaluation").click();
+  await expect(page.locator(".scorecard")).toBeVisible();
+  expect(requested.has("/evaluation.json")).toBe(true);
+
+  await link(page, "Index lab").click();
+  await expect(page.locator(".lab-plot")).toBeVisible();
+  expect(requested.has("/model-study.json")).toBe(false);
+  await button(page, "Model audit").click();
+  await expect(page.locator(".fact-check")).toBeVisible();
+  expect(requested.has("/model-study.json")).toBe(true);
+  expect(requested.has("/model-methods.json")).toBe(false);
+  await button(page, "Search replay").click();
+  await expect(page.locator(".recorded")).toBeVisible();
+  expect(requested.has("/model-methods.json")).toBe(true);
 });
 
 test("an interrupted graph load can be retried without repeating onboarding", async ({
@@ -313,7 +355,7 @@ test("home, the spacecraft, video and all introduction steps pass automated acce
   await button(page, "Next").click();
   await audit(page);
   await button(page, "Next").click();
-  await button(page, "Try opening citation 1").click();
+  await button(page, "1 Open source").click();
   await audit(page);
 });
 
@@ -444,7 +486,7 @@ test("the overview, introductory steps and graph controls reflow at small and in
   for (const [width, height] of screens) {
     await page.setViewportSize({ width, height });
     await page.goto("/");
-    await check("header button,header a,.launch button,.mission-stats div");
+    await check("header button,header a,.launch button");
     if (height >= 650)
       await expect(button(page, "Start exploring")).toBeInViewport({
         ratio: 1,
@@ -453,6 +495,7 @@ test("the overview, introductory steps and graph controls reflow at small and in
   for (const step of ["intro", "intro/2", "intro/3"]) {
     await page.goto("/#" + step);
     await expect(title(page)).toBeVisible();
+    await expect(page.locator(".intro-copy p")).toHaveCount(1);
     for (const [width, height] of screens) {
       await page.setViewportSize({ width, height });
       await check("header button,header a,.onboarding button,.onboarding a");

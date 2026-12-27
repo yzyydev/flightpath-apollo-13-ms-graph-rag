@@ -706,6 +706,10 @@ export function GraphMap({
     h: diameter,
     w: diameter,
   }));
+  // Introduce secondary labels as people zoom in. A selected answer keeps
+  // its evidence readable even at zoom levels that show the entire graph.
+  const minimumLabelPriority =
+    cam.k > 1.42 ? 0 : cam.k > 1.12 ? 2 : small ? 5 : 4;
   const priority = (n: Node) =>
     Number(n.id === subject) * 25 +
     Number(neighborhood.strong.has(n.id)) * 10 +
@@ -886,14 +890,13 @@ export function GraphMap({
         labels.add(id);
         continue;
       }
-      if (!showLabels) continue;
-      if (priority(node) < (cam.k > 1.42 ? 0 : small ? 3 : 1)) continue;
+      if (!showLabels || active || priority(node) < minimumLabelPriority)
+        continue;
       if (
         (label.x - label.w / 2) * cam.k + cam.x < 1 ||
         (label.x + label.w / 2) * cam.k + cam.x > w - 2
       )
         continue;
-      if (cam.k < 0.82 && priority(node) < 4) continue;
       if (
         obstacles.some((frame) => overlaps(frame, label)) ||
         taken.some((other) => overlaps(other, label))
@@ -929,7 +932,7 @@ export function GraphMap({
             lit,
             color: lit ? "#fff" : "#aaa",
             number: marker ? citationIds.indexOf(s.id) + 1 : 0,
-            opacity: lit ? 1 : active ? 0.12 : cam.k > 1.3 ? 0.8 : 0.51,
+            opacity: lit ? 1 : active ? 0.12 : cam.k > 1.3 ? 0.8 : 0.42,
             d: lineBetween(a, p, ((i % 3) - 1) * 0.067),
           },
         ];
@@ -1088,7 +1091,7 @@ export function GraphMap({
                     ? on
                       ? 1
                       : 0.055
-                    : (long ? 0.15 : 0.28) + e.weight * 0.011;
+                    : (long ? 0.1 : 0.22) + e.weight * 0.009;
                   const d = lineBetween(
                     a,
                     b,

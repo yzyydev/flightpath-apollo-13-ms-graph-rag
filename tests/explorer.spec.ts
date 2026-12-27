@@ -262,6 +262,11 @@ test.describe("interactive explorer", () => {
     await button(page, "Next").click();
     await expect(source.locator(".ref-code")).toHaveText("B7367");
     await page.keyboard.press("Escape");
+    const sourceList = page.locator(".answer-sources");
+    await expect(sourceList.locator(".source-list")).toBeHidden();
+    await sourceList.locator("summary").click();
+    await expect(sourceList.locator(".source-list button")).toHaveCount(7);
+    await sourceList.locator("summary").click();
     await button(page, "How this answer was found").click();
     await expect(page.locator(".trace-content")).toContainText("Neighborhood");
     await button(page, "New question").click();
@@ -286,9 +291,8 @@ test.describe("interactive explorer", () => {
     await button(page, "Compare methods").click();
     await expect(page.locator(".compare-grid .answers")).toHaveCount(4);
     expect([...seen].sort()).toEqual(["basic", "drift", "global", "local"]);
-    const article = page
-      .locator(".compare-grid article")
-      .filter({ hasText: "DRIFT" });
+    const article = page.getByRole("article", { name: "DRIFT" });
+    await button(page, "DRIFT search result").click();
     await article.getByText("How this answer was found").click();
     await expect(article).toContainText("DRIFT follow-ups");
     await expect(article).toContainText("Primer");
@@ -373,6 +377,16 @@ test("timeline navigation, playback, telemetry and question handoff", async ({
 }) => {
   await page.goto("/#timeline");
   await expect(page.locator(".flight-clock")).toContainText("055:54:54");
+  await expect(page.locator(".event-list, .telemetry")).toHaveCount(0);
+  const allEvents = button(page, "All events");
+  await allEvents.click();
+  await expect(page.locator(".event-list button")).toHaveCount(events.length);
+  await expect(page.locator(".event-list [aria-current]")).toBeInViewport();
+  await page.locator(".event-list button").first().click();
+  await expect(page.locator(".flight-clock")).toContainText("000:00:00");
+  await expect(allEvents).toBeFocused();
+  await allEvents.click();
+  await button(page, "Jump to accident").click();
   await button(page, "Next event").click();
   await expect(page.locator(".event-detail blockquote")).toContainText(
     "MAIN B BUS UNDERVOLT",
@@ -381,11 +395,19 @@ test("timeline navigation, playback, telemetry and question handoff", async ({
   await button(page, "Pause").click();
   await page.getByLabel("Mission event", { exact: true }).press("End");
   await expect(page.locator(".flight-clock")).toContainText("142:54:41");
+  await button(page, "Telemetry").click();
   await button(page, "Main buses").click();
   await expect(page.locator(".sample-row")).toContainText("Bus B");
   await button(page, "Fuel cells").click();
   await page.getByLabel("Telemetry sample").press("Home");
   await expect(page.locator(".sample-row")).toContainText("Cell 3");
+  await audit(page);
+  await page.locator(".telemetry .citation").click();
+  await expect(page.locator(".reader .ref-code")).toHaveText("A2197");
+  await page.keyboard.press("Escape");
+  await expect(page.locator(".telemetry .citation")).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(button(page, "Telemetry")).toBeFocused();
   await button(page, "Where did Apollo 13 splash down?").click();
   await expect(page.locator(".answers")).toContainText("Pacific");
 });
@@ -395,6 +417,15 @@ test("archive supports exact time, phrase, link, speaker and section filters", a
 }) => {
   await page.goto("/#archive");
   await expect(page.getByRole("status")).toContainText("2,545");
+  await expect(page.locator(".quick-links button")).toHaveCount(4);
+  await expect(page.locator(".result-table")).toHaveCount(0);
+  await page.locator(".quick-links button").first().click();
+  await expect(page.locator(".reader .ref-code")).toHaveText("A2197");
+  await page.keyboard.press("Escape");
+  await button(page, "Browse all 2,545 passages").click();
+  await expect(page.locator(".result-table>button")).toHaveCount(8);
+  await button(page, "Selected moments").click();
+  await expect(page.locator(".quick-links")).toBeVisible();
   const search = page.getByLabel("Search passages");
   await search.fill("055:55:35");
   await expect(page.locator(".result-table>button")).toHaveCount(1);
@@ -402,6 +433,8 @@ test("archive supports exact time, phrase, link, speaker and section filters", a
   await expect(page.locator(".reader mark")).toHaveText("055:55:35");
   await page.keyboard.press("Escape");
   await search.fill("we’ve had a problem");
+  await expect(page.getByLabel("Speaker", { exact: true })).toBeHidden();
+  await button(page, "Filters").click();
   await page.getByLabel("Speaker", { exact: true }).selectOption("CDR");
   await button(page, "Cited in graph").click();
   await expect(page.locator(".result-table")).toContainText("Jim Lovell");
@@ -421,7 +454,14 @@ test("walkthrough connects a real graph edge to a passage", async ({
 }) => {
   await page.goto("/#guide");
   await expect(page.locator(".radio-example mark")).toHaveText("gray tape");
-  await page.locator(".lesson-tabs").getByText("Connections").click();
+  await expect(
+    page.locator(".method-guide, .guide-faq, .scorecard"),
+  ).toHaveCount(0);
+  const passage = page.locator(".radio-example p");
+  expect(byId.get("A5934")!.rows![0][2]).toContain(
+    (await passage.innerText()).replace(/…$/, ""),
+  );
+  await button(page, "Connections").click();
   await page.locator(".link-example button").first().click();
   await expect(page.locator(".rail")).toContainText("R113");
   await page.locator(".source-list button").first().click();
@@ -452,6 +492,95 @@ test.describe("touchscreen", () => {
     viewport: { width: 375, height: 812 },
     isMobile: true,
     hasTouch: true,
+  });
+  test("a phone can read a phrase pair and return to it", async ({ page }) => {
+    await page.goto("/#lab");
+    const chosen = page.locator(".pair-plot button").filter({ hasText: "Jim" });
+    await chosen.tap();
+    const back = button(page, "Back to phrases");
+    await expect(back).toBeFocused();
+    await expect(page.locator(".pair-name h2")).toContainText("Houston + Jim");
+    await expect(page.locator(".call-sample")).toBeInViewport({ ratio: 1 });
+    await button(page, "Read the full passage").tap();
+    await expect(page.locator(".reader .ref-code")).toHaveText("A49");
+    await button(page, "Close dialog").tap();
+    await back.tap();
+    await expect(chosen).toBeFocused();
+    await expect(chosen).toBeInViewport({ ratio: 1 });
+    await expect(chosen).toHaveAttribute("aria-pressed", "true");
+  });
+  test("a narrow phone keeps the guide's active step clear of the header", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 320, height: 568 });
+    await page.goto("/#guide");
+    const label = page.locator(".lesson-info .micro");
+    const header = page.locator(".topbar");
+    for (const [action, step] of [
+      ["Connections", "2"],
+      ["Communities", "3"],
+      ["Retrieval", "4"],
+      ["Previous step", "3"],
+    ]) {
+      await page
+        .locator(".lesson-stage > .event-actions")
+        .getByRole("button", { name: action, exact: true })
+        .tap();
+      await expect(label).toContainText("Step " + step);
+      const bottom = await header.evaluate(
+        (el) => el.getBoundingClientRect().bottom,
+      );
+      await expect
+        .poll(() => label.evaluate((el) => el.getBoundingClientRect().top))
+        .toBeGreaterThanOrEqual(bottom);
+      await expect(page.locator(".lesson-info h2")).toBeInViewport({
+        ratio: 1,
+      });
+    }
+  });
+  test("reverse tabbing on a short screen keeps controls above the fold and below navigation", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 320, height: 568 });
+    async function tabBack() {
+      await page.keyboard.press("Shift+Tab");
+      await expect
+        .poll(() =>
+          page.evaluate(() => {
+            const target = document.activeElement;
+            if (!target?.closest("main")) return false;
+            const box = target.getBoundingClientRect();
+            const center = document.elementFromPoint(
+              box.x + box.width / 2,
+              box.y + box.height / 2,
+            );
+            return target.contains(center);
+          }),
+        )
+        .toBe(true);
+    }
+
+    await page.goto("/#guide");
+    for (const step of ["Connections", "Communities", "Retrieval"])
+      await button(page, step).tap();
+    await button(page, "Compare methods").focus();
+    await tabBack();
+    await expect(button(page, "About")).toBeFocused();
+
+    await page.goto("/#explorer");
+    await button(page, tape).tap();
+    await expect(page.locator(".answers")).toBeVisible();
+    await page.getByLabel("Ask about Apollo 13").focus();
+    const start = button(page, "New question");
+    for (
+      let i = 0;
+      i < 30 && !(await start.evaluate((el) => el === document.activeElement));
+      i++
+    )
+      await tabBack();
+    await expect(start).toBeFocused();
+    await start.tap();
+    await expect(page.locator(".graph-stage")).toBeInViewport({ ratio: 1 });
   });
   test("phone layout exposes controls, communities, answers and sources", async ({
     page,
@@ -512,10 +641,56 @@ test("the inspector exports real retrieved IDs and navigates to their evidence",
   await expect(page.locator(".link-description")).toContainText("7.5");
   await button(page, "Back to answer").click();
   await button(page, "Compare methods").click();
+  await expect(page.locator(".compare-grid .answers")).toHaveCount(4);
+  await expect(page.locator(".comparison-full")).toHaveCount(0);
+  const global = button(page, "Global search result");
+  await expect(global).toHaveAccessibleDescription(
+    "Same answer and sources as Local.",
+  );
+  await expect(
+    button(page, "Basic search result"),
+  ).not.toHaveAccessibleDescription(/Same answer/);
+  await global.click();
+  const expanded = page.locator(".comparison-full");
+  await expect(expanded).toContainText("7.5");
+  await audit(page);
+  await expanded.getByRole("button", { name: /^Open source B7367/ }).click();
+  await expect(page.locator(".reader .ref-code")).toHaveText("B7367");
+  await page.keyboard.press("Escape");
+  await expect(
+    expanded.getByRole("button", { name: /^Open source B7367/ }),
+  ).toBeFocused();
+  await global.click();
   await page.getByText("Compare citations").click();
   await expect(
     page.locator(".overlap tr").filter({ hasText: "B7367" }).getByText("Cited"),
   ).toHaveCount(3);
+});
+
+test("comparison keeps answers separate if only a citation changes", async ({
+  page,
+}) => {
+  await page.goto("/#explorer");
+  await ask(page, tape);
+  await page.route("**/api/ask", async (route) => {
+    if (route.request().postDataJSON().mode !== "global")
+      return route.continue();
+    const response = await route.fetch();
+    const answer: Answer = await response.json();
+    answer.blocks.at(-1)!.refs.push("B4490");
+    await route.fulfill({ response, json: answer });
+  });
+  await button(page, "Compare methods").click();
+  await expect(page.locator(".compare-grid .answers")).toHaveCount(4);
+  await expect(
+    button(page, "Global search result"),
+  ).toHaveAccessibleDescription(/mailbox/);
+  await button(page, "Global search result").click();
+  await expect(
+    page
+      .locator(".comparison-full")
+      .getByRole("button", { name: /^Open source B4490/ }),
+  ).toBeVisible();
 });
 
 test("Index lab compares FastGraphRAG units and opens matching radio turns", async ({
@@ -523,6 +698,12 @@ test("Index lab compares FastGraphRAG units and opens matching radio turns", asy
 }) => {
   await page.goto("/#lab");
   await expect(page.locator(".lab-plot h2")).toHaveText("Houston");
+  await expect(page.locator(".pair-plot button")).toHaveCount(5);
+  const notes = page.getByText("How FastGraphRAG built these indexes");
+  await expect(page.locator(".lab-notes")).toBeHidden();
+  await notes.click();
+  await expect(page.locator(".lab-notes")).toContainText("82,358");
+  await notes.click();
   await page.locator(".pair-plot button").filter({ hasText: "Roger" }).click();
   await expect(page.locator(".pair-takeaway")).toContainText("acknowledges");
   await expect(page.locator(".pair-detail .tab-buttons button")).toHaveText([
@@ -537,11 +718,17 @@ test("Index lab compares FastGraphRAG units and opens matching radio turns", asy
     "3,409 linked phrases",
   );
   const links = page.getByLabel("Filter linked phrases");
+  await expect(links).toBeHidden();
+  await button(page, "Find a linked phrase").click();
+  await expect(links).toBeFocused();
   await links.fill("zero-match-zzzz");
   await expect(page.locator(".pair-detail")).toHaveCount(0);
   await links.fill("aquarius");
   await expect(page.locator(".pair-name h2")).toContainText("Aquarius");
   await button(page, "Clear phrase filter").click();
+  await expect(links).toBeFocused();
+  await links.press("Escape");
+  await expect(button(page, "Find a linked phrase")).toBeFocused();
   await page.locator(".lab-plot .control").click();
   await expect(page.locator(".pair-takeaway strong")).toHaveText(
     "Only in grouped passages",
@@ -564,6 +751,7 @@ test("coverage chart exposes reference targets and reruns the chosen example", a
   page,
 }) => {
   await page.goto("/#guide");
+  await button(page, "Evaluation").click();
   const panel = page.locator(".scorecard");
   await expect(panel.locator(".metric")).toHaveCount(4);
   const field = panel.getByLabel("Reference questions");
@@ -594,6 +782,12 @@ test("Model audit checks a report against its source and follows evidence into l
   await page.goto("/#lab");
   await button(page, "Model audit").click();
   const quiz = page.locator(".fact-check");
+  await expect(quiz.locator(".record-quote p")).toContainText(
+    "additional cartridges",
+  );
+  expect(byId.get("B7367")!.text).toContain(
+    (await quiz.locator(".record-quote p").innerText()).replaceAll("…", ""),
+  );
   const check = button(page, "Check answer");
   await expect(check).toBeDisabled();
   await button(page, "below").click();
@@ -613,11 +807,16 @@ test("Model audit checks a report against its source and follows evidence into l
   );
   await page.keyboard.press("Escape");
   const cards = page.locator(".run-cards");
+  await expect(cards).toHaveCount(0);
+  await button(page, "Compare two runs").click();
+  await expect(quiz).toBeHidden();
   await expect(cards.locator("mark")).toHaveText([
     "carriages",
     "communication tool",
   ]);
   const diff = page.locator(".source-diff");
+  await expect(diff).toBeHidden();
+  await page.getByText("Trace a passage into the graph").click();
   await expect(diff.locator(".proposal")).toHaveCount(3);
   await expect(diff.locator(".diff-grid")).toContainText("Passage retrieved");
   await button(page, "A6017").click();
@@ -647,6 +846,12 @@ test("Model audit checks a report against its source and follows evidence into l
     ),
   ).toBe(true);
   await audit(page);
+  await button(page, "Back to source check").click();
+  await expect(button(page, "Compare two runs")).toBeFocused();
+  await expect(quiz.getByRole("status")).toContainText(
+    "You caught both changes",
+  );
+  await button(page, "Compare two runs").click();
   await button(page, "See reviewed answer").click();
   await expect(page.locator(".answers")).toContainText("arch");
   await expect(page.locator(".answers")).not.toContainText(
@@ -819,6 +1024,11 @@ test("radio search changes the native context at the exact second of Lovell’s 
   await expect(dialog.locator(".radio-method")).toContainText(
     "8 later lines from 2 passages",
   );
+  const method = dialog.locator(".radio-method details");
+  await expect(method.locator("p").first()).toBeHidden();
+  await method.locator("summary").click();
+  await expect(method.getByText(/cosine similarity/)).toBeVisible();
+  await method.locator("summary").click();
   await results.first().locator("summary").click();
   await expect(results.first().locator(".turn time")).toHaveText([
     "055:55:19",
@@ -994,6 +1204,8 @@ test("Search replay matches all 12 recorded calls and links to the readback", as
   await expect(original).toBeFocused();
   await page.keyboard.press("Escape");
   await expect(button(page, "All four answers")).toBeFocused();
+  await expect(page.locator(".recorded .call-viewer")).toBeHidden();
+  await page.getByText("Inspect model calls", { exact: true }).click();
   let calls = 0;
   for (const [i, t] of traces.entries()) {
     const item = chooser.nth(i);
@@ -1050,6 +1262,8 @@ test("Search replay reconstructs all four Local prompts byte for byte on a phone
     "Couldn’t load the saved calls",
   );
   await button(page, "Retry").click();
+  await expect(page.locator(".variants")).toBeHidden();
+  await page.getByText("Compare prompts", { exact: true }).click();
   await expect(page.locator(".variants")).toBeVisible();
   await expect(page.locator(".readback")).toContainText("form an arch");
   expect(variants).toHaveLength(4);

@@ -1,14 +1,12 @@
 import { useMemo, useRef, useState } from "react";
 import {
+  ArrowRight,
   ArrowUpRight,
   ChevronLeft,
   ChevronRight,
   Download,
-  FileText,
-  Headphones,
-  Library,
+  SlidersHorizontal,
   Link2,
-  Radio,
   Search,
   X,
 } from "lucide-react";
@@ -26,14 +24,13 @@ import {
 import { Marked, Modal } from "./ui";
 
 const collections = ["A", "F", "B"] as const;
-const icons = { A: Radio, F: Headphones, B: FileText };
 const examples = [
-  ["A2197", "The call"],
-  ["F850", "Keep cool"],
-  ["A5934", "Gray tape"],
-  ["B7367", "The result"],
+  ["A2197", "The first warning"],
+  ["F850", "“Let’s everybody keep cool”"],
+  ["A5934", "Houston asks for gray tape"],
+  ["B7367", "Did the filter work?"],
 ];
-const perPage = 12;
+const perPage = 8;
 function excerpt(p: Passage, term: string, filter: string) {
   if (p.text) {
     if (filter && p.section !== filter) return;
@@ -81,6 +78,10 @@ export function ArchivePage({ initialTerm = "" }: { initialTerm?: string }) {
   const [cited, only] = useState(false);
   const [page, go] = useState(0);
   const [details, show] = useState(false);
+  const [filters, setFilters] = useState(false);
+  const [browse, setBrowse] = useState(false);
+  const filtersButton = useRef<HTMLButtonElement>(null);
+  const searchField = useRef<HTMLInputElement>(null);
   const section = useRef<HTMLElement>(null);
   const refs = useMemo(
     () => new Set(graph.edges.flatMap((e) => e.refs)),
@@ -108,7 +109,11 @@ export function ArchivePage({ initialTerm = "" }: { initialTerm?: string }) {
     );
   }, [archive, kind]);
   const term = normalized(search.trim());
+  const filterCount = [filter, kind, cited].filter(Boolean).length;
+  const filtered = Boolean(term || filterCount);
+  const suggested = !browse && !filtered && archive.length > 0;
   const found = useMemo(() => {
+    if (suggested) return [];
     const all = [];
     for (const p of archive) {
       if ((kind && kind !== book(p.id)) || (cited && !refs.has(p.id))) continue;
@@ -116,8 +121,10 @@ export function ArchivePage({ initialTerm = "" }: { initialTerm?: string }) {
       if (match) all.push(match);
     }
     return all;
-  }, [term, kind, filter, cited, archive, refs]);
+  }, [suggested, term, kind, filter, cited, archive, refs]);
   function reset() {
+    setBrowse(true);
+    filtersButton.current?.focus();
     change("");
     pick("");
     narrow("");
@@ -156,46 +163,10 @@ export function ArchivePage({ initialTerm = "" }: { initialTerm?: string }) {
     <main className="page-scroll">
       <div className="page-content archive-page">
         <div className="page-title row">
-          <div>
-            <span className="eyebrow">
-              <Library size={15} /> Apollo 13 · Evidence
-            </span>
-            <h1>Source archive</h1>
-            <p>
-              Read the calls as they happened, then check what NASA’s
-              investigators found.
-            </p>
-          </div>
-          <button className="button secondary" onClick={() => show(true)}>
+          <h1>Source archive</h1>
+          <button className="text-button" onClick={() => show(true)}>
             About the records <ArrowUpRight size={15} />
           </button>
-        </div>
-        <div className="collections" aria-label="Filter by collection">
-          {collections.map((key) => {
-            const Icon = icons[key];
-            const source = sources[key];
-            return (
-              <button
-                key={key}
-                className={"surface collection " + key}
-                aria-pressed={kind === key}
-                onClick={() => {
-                  pick(kind === key ? "" : key);
-                  narrow("");
-                  go(0);
-                }}
-              >
-                <span className="row">
-                  <Icon size={20} />
-                  <small>
-                    {collectionsById[key].toLocaleString("en-US")} passages
-                  </small>
-                </span>
-                <strong>{source.name}</strong>
-                <span>{source.detail}</span>
-              </button>
-            );
-          })}
         </div>
         <section className="archive-results" ref={section}>
           <div className="archive-tools">
@@ -203,9 +174,14 @@ export function ArchivePage({ initialTerm = "" }: { initialTerm?: string }) {
               <Search size={18} />
               <input
                 aria-label="Search passages"
+                ref={searchField}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" && !e.nativeEvent.isComposing)
+                    setBrowse(true);
+                }}
                 type="text"
                 maxLength={150}
-                placeholder="Find a phrase, mission time or passage ID…"
+                placeholder="Phrase, time or ID"
                 value={search}
                 onChange={(e) => {
                   go(0);
@@ -219,119 +195,182 @@ export function ArchivePage({ initialTerm = "" }: { initialTerm?: string }) {
                   onClick={() => {
                     go(0);
                     change("");
+                    searchField.current?.focus();
                   }}
                 >
                   <X size={16} />
                 </button>
               )}
             </div>
-            <select
-              aria-label={kind === "B" ? "Report section" : "Speaker"}
-              value={filter}
-              onChange={(e) => {
-                narrow(e.target.value);
-                go(0);
-              }}
-            >
-              <option value="">
-                {kind === "B" ? "All sections" : "All speakers"}
-              </option>
-              {options.map((key) => (
-                <option key={key} value={key}>
-                  {speakers[key] && speakers[key] !== key
-                    ? speakers[key] + " · " + key
-                    : key}
-                </option>
-              ))}
-            </select>
             <button
-              className="only-cited"
-              aria-pressed={cited}
-              onClick={() => {
-                only(!cited);
-                go(0);
-              }}
+              type="button"
+              ref={filtersButton}
+              className="button secondary filter-toggle"
+              aria-expanded={filters}
+              aria-controls="archive-filters"
+              onClick={() => setFilters(!filters)}
             >
-              <Link2 size={16} />
-              Cited in graph
+              <SlidersHorizontal size={16} /> Filters
+              {filterCount > 0 && " (" + filterCount + ")"}
             </button>
           </div>
-          <div className="results-meta row">
-            <span role="status">
-              {found.length.toLocaleString("en-US")}{" "}
-              {found.length === 1 ? "passage" : "passages"}
-              {(term || filter || kind || cited) && (
-                <button className="text-button" onClick={reset}>
-                  Clear filters
-                </button>
-              )}
-            </span>
-            {pages > 1 && pagination}
+          <div id="archive-filters" hidden={!filters}>
+            <div className="archive-tools">
+              <div
+                className="tab-buttons collections"
+                role="group"
+                aria-label="Filter by collection"
+              >
+                {(["", ...collections] as const).map((key) => (
+                  <button
+                    key={key}
+                    className={"collection " + key}
+                    aria-pressed={kind === key}
+                    onClick={() => {
+                      pick(key);
+                      narrow("");
+                      go(0);
+                    }}
+                  >
+                    {key ? sources[key].label : "All"}
+                  </button>
+                ))}
+              </div>
+              <select
+                aria-label={kind === "B" ? "Report section" : "Speaker"}
+                value={filter}
+                onChange={(e) => {
+                  narrow(e.target.value);
+                  go(0);
+                }}
+              >
+                <option value="">
+                  {kind === "B" ? "All sections" : "All speakers"}
+                </option>
+                {options.map((key) => (
+                  <option key={key} value={key}>
+                    {speakers[key] && speakers[key] !== key
+                      ? speakers[key] + " · " + key
+                      : key}
+                  </option>
+                ))}
+              </select>
+              <button
+                className="only-cited"
+                aria-pressed={cited}
+                onClick={() => {
+                  only(!cited);
+                  go(0);
+                }}
+              >
+                <Link2 size={16} />
+                Cited in graph
+              </button>
+            </div>
           </div>
-          {found.length > 0 ? (
-            <div className="surface result-table">
-              {found
-                .slice(page * perPage, (page + 1) * perPage)
-                .map(({ id, where, value }) => (
-                  <button key={id} onClick={() => openSource(id, term)}>
+          {suggested ? (
+            <section className="quick-reads">
+              <h2 className="eyebrow">Selected moments</h2>
+              <div className="quick-links">
+                {examples.map(([id, label]) => (
+                  <button key={id} onClick={() => openSource(id)}>
                     <span className={"ref-code " + book(id)}>{id}</span>
-                    <span className="result-detail">
-                      <span>
-                        <b>{sources[book(id)].label}</b>
-                        <span>
-                          <Marked s={where} term={term} />
-                        </span>
-                        {refs.has(id) && (
-                          <Link2 size={13} aria-label="Cited in graph" />
-                        )}
-                      </span>
-                      <span>
-                        <Marked s={value} term={term} />
-                      </span>
-                    </span>
+                    <span>{label}</span>
+                    <small>{units[id] && locationOf(units[id])}</small>
                     <ArrowUpRight size={16} />
                   </button>
                 ))}
-            </div>
+              </div>
+              <span role="status">
+                <button
+                  className="text-button"
+                  onClick={() => {
+                    setBrowse(true);
+                    filtersButton.current?.focus();
+                  }}
+                >
+                  Browse all {archive.length.toLocaleString("en-US")} passages{" "}
+                  <ArrowRight size={16} />
+                </button>
+              </span>
+            </section>
           ) : (
-            <div className="surface no-results">
-              <h2>
-                {archive.length
-                  ? "No matching passages"
-                  : retryArchive
-                    ? "Source archive unavailable"
-                    : "Loading sources…"}
-              </h2>
-              {archive.length > 0 && (
-                <>
-                  <p>
-                    Search for one continuous phrase, a time like 055:55:35, or
-                    a code like A2197.
-                  </p>
-                  <button className="button secondary" onClick={reset}>
-                    Show all passages
-                  </button>
-                </>
+            <>
+              <div className="results-meta row">
+                <span role="status">
+                  {found.length.toLocaleString("en-US")}{" "}
+                  {found.length === 1 ? "passage" : "passages"}
+                  {filtered ? (
+                    <button className="text-button" onClick={reset}>
+                      Clear filters
+                    </button>
+                  ) : (
+                    archive.length > 0 && (
+                      <button
+                        className="text-button"
+                        onClick={() => {
+                          setBrowse(false);
+                          go(0);
+                          filtersButton.current?.focus();
+                        }}
+                      >
+                        Selected moments
+                      </button>
+                    )
+                  )}
+                </span>
+                {pages > 1 && pagination}
+              </div>
+              {found.length > 0 ? (
+                <div className="surface result-table">
+                  {found
+                    .slice(page * perPage, (page + 1) * perPage)
+                    .map(({ id, where, value }) => (
+                      <button key={id} onClick={() => openSource(id, term)}>
+                        <span className={"ref-code " + book(id)}>{id}</span>
+                        <span className="result-detail">
+                          <span>
+                            <b>{sources[book(id)].label}</b>
+                            <span>
+                              <Marked s={where} term={term} />
+                            </span>
+                            {refs.has(id) && (
+                              <Link2 size={13} aria-label="Cited in graph" />
+                            )}
+                          </span>
+                          <span>
+                            <Marked s={value} term={term} />
+                          </span>
+                        </span>
+                        <ArrowUpRight size={16} />
+                      </button>
+                    ))}
+                </div>
+              ) : (
+                <div className="surface no-results">
+                  <h2>
+                    {archive.length
+                      ? "No matching passages"
+                      : retryArchive
+                        ? "Source archive unavailable"
+                        : "Loading sources…"}
+                  </h2>
+                  {archive.length > 0 && (
+                    <>
+                      <p>
+                        Search for one continuous phrase, a time like 055:55:35,
+                        or a code like A2197.
+                      </p>
+                      <button className="button secondary" onClick={reset}>
+                        Show all passages
+                      </button>
+                    </>
+                  )}
+                </div>
               )}
-            </div>
+              {pages > 1 && <div className="bottom-page">{pagination}</div>}
+            </>
           )}
-          {pages > 1 && <div className="bottom-page">{pagination}</div>}
-        </section>
-        <section className="quick-reads">
-          <h2>Four moments to read</h2>
-          <div className="quick-links">
-            {examples.map(([id, label]) => (
-              <button
-                key={id}
-                onClick={() => openSource(id)}
-                className="surface"
-              >
-                <span className={"ref-code " + book(id)}>{id}</span>
-                {label}
-                <small>{units[id] && locationOf(units[id])}</small>
-              </button>
-            ))}
-          </div>
         </section>
         {details && (
           <Modal
@@ -341,16 +380,17 @@ export function ArchivePage({ initialTerm = "" }: { initialTerm?: string }) {
           >
             <div className="scroll-dialog">
               <p>
-                Each passage has a stable ID. A and F identify the first turn or
-                line of a transcript segment. B identifies the first line in the
-                Review Board text. GET means ground elapsed time, counted from
-                launch in hours, minutes and seconds.
+                Passage IDs start with the record letter and its first line or
+                turn. GET counts hours, minutes and seconds from launch.
               </p>
               {collections.map((key) => (
                 <div key={key}>
                   <h4>
                     <span className={"ref-code " + key}>{key}</span>
-                    {sources[key].name}
+                    {sources[key].name}{" "}
+                    <small>
+                      {collectionsById[key].toLocaleString("en-US")} passages
+                    </small>
                   </h4>
                   <p>
                     {sources[key].detail}{" "}

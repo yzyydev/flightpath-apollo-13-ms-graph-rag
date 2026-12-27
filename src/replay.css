@@ -3,16 +3,34 @@
   --gutter: clamp(18px, 2.1vw, 30px);
   overflow-wrap: anywhere;
 }
-.model-replay > section + section {
-  margin-top: 42px;
+.recorded > .method-answer {
+  padding-block: 26px 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+  column-gap: var(--gutter);
+  align-items: start;
 }
+.recorded > .method-answer .replay-caption {
+  grid-area: 1/2/3/3;
+  margin: 0;
+}
+.recorded-calls {
+  margin-top: 16px;
+  margin-bottom: -14px;
+}
+.recorded-calls .call-viewer {
+  max-width: 70ch;
+}
+.recorded-calls .model-usage {
+  margin-top: 12px;
+}
+
 .model-replay h2 {
   font-size: clamp(21px, 1.8vw, 27px);
 }
 .recorded {
   padding: var(--gutter);
-  background: linear-gradient(130deg, var(--raised), var(--panel) 62%);
-  border-color: #353535;
+  background: var(--panel);
 }
 .replay-title {
   margin-bottom: 13px;
@@ -36,13 +54,14 @@
 .model-replay .text-button {
   font-size: 12.5px;
 }
-.model-replay > section > p:not(.note) {
+.model-replay .lab-fold > section > p:not(.note) {
   color: var(--muted);
   max-width: 95ch;
   margin: 9px 0 18px;
   font-size: 14px;
 }
 .method-selector {
+  margin-top: 22px;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 12px;
@@ -103,7 +122,6 @@
   border-top: 1px solid var(--border);
   margin-top: 22px;
 }
-.recorded .replay-panes,
 .fresh-method .replay-panes {
   padding-top: 22px;
 }
@@ -362,9 +380,7 @@
   flex-wrap: wrap;
 }
 .model-replay footer {
-  margin-top: 32px;
-  padding: 19px 0;
-  border-top: 1px solid var(--border);
+  padding-block: 6px;
   color: var(--muted);
   font-size: 12px;
 }
@@ -401,13 +417,20 @@
   .method-selector {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .recorded .replay-panes,
   .fresh-method .replay-panes {
     padding-top: 17px;
   }
-  .model-replay > section + section {
-    margin-top: 30px;
+  .recorded > .method-answer {
+    display: block;
+    padding-top: 20px;
   }
+  .recorded-calls {
+    margin-bottom: -10px;
+  }
+  .model-replay .text-button {
+    min-height: 32px;
+  }
+
   .method-answer > p,
   .variant-answer > div > p {
     font-size: 14px;
@@ -454,7 +477,7 @@
   .recorded-grid .model-usage {
     font-size: 11px;
   }
-  .model-replay > section > p:not(.note) {
+  .model-replay .lab-fold > section > p:not(.note) {
     font-size: 13px;
   }
   .method-selector button {

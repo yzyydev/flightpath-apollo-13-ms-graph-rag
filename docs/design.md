@@ -14,6 +14,7 @@ This is a review of published design guidance followed by browser testing. We ha
 | JPL’s [Explorer 1](https://github.com/nasa-jpl/explorer-1) and [Stellar](https://github.com/nasa-jpl/stellar) | JPL has distinct systems for a public website and spacecraft operations tools. Our visitors also have two different tasks. | The overview introduces a story. The denser workspace puts questions, the graph and the source reader within reach of one another. Both share the masthead, type and control styles. |
 | [GOV.UK start pages](https://design-system.service.gov.uk/patterns/start-using-a-service/) | A person arriving without context needs a reason to start and an obvious next action. | The home screen names the historic event, the records, and Microsoft GraphRAG. The second option is a timed, captioned walkthrough. |
 | [USWDS on progressive disclosure](https://designsystem.digital.gov/patterns/complete-a-complex-form/progress-easily/) | Break an unfamiliar process into manageable parts. Show progress and a way back. | Three short screens cover the project, the archive and how to verify an answer. The progress indicator, Back and Skip stay in a consistent order. |
+| [GOV.UK details](https://design-system.service.gov.uk/components/details/) and [tabs](https://design-system.service.gov.uk/components/tabs/) | Keep essential evidence visible. Separate unrelated tasks. When people need to compare results, keep them together. | Each answer has inline citations. Four search previews stay together. The underlying records, model calls and search steps open on request. |
 | [Microsoft Fluent teaching popovers](https://github.com/microsoft/fluentui/tree/master/packages/react-components/react-teaching-popover/library) | Explain why guidance appeared and give the user control over it. | The optional tour has a named, focusable region in the question panel. Each step performs a real action. The graph stays visible beside it on wider screens. |
 | [WCAG use of color](https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html) and [non-text contrast](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html) | Preserve distinctions when hue is unavailable. | Entity shapes match the legend. Solid lines connect entities, dashed lines lead to numbered evidence, and chart traces use distinct line patterns. |
 | [WAI disclosure navigation](https://www.w3.org/WAI/ARIA/apg/patterns/disclosure/examples/disclosure-navigation/) and [modal dialog practice](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/) | A navigation disclosure should work with ordinary Tab navigation. A modal needs a close control, contained focus and a sensible return point. | Open the phone menu, tab through the destinations and press Escape. Try the same sequence with a spacecraft, the video or a source reader. |
@@ -30,6 +31,15 @@ This is a review of published design guidance followed by browser testing. We ha
 
 The introduction keeps its current step in the URL. Completing or skipping it stores only a versioned “seen” flag for this preference. Browsers that block local storage can still finish the tour in the current session. Search history has a separate local store that can be cleared in the Explorer.
 
+## Keeping the screens short
+
+Ask what the visitor can do here. Lead with that action and a single example. Use a short quotation from an original record where it can replace an explanation. Keep the route back to the full record visible.
+
+- **Sources** opens on search and four starting points. **Browse all** and **Filters** reveal the archive tools.
+- **Timeline** shows one event at a time. **All events**, **Radio search** and **Telemetry** open separately and return to the same event.
+- **Compare methods** keeps four previews in view. Two answers share a label only when the full statements and their evidence match in order. Open either row to check its own search.
+- **Index lab** starts the audit with one decision. Visitors can compare model runs or ask their own question without completing the exercise.
+
 ## Design rules for future changes
 
 | Role | Rule |
@@ -39,7 +49,7 @@ The introduction keeps its current step in the URL. Completing or skipping it st
 | Contrast | Check normal text at 4.5:1 or better and large text at 3:1. Aim for 3:1 for essential graphics, control states and focus indicators. Faint stars and separators are decorative. Check text over imagery at each breakpoint. |
 | System colors | In [forced colors mode](https://developer.mozilla.org/en-US/docs/Web/CSS/@media/forced-colors), the [diagram rules](../src/contrast.css) use the visitor’s own foreground and background colors together. Underlines flag active options. A native slider replaces the custom mission timeline ticks. |
 | Shape | A circle identifies people, a square identifies spacecraft, a hexagon identifies systems, a diamond identifies events and a triangle identifies places. The central mission insignia is a landmark. Dotted outlines and increased brightness identify a selection. |
-| Graph | Keep the spatial landmarks stable. Prioritize selected entities and cited passages when space is tight. Preserve the same citation numbers in the answer and on the graph. Every numbered marker has an equivalent source button in the text. |
+| Graph | Keep the spatial landmarks stable. Reveal more labels as the visitor zooms in. Prioritize selected entities and cited passages. Preserve the same citation numbers in the answer and on the graph. Every numbered marker has an equivalent source button in the text. |
 | Motion | Keep transitions brief. Respect reduced motion. Leave reading and progression under the visitor’s control. |
 | Input | Aim for 44 CSS pixels on primary touch controls. Check the [24-pixel target size and spacing rules](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html). Dense graph items also have search, inspector and source-list paths. |
 | Smaller screens | Let text flow vertically. On phones, **View graph** and **View answer** bridge the stacked views. Support vertical page swipes over the embedded map. Expand the map for free panning. |

@@ -100,14 +100,9 @@ function Chart({ snapshot }: { snapshot: Snapshot }) {
           <>
             <h3>Which records made it into the answer?</h3>
             <p>
-              We chose {stats.total} pieces of evidence for {stats.answeredSet}{" "}
-              questions. A target counts once if any of its reference passages
-              match. All four settings declined the other {stats.missingSet}{" "}
-              questions, which fall outside the archive.
-            </p>
-            <p>
-              Choose a question to check its targets, open the sources or rerun
-              the comparison.
+              Select a question to check its sources. We tracked {stats.total}{" "}
+              evidence targets for {stats.answeredSet} questions. All four
+              settings declined the other {stats.missingSet}.
             </p>
           </>
         )}
@@ -186,10 +181,8 @@ function Chart({ snapshot }: { snapshot: Snapshot }) {
       </div>
       <footer>
         <p>
-          A matching citation alone cannot establish answer quality. These
-          questions helped tune the demo. Graph methods have reviewed links and
-          a mission vocabulary. Basic quotes at most two passages. Results
-          include fallbacks.
+          These questions helped tune the demo. Citation coverage includes
+          fallbacks and does not measure answer quality.
         </p>
         <div className="event-actions">
           <a

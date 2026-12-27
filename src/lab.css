@@ -1,6 +1,38 @@
-.index-lab .page-title p {
-  max-width: 84ch;
+.page-content.index-lab {
+  width: min(1060px, 92vw);
 }
+.lab-fold {
+  margin-top: 21px;
+  border-top: 1px solid var(--border);
+}
+.lab-fold + .lab-fold {
+  margin-top: 0;
+}
+.lab-fold > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  min-height: 56px;
+  cursor: pointer;
+  font-size: 14px;
+  color: var(--ink);
+  font-weight: 520;
+  list-style: none;
+}
+.lab-fold > summary:hover {
+  color: var(--white);
+}
+.lab-fold > summary::-webkit-details-marker {
+  display: none;
+}
+.lab-fold[open] > summary svg {
+  transform: rotate(180deg);
+}
+.lab-fold[open] {
+  padding-bottom: 20px;
+}
+
 .lab-tools,
 .lab-layout,
 .pair-name,
@@ -72,7 +104,7 @@
   grid-template-columns: 1.55fr 1fr;
   gap: 20px;
   align-items: start;
-  scroll-margin-top: calc(var(--header) + 10px);
+  scroll-margin-top: 10px;
 }
 .lab-layout > .surface {
   min-width: 0;
@@ -81,6 +113,14 @@
 .lab-plot h2,
 .pair-name h2 {
   overflow-wrap: anywhere;
+}
+.plot-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.pair-back {
+  display: none;
 }
 .lab-plot .control {
   flex: none;
@@ -122,7 +162,7 @@
   isolation: isolate;
   display: grid;
   align-content: space-around;
-  min-height: 330px;
+  min-height: 236px;
   height: auto;
   margin: 15px 0;
 }
@@ -197,7 +237,7 @@
 .pair-name {
   justify-content: space-between;
   gap: 8px;
-  margin: 9px 0 18px;
+  margin: 0 0 18px;
 }
 .pair-name h2 span {
   font-weight: 400;
@@ -258,7 +298,7 @@
   font-size: 13px;
 }
 .lab-notes {
-  margin-top: 22px;
+  margin-top: 8px;
   gap: 45px;
   padding: 28px;
 }
@@ -334,6 +374,14 @@
 @media (max-width: 930px) {
   .lab-layout {
     grid-template-columns: 1fr;
+  }
+  .pair-detail {
+    scroll-margin-top: 10px;
+  }
+  .pair-back {
+    display: inline-flex;
+    min-height: 40px;
+    margin-bottom: 12px;
   }
   .lab-notes {
     display: block;
@@ -462,8 +510,9 @@
 }
 
 /* Side-by-side audit of unreviewed output from the small Standard runs. */
-.lab-caption {
+.page-title.lab-caption {
   align-items: center;
+  flex-direction: row;
   gap: 12px;
   flex-wrap: wrap;
 }
@@ -478,9 +527,26 @@
 .lab-caption button[aria-pressed="true"] svg {
   color: var(--action);
 }
-.model-audit section + section {
-  margin-top: 42px;
+.audit-choices {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px clamp(15px, 3vw, 34px);
+  margin-top: 18px;
 }
+.audit-choices button,
+.query-experiment .back-button {
+  min-height: 44px;
+}
+.audit-choices button:hover,
+.query-experiment .back-button:hover {
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+.query-experiment .back-button {
+  margin-bottom: 12px;
+}
+
 .model-audit h2 {
   margin-bottom: 10px;
   line-height: 1.2;
@@ -497,15 +563,9 @@
   color: var(--muted);
 }
 .model-audit .fact-check {
-  padding: 27px 30px;
-  background: linear-gradient(115deg, var(--raised), var(--panel) 75%);
-  border-color: #353535;
+  padding: clamp(24px, 3.2vw, 44px);
+  background: var(--panel);
 }
-.fact-check header .micro {
-  color: var(--white);
-  margin-bottom: 12px;
-}
-.fact-check header p,
 .query-experiment > p,
 .model-records > p {
   max-width: 95ch;
@@ -522,10 +582,11 @@
   margin: 23px 0;
 }
 .fact-rows > div {
-  border: 1px solid var(--border);
-  padding: 23px;
-  border-radius: 9px;
-  background: var(--panel);
+  padding-block: 12px;
+}
+.fact-rows > div + div {
+  border-left: 1px solid var(--border);
+  padding-left: clamp(20px, 2.4vw, 36px);
 }
 .fact-rows .micro {
   display: flex;
@@ -761,7 +822,7 @@
   color: var(--ink);
 }
 .audit-recipe {
-  padding: 4px 24px 18px;
+  border-top: 1px solid var(--border);
 }
 .audit-recipe summary {
   display: flex;
@@ -823,8 +884,14 @@
     gap: 12px;
   }
   .fact-rows > div {
-    padding: 15px;
+    padding: 10px 0;
   }
+  .fact-rows > div + div {
+    border: 0;
+    border-top: 1px solid var(--border);
+    padding: 19px 0 8px;
+  }
+
   .fact-rows {
     margin: 16px 0;
   }
@@ -855,14 +922,12 @@
   .model-audit .micro {
     letter-spacing: 0.04em;
   }
-  .audit-recipe {
-    padding-inline: 17px;
-  }
   .audit-recipe .event-actions {
     gap: 10px;
   }
-  .model-audit section + section {
-    margin-top: 30px;
+  .audit-choices .text-button {
+    font-size: 12px;
+    gap: 4px;
   }
 }
 

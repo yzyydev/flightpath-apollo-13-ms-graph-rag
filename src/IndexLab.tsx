@@ -1,13 +1,14 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowDownToLine,
+  ArrowLeft,
   ArrowRight,
   ArrowUpRight,
   ChevronLeft,
   ChevronRight,
   Crosshair,
   FileText,
-  FlaskConical,
+  ChevronDown,
   GitCompareArrows,
   Radio,
   ScanEye,
@@ -36,13 +37,7 @@ import {
 import { ModelAudit } from "./ModelAudit";
 import { ModelReplay } from "./ModelReplay";
 
-const presets = [
-  "HOUSTON",
-  "AQUARIUS",
-  "FUEL CELL",
-  "GRAY TAPE",
-  "COMMAND MODULE",
-];
+const presets = ["HOUSTON", "AQUARIUS", "GRAY TAPE"];
 const count = (n: number) => n.toLocaleString("en-US");
 const scaleNames = { turns: "One transmission", passages: "Whole passage" };
 function label(s: string) {
@@ -288,10 +283,12 @@ function PairEvidence({
   pair,
   center,
   refocus,
+  back,
 }: {
   pair: Pairing;
   center: string;
   refocus: (k: string) => void;
+  back: () => void;
 }) {
   const { units, openSource } = useMission();
   const [scope, setScope] = useState<Scale>(
@@ -307,8 +304,10 @@ function PairEvidence({
       ? [passage.rows[+turn]]
       : linePreview(passage.rows, center, pair.name));
   return (
-    <article className="surface pair-detail">
-      <div className="eyebrow">Check the evidence</div>
+    <article className="surface pair-detail" aria-label="Phrase evidence">
+      <button className="back-button pair-back" onClick={back}>
+        <ArrowLeft size={15} /> Back to phrases
+      </button>
       <div className="pair-name">
         <h2>
           {label(center)} <span>+</span> {label(pair.name)}
@@ -393,19 +392,19 @@ function PairEvidence({
         </strong>
         <p>
           {!pair.turns.length
-            ? "The extractor never put both phrases in a single transmission. Grouping calls can link words spoken by different people."
+            ? "Grouping calls can link phrases spoken by different people."
             : !pair.passages.length
-              ? "The added context changed what the parser recognized. Larger units can lose phrases as well as gain them."
+              ? "Grouping changed which phrases the parser recognized."
               : pair.name === "ROGER" || center === "ROGER"
-                ? "“Roger” often acknowledges a message. The parser can treat it as a name. A frequent connection can come from radio procedure alone."
-                : "The phrase pair occurs at both sizes. Read the exchange to decide whether these words describe a real relationship."}
+                ? "“Roger” often acknowledges a message. The parser can mistake it for a name."
+                : "Read the exchange. Is the connection meaningful?"}
         </p>
       </div>
     </article>
   );
 }
 
-const perPage = 8;
+const perPage = 5;
 function ExperimentView({ lab }: { lab: Experiment }) {
   const choices = useMemo(() => dictionary(lab), [lab]);
   const [center, set] = useState("HOUSTON");
@@ -414,6 +413,9 @@ function ExperimentView({ lab }: { lab: Experiment }) {
   const [page, go] = useState(0);
   const [neighbor, narrow] = useState("");
   const focus = useRef<HTMLDivElement>(null);
+  const [filterOpen, setFilterOpen] = useState(false);
+  const filterInput = useRef<HTMLInputElement>(null);
+  const filterButton = useRef<HTMLButtonElement>(null);
   const { all, appearances } = useMemo(
     () => compareScale(lab, center),
     [center, lab],
@@ -425,12 +427,39 @@ function ExperimentView({ lab }: { lab: Experiment }) {
   const rows = shown.slice(page * perPage, (page + 1) * perPage);
   const chosen = rows.find((n) => n.name === selected) ?? rows[0];
   const pages = Math.ceil(shown.length / perPage);
+  function choosePair(row: Pairing) {
+    pick(row.name);
+    if (window.innerWidth > 930) return;
+    requestAnimationFrame(() => {
+      const evidence =
+        focus.current?.querySelector<HTMLElement>(".pair-detail");
+      evidence?.scrollIntoView({ block: "start" });
+      evidence
+        ?.querySelector<HTMLButtonElement>(".pair-back")
+        ?.focus({ preventScroll: true });
+    });
+  }
+  function backToPairs() {
+    focus.current?.scrollIntoView({ block: "start" });
+    focus.current
+      ?.querySelector<HTMLButtonElement>(".pair-plot [aria-pressed=true]")
+      ?.focus({ preventScroll: true });
+  }
+  function showFilter(show: boolean) {
+    setFilterOpen(show);
+    if (!show) {
+      narrow("");
+      go(0);
+      filterButton.current?.focus();
+    } else requestAnimationFrame(() => filterInput.current?.focus());
+  }
   function update(s: string) {
     set(s);
     pick("");
     go(0);
     filter(false);
     narrow("");
+    setFilterOpen(false);
     if (window.innerWidth <= 930) focus.current?.scrollIntoView();
   }
   return (
@@ -440,65 +469,80 @@ function ExperimentView({ lab }: { lab: Experiment }) {
         <section className="surface lab-plot">
           <div className="row">
             <h2>{label(center)}</h2>
-            <button
-              className="control"
-              disabled={!different.length}
-              aria-pressed={only}
-              onClick={() => {
-                filter(!only);
-                narrow("");
-                go(0);
-                pick("");
-              }}
-            >
-              Only in passages ({count(different.length)})
-            </button>
-          </div>
-          <p>
-            Choose a phrase to read the evidence. Each number counts the units
-            that contain both that phrase and “{label(center)}”.
-          </p>
-          <div className="neighbor-field">
-            <Search size={15} />
-            <input
-              aria-label="Filter linked phrases"
-              value={neighbor}
-              placeholder="Filter linked phrases…"
-              onChange={(e) => {
-                narrow(e.target.value);
-                go(0);
-                pick("");
-              }}
-            />
-            {neighbor && (
+            <div className="plot-actions">
               <button
-                className="icon"
-                aria-label="Clear phrase filter"
+                className="control"
+                disabled={!different.length}
+                aria-pressed={only}
                 onClick={() => {
+                  filter(!only);
                   narrow("");
                   go(0);
+                  pick("");
                 }}
               >
-                <X size={15} />
+                Only in passages
               </button>
-            )}
+              <button
+                className="icon"
+                ref={filterButton}
+                aria-label="Find a linked phrase"
+                title="Find a linked phrase"
+                aria-expanded={filterOpen}
+                aria-controls="phrase-filter"
+                onClick={() => showFilter(!filterOpen)}
+              >
+                {filterOpen ? <X size={16} /> : <Search size={16} />}
+              </button>
+            </div>
+          </div>
+          <p>
+            Counts show how often each phrase appears with “{label(center)}”.
+          </p>
+          <div id="phrase-filter" hidden={!filterOpen}>
+            <div className="neighbor-field">
+              <Search size={15} />
+              <input
+                ref={filterInput}
+                onKeyDown={(e) => {
+                  if (e.key === "Escape") showFilter(false);
+                }}
+                aria-label="Filter linked phrases"
+                value={neighbor}
+                placeholder="Filter linked phrases…"
+                onChange={(e) => {
+                  narrow(e.target.value);
+                  go(0);
+                  pick("");
+                }}
+              />
+              {neighbor && (
+                <button
+                  className="icon"
+                  aria-label="Clear phrase filter"
+                  onClick={() => {
+                    narrow("");
+                    go(0);
+                    filterInput.current?.focus();
+                  }}
+                >
+                  <X size={15} />
+                </button>
+              )}
+            </div>
           </div>
           <div className="scale-labels">
             {sizes.map((k) => (
               <div key={k}>
                 <b>{scaleNames[k]}</b>
                 <span>
-                  {count(appearances[k].length)} units with “{label(center)}”
+                  {count(appearances[k].length)} with “{label(center)}”
                 </span>
               </div>
             ))}
           </div>
           {chosen ? (
-            <Pairs
-              rows={rows}
-              chosen={chosen.name}
-              pick={(row) => pick(row.name)}
-            />
+            <Pairs rows={rows} chosen={chosen.name} pick={choosePair} />
           ) : (
             <p className="no-pairs" role="status">
               No matching phrases here. Try a shorter word or clear the filter.
@@ -538,65 +582,69 @@ function ExperimentView({ lab }: { lab: Experiment }) {
             pair={chosen}
             center={center}
             refocus={update}
+            back={backToPairs}
           />
         )}
       </div>
-      <section className="lab-notes surface">
-        <div>
-          <h2>Same words, different graphs</h2>
-          <p>
-            Microsoft GraphRAG {lab.version} extracted noun phrases twice from
-            the air-to-ground and flight director transcripts using spaCy. For
-            each run, it linked every pair of phrases that occurred in one text
-            unit. It counted each pair once per unit.
-          </p>
-          <p>
-            The extractor saw only the spoken text. We removed timestamps and
-            speaker labels. Grouping the lines changes both the parser’s context
-            and how often two phrases can meet. We rank neighbors by the sum of
-            the two counts. The main explorer uses a separate, reviewed graph.
-          </p>
-          <div className="event-actions">
-            <a
-              className="text-button"
-              target="_blank"
-              rel="noreferrer"
-              href={github + "/blob/main/atlas/lab.py"}
-            >
-              View extraction code <ArrowUpRight size={14} />
-            </a>
-            <a className="text-button" href="/phrases.json" download>
-              <ArrowDownToLine size={14} />
-              Download both indexes
-            </a>
+      <details className="lab-fold">
+        <summary>
+          How FastGraphRAG built these indexes <ChevronDown size={16} />
+        </summary>
+        <section className="lab-notes surface">
+          <div>
+            <h2>One call or a whole passage?</h2>
+            <p>
+              Microsoft GraphRAG {lab.version} used spaCy to extract phrases
+              from the same radio traffic twice, without timestamps or speaker
+              labels. Each pair counts once per call or grouped passage.
+            </p>
+            <p>
+              Grouping changes what the parser recognizes and which words appear
+              together. We rank pairs by their combined counts. The Explorer
+              uses a separate, reviewed graph.
+            </p>
+            <div className="event-actions">
+              <a
+                className="text-button"
+                target="_blank"
+                rel="noreferrer"
+                href={github + "/blob/main/atlas/lab.py"}
+              >
+                View extraction code <ArrowUpRight size={14} />
+              </a>
+              <a className="text-button" href="/phrases.json" download>
+                <ArrowDownToLine size={14} />
+                Download both indexes
+              </a>
+            </div>
           </div>
-        </div>
-        <table>
-          <thead>
-            <tr>
-              <th>Index</th>
-              <th>Single calls</th>
-              <th>Passages</th>
-            </tr>
-          </thead>
-          <tbody>
-            {(["records", "phrases", "pairs"] as const).map((field, i) => (
-              <tr key={field}>
-                <th>{["Units", "Phrases", "Pairs"][i]}</th>
-                {sizes.map((k) => (
-                  <td key={k}>
-                    {count(
-                      field === "phrases"
-                        ? lab[k].phrases.length
-                        : lab[k][field],
-                    )}
-                  </td>
-                ))}
+          <table>
+            <thead>
+              <tr>
+                <th>Index</th>
+                <th>Single calls</th>
+                <th>Passages</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
-      </section>
+            </thead>
+            <tbody>
+              {(["records", "phrases", "pairs"] as const).map((field, i) => (
+                <tr key={field}>
+                  <th>{["Units", "Phrases", "Pairs"][i]}</th>
+                  {sizes.map((k) => (
+                    <td key={k}>
+                      {count(
+                        field === "phrases"
+                          ? lab[k].phrases.length
+                          : lab[k][field],
+                      )}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </section>
+      </details>
     </>
   );
 }
@@ -613,61 +661,28 @@ export function IndexLab() {
   return (
     <main className="page-scroll">
       <div className="page-content index-lab">
-        <div className="page-title">
-          <div className="row lab-caption">
-            <span className="eyebrow">
-              <FlaskConical size={15} /> Index lab ·{" "}
-              {tab === "phrases" ? "FastGraphRAG" : "Standard GraphRAG"}
-            </span>
-            <div className="tab-buttons">
-              <button
-                aria-pressed={tab === "phrases"}
-                onClick={() => select("phrases")}
-              >
-                <Radio size={15} /> Phrase pairs
-              </button>
-              <button
-                aria-pressed={tab === "audit"}
-                onClick={() => select("audit")}
-              >
-                <ScanEye size={15} /> Model audit
-              </button>
-              <button
-                aria-pressed={tab === "replay"}
-                onClick={() => select("replay")}
-              >
-                <GitCompareArrows size={15} /> Search replay
-              </button>
-            </div>
+        <div className="page-title row lab-caption">
+          <h1>Index lab</h1>
+          <div className="tab-buttons" role="group" aria-label="Experiment">
+            <button
+              aria-pressed={tab === "phrases"}
+              onClick={() => select("phrases")}
+            >
+              <Radio size={15} /> Phrase pairs
+            </button>
+            <button
+              aria-pressed={tab === "audit"}
+              onClick={() => select("audit")}
+            >
+              <ScanEye size={15} /> Model audit
+            </button>
+            <button
+              aria-pressed={tab === "replay"}
+              onClick={() => select("replay")}
+            >
+              <GitCompareArrows size={15} /> Search replay
+            </button>
           </div>
-          {tab === "replay" ? (
-            <>
-              <h1>Can more context hurt an answer?</h1>
-              <p>
-                One question, four GraphRAG searches. Replay the calls to Qwen3
-                on the seven passages in run 2. Then remove parts of the prompt
-                to see which answers changed.
-              </p>
-            </>
-          ) : tab === "audit" ? (
-            <>
-              <h1>Can you trust this answer?</h1>
-              <p>
-                Find two mistakes in a real model run. Then see how changing the
-                extraction rules affected the graph, the passages retrieved and
-                the answer about a homemade filter.
-              </p>
-            </>
-          ) : (
-            <>
-              <h1>What counts as a connection?</h1>
-              <p>
-                What happens when you index one radio call at a time, then group
-                calls into longer passages? Pick a phrase and inspect the links
-                that appear or disappear.
-              </p>
-            </>
-          )}
         </div>
         {tab === "replay" ? (
           <ModelReplay />

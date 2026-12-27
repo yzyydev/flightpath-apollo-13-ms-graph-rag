@@ -1,6 +1,6 @@
 # Which evidence did each search method find?
 
-Open **How it works → Check the evidence across methods** to inspect the saved results. Choose a question, open any target citation and use **Run this comparison** to send it through the live engines. The app always labels the actual search used in its trace.
+Open **How it works → Evaluation** to inspect the saved results. Choose a question, open any target citation and use **Run this comparison** to send it through the live engines. The app always labels the actual search used in its trace.
 
 ## Reading the numbers
 

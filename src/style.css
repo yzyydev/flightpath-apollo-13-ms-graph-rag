@@ -376,7 +376,7 @@ hr {
   width: 26px;
 }
 .ask-heading {
-  margin: 16px -6px 13px 0;
+  margin: 16px -6px 28px 0;
 }
 .ask-heading h1 {
   font-size: clamp(31px, 2.4vw, 41px);
@@ -389,14 +389,6 @@ hr {
 .powered .icon {
   height: 40px;
   width: 40px;
-}
-.intro {
-  line-height: 1.6;
-  color: #bdbdbd;
-  font-size: 14px;
-  max-width: 44ch;
-  letter-spacing: -0.01em;
-  margin-bottom: clamp(24px, 3.8vh, 42px);
 }
 .composer {
   position: relative;
@@ -555,7 +547,6 @@ hr {
   background: currentColor;
 }
 @media (min-width: 1650px) {
-  .intro,
   .composer textarea {
     font-size: 15px;
   }
@@ -572,11 +563,7 @@ hr {
     padding-block: 26px;
   }
   .ask-heading {
-    margin: 12px -6px 9px 0;
-  }
-  .intro {
-    margin-bottom: 20px;
-    line-height: 1.5;
+    margin: 12px -6px 22px 0;
   }
   .composer textarea {
     margin-bottom: 5px;
@@ -596,11 +583,7 @@ hr {
     padding-block: 18px;
   }
   .ask-heading {
-    margin-block: 8px;
-  }
-  .intro {
-    font-size: 13px;
-    margin-bottom: 16px;
+    margin-block: 8px 18px;
   }
   .suggestions-heading {
     margin-block: 14px 3px;
@@ -624,28 +607,29 @@ hr {
     --header: 58px;
     --inset: 20px;
   }
-  #root {
+  #root:has(.launch-page) {
     height: auto;
     min-height: 100dvh;
   }
+  /* Keep the scrollport below the masthead. The answer and the graph
+     share it, with one sticky switcher above keyboard focus. */
   .workspace {
+    --jump-height: 44px;
     flex-direction: column;
-    overflow: visible;
+    overflow: auto;
+  }
+  .workspace:has(.panel-links) {
+    scroll-padding-top: var(--jump-height);
   }
   .panel-links {
-    --jump-height: 44px;
     position: sticky;
-    top: var(--header);
+    top: 0;
     z-index: 8;
     flex: none;
     display: flex;
     height: var(--jump-height);
     background: var(--panel);
     border-bottom: 1px solid var(--border);
-  }
-  .panel-links ~ .rail,
-  .panel-links ~ .graph-stage {
-    scroll-margin-top: calc(var(--header) + 44px);
   }
   .panel-links button {
     flex: 1;
@@ -664,18 +648,13 @@ hr {
     border: 0;
     border-top: 1px solid var(--border);
     overflow: visible;
-    scroll-margin-top: var(--header);
-    flex: 1;
+    flex: none;
   }
   .home-body {
     padding-block: 24px;
   }
   .ask-heading {
-    margin-block: 8px;
-  }
-  .intro {
-    margin-bottom: 20px;
-    max-width: 54ch;
+    margin-block: 8px 18px;
   }
   .composer textarea {
     font-size: 16px;

@@ -295,6 +295,7 @@ try {
     "Local supplied those same passages in a different order with extra tables. Now the card is a “communication tool.”",
     7,
   );
+  await app.getByText("Compare prompts", { exact: true }).click();
   await app
     .locator(".variants")
     .evaluate((el) => el.scrollIntoView({ block: "start" }));

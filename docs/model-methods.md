@@ -8,7 +8,7 @@ This experiment runs Qwen3 **inside** Microsoft's four query engines on the same
 
 ## Inspect the evidence
 
-Open **Index lab → Search replay** in the [default app](../README.md#run-it). Choose **All four answers** or select a method. For a method with multiple calls, step through the row under **Model calls**. Each step shows the records available at that point. **Inspect call** opens the exact messages and reply. The passage buttons open the original archive. No model installation is needed for the replay.
+Open **Index lab → Search replay** in the [default app](../README.md#run-it). Choose **All four answers** or select a method. Expand **Inspect model calls** and step through the calls in order. Each step shows the records available at that point. **Inspect call** opens the exact messages and reply. The passage buttons open the original archive. No model installation is needed for the replay.
 
 ![Search replay showing the second Local follow-up of a DRIFT search and the sources it retrieved](search-replay.jpg)
 
@@ -27,7 +27,7 @@ Token counts are from llama.cpp for the recorded run and include intermediate ca
 
 ## Remove one input at a time
 
-The five source passages appear in a different order in Basic and Local. Basic also quotes multiline CSV cells differently. To study the effect of the **generated** material, [variants.py](../atlas/variants.py) takes the recorded Local prompt, preserves the instructions, question and exact Sources table, and toggles two blocks. One contains community reports. The other contains entities and relationships. All four combinations were submitted to Qwen3 directly. Retrieval stayed fixed.
+Open **Compare prompts** to try four versions of the same request. The five source passages appear in a different order in Basic and Local. Basic also quotes multiline CSV cells differently. To study the effect of the **generated** material, [variants.py](../atlas/variants.py) takes the recorded Local prompt, preserves the instructions, question and exact Sources table, and toggles two blocks. One contains community reports. The other contains entities and relationships. All four combinations were submitted to Qwen3 directly. Retrieval stayed fixed.
 
 | Reports | Entities and links | Input tokens | What the answer said |
 | --- | --- | ---: | --- |

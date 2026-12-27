@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Activity, ExternalLink } from "lucide-react";
+import { ExternalLink } from "lucide-react";
 import { clock, fetchJSON, seconds } from "./model";
 import { Citation } from "./ui";
 
@@ -11,7 +11,7 @@ const plots = [
     unit: "psia",
     max: 1100,
     until: 201366,
-    info: "Watch tank 2 rise past 1,000 psia. Both channels briefly show zero at the telemetry loss. Those zeros do not mean both tanks emptied.",
+    info: "Tank 2 rises past 1,000 psia. Brief zeros mark the loss of telemetry. The pressures at that instant are unknown.",
   },
   {
     name: "Main buses",
@@ -20,7 +20,7 @@ const plots = [
     unit: "V",
     max: 32,
     until: 201856,
-    info: "The buses distribute electricity. The traces diverge as the emergency unfolds. Main bus B falls to roughly four volts.",
+    info: "The buses distribute electricity. Main bus B drops to about four volts.",
   },
   {
     name: "Fuel cells",
@@ -29,7 +29,7 @@ const plots = [
     unit: "A",
     max: 60,
     until: 201856,
-    info: "The fuel cells supply power by combining hydrogen and oxygen. Cell 2 carries a larger share as the other currents decline.",
+    info: "Cell 2 carries more of the load as the current from the other cells falls.",
   },
 ];
 const traces = [
@@ -64,12 +64,8 @@ export function Telemetry() {
   );
   const sample = points[nearest];
   return (
-    <section className="telemetry surface">
+    <section className="telemetry scroll-dialog">
       <div className="telemetry-head">
-        <h2>
-          <Activity size={20} />
-          Inside the failure
-        </h2>
         <div className="tab-buttons">
           {plots.map((p, i) => (
             <button

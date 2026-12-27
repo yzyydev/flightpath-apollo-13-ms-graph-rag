@@ -3,11 +3,9 @@ import {
   ArrowLeft,
   ArrowRight,
   ArrowUpRight,
-  Check,
   ChevronRight,
   CirclePlay,
   FileText,
-  Headphones,
   Plus,
   Radio,
 } from "lucide-react";
@@ -25,12 +23,12 @@ const modules = {
   Odyssey: {
     type: "Command module",
     detail:
-      "The crew shut down Odyssey to save its batteries after the accident. They returned to the capsule for the last leg of the journey. Only Odyssey could shield them from the heat of reentry.",
+      "The crew shut down Odyssey to save its batteries. They returned to the capsule for its heat shield on reentry.",
   },
   Aquarius: {
     type: "Lunar module",
     detail:
-      "Built to land two astronauts on the Moon, Aquarius became a lifeboat for three. It supplied oxygen, power and the engine burns that helped guide the crew home.",
+      "Built to land two astronauts on the Moon, Aquarius became a lifeboat for three. It supplied oxygen, power and propulsion.",
   },
 } as const;
 
@@ -222,8 +220,8 @@ export function Overview({
           <div className="mission-date">April 11–17, 1970</div>
           <h1>Apollo 13</h1>
           <p>
-            Explore the rescue through NASA’s radio calls and accident report,
-            connected with <strong>Microsoft GraphRAG</strong>.
+            How did three astronauts get home? Explore NASA’s records with{" "}
+            <strong>Microsoft GraphRAG</strong>.
           </p>
           <div className="launch-actions">
             <button className="launch-cta" onClick={() => go("explorer")}>
@@ -239,20 +237,6 @@ export function Overview({
               Watch demo<span aria-hidden="true">{filmDuration}</span>
             </button>
           </div>
-          <dl className="mission-stats" aria-label="Archive at a glance">
-            <div>
-              <dt>Passages</dt>
-              <dd>2,545</dd>
-            </div>
-            <div>
-              <dt>Entities</dt>
-              <dd>65</dd>
-            </div>
-            <div>
-              <dt>Connections</dt>
-              <dd>144</dd>
-            </div>
-          </dl>
         </div>
       </main>
       {watch && <Walkthrough close={() => play(false)} />}
@@ -355,9 +339,8 @@ function TranscriptFigure() {
         <Radio size={17} /> Air to ground <time>090:38:31</time>
       </figcaption>
       <blockquote>
-        “Take a cue card, form an arch over the top, bringing it under the side
-        here. When we’re through, run a piece of <strong>tape</strong> from the
-        sides across the top of that to anchor to the other side.”
+        “When we’re through, run a piece of <strong>tape</strong> from the sides
+        across the top of that to anchor to the other side.”
       </blockquote>
       <div className="row">
         <span>Jack Swigert</span>
@@ -374,39 +357,20 @@ function CitationFigure() {
       className="record-figure sample-answer"
       aria-label="Example answer"
     >
-      <div className="micro">
-        <Headphones size={17} />
-        Example question
-      </div>
       <h2>How did duct tape save lives?</h2>
       <p>
-        The crew used tape to build an adapter for spare air filters. Carbon
-        dioxide levels in the lunar module then dropped sharply.{" "}
-        <button
-          className="sample-citation"
-          aria-expanded={open}
-          aria-controls="sample-report"
-          aria-label="Citation 1, Review Board report"
-          onClick={() => reveal(!open)}
-        >
-          1
-        </button>
+        The crew taped together an adapter for spare air filters. Carbon dioxide
+        levels fell.
       </p>
       <button
-        className="source-link"
+        className="sample-citation source-link"
         aria-expanded={open}
         aria-controls="sample-report"
+        aria-description="Apollo 13 Review Board report"
         onClick={() => reveal(!open)}
       >
-        {open ? (
-          <>
-            <Check size={16} /> Hide source
-          </>
-        ) : (
-          <>
-            Try opening citation 1 <ChevronRight size={15} />
-          </>
-        )}
+        <span>1</span> {open ? "Hide source" : "Open source"}{" "}
+        <ChevronRight size={15} />
       </button>
       <div id="sample-report" hidden={!open}>
         <div className="micro">
@@ -414,8 +378,7 @@ function CitationFigure() {
           Review Board · B7367
         </div>
         <blockquote>
-          “The crew made the modification at 93 hours, and carbon dioxide
-          partial pressure in the LM dropped rapidly…”
+          “…carbon dioxide partial pressure in the LM dropped rapidly…”
         </blockquote>
       </div>
     </section>
@@ -450,9 +413,8 @@ export function Introduction({ step, home, change, enter }: IntroProps) {
               <h1>Meet Microsoft GraphRAG</h1>
               <p>
                 Microsoft’s open-source project connects people, objects and
-                events in a knowledge graph. When you ask a question, GraphRAG
-                can follow those links to find evidence across different
-                documents.
+                events in a graph. It follows those links to answer questions
+                across documents.
               </p>
               <a
                 className="source-link"
@@ -467,12 +429,8 @@ export function Introduction({ step, home, change, enter }: IntroProps) {
             <>
               <h1>Inside Apollo 13</h1>
               <p>
-                How did three astronauts survive in a lander built for two? We
-                indexed 15,143 radio transmissions and NASA’s accident report.
-              </p>
-              <p>
-                GraphRAG groups the connections we checked into themes. One
-                tells the story of an air filter adapter nicknamed the
+                We linked 15,143 radio calls to NASA’s accident report. Follow
+                the tape the crew used to build a filter adapter nicknamed the
                 “mailbox.”
               </p>
             </>
@@ -480,13 +438,8 @@ export function Introduction({ step, home, change, enter }: IntroProps) {
             <>
               <h1>Follow the evidence</h1>
               <p>
-                Ask a question. On the graph, select a shape to inspect a person
-                or object, a line to explore a connection, or a number to read
-                the source.
-              </p>
-              <p>
-                You can also compare answers, rewind the mission or search the
-                radio calls.
+                Ask a question, then select a shape to explore it, a line to
+                trace a connection or a number to read the source.
               </p>
             </>
           )}

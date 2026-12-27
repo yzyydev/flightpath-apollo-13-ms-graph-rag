@@ -108,6 +108,7 @@ test("Search replay runs all four native methods on the CPU and exports the new 
   const button = (name: string) =>
     page.getByRole("button", { name, exact: true });
   await button("Search replay").click();
+  await page.getByText("Run a live search", { exact: true }).click();
   const field = page.getByLabel("Question for the model");
   const initial = await field.inputValue();
   const fresh = page.locator(".fresh-method");

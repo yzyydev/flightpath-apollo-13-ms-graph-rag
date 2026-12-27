@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   ArrowDownToLine,
   ArrowRight,
@@ -7,10 +7,9 @@ import {
   ChevronDown,
   FileText,
   RotateCcw,
-  ScanEye,
 } from "lucide-react";
 import { fetchJSON, useMission, github } from "./model";
-import { Citation, Marked } from "./ui";
+import { Back, Citation, Marked } from "./ui";
 import { Study, type StudyPair } from "./Study";
 
 type Claim = { source: string; target: string; description: string };
@@ -52,7 +51,9 @@ function FactCheck({ run }: { run: Generated }) {
   const report = run.reports.find((r) =>
     r.summary.includes("additional carriages"),
   )!;
-  const source = units.B7367?.text?.split("\n\n").at(-1);
+  const source = units.B7367?.text?.match(
+    /attaching additional cartridges.*?below 2mm Hg/,
+  )?.[0];
   function reset() {
     update([]);
     show(false);
@@ -68,20 +69,11 @@ function FactCheck({ run }: { run: Generated }) {
   return (
     <section className="surface fact-check">
       <header>
-        <div className="micro">
-          <ScanEye size={16} /> Source check
-        </div>
-        <h2>Which two terms did the model get wrong?</h2>
-        <p>
-          Compare the summary with the original passage. Select two highlighted
-          terms in the summary, then check your answer.
-        </p>
+        <h2>Select the two incorrect terms</h2>
       </header>
       <div className="fact-rows">
         <div className="generated-quote">
-          <div className="micro">
-            Generated summary · Report {report.community}
-          </div>
+          <div className="micro">Qwen3 summary · Report {report.community}</div>
           <p>
             {report.summary
               .split(/(oxygen|below|2 mm Hg|carriages)/g)
@@ -113,8 +105,11 @@ function FactCheck({ run }: { run: Generated }) {
             NASA Review Board <Citation uid="B7367" />
           </div>
           <p>
-            {source ??
-              (retryArchive ? "Source unavailable." : "Loading the source…")}
+            {source
+              ? "…" + source + "…"
+              : retryArchive || units.B7367
+                ? "Source unavailable."
+                : "Loading the source…"}
           </p>
         </div>
       </div>
@@ -127,10 +122,8 @@ function FactCheck({ run }: { run: Generated }) {
                 : "Check the gas and the equipment."}
             </h3>
             <p>
-              The Board reported <strong>carbon dioxide</strong>, and the crew
-              added <strong>cartridges</strong>. “Below 2 mm Hg” matches the
-              report. “Carriages” also appears in the model’s final answer
-              below.
+              The Board measured <strong>carbon dioxide</strong>. The crew added{" "}
+              <strong>cartridges</strong>. The model got the pressure right.
             </p>
           </div>
           <button className="button secondary" onClick={reset}>
@@ -153,11 +146,20 @@ function FactCheck({ run }: { run: Generated }) {
   );
 }
 
-function Runs({ runs }: { runs: AuditData }) {
+type Activity = "query" | "lookup" | "live";
+function Runs({
+  runs,
+  initial,
+  back,
+}: {
+  runs: AuditData;
+  initial: Activity;
+  back: () => void;
+}) {
   const { units, ask, openSource, retryArchive } = useMission();
   const [uid, choose] = useState("A5995");
   const [raw, showRaw] = useState(false);
-  const [kind, select] = useState<"query" | "lookup" | "live">("query");
+  const [kind, select] = useState<Activity>(initial);
   const [results, setResults] = useState<StudyPair | null>(null);
   const live = kind === "live";
   const queries = kind === "live" ? results : runs.map((r) => r[kind]);
@@ -172,12 +174,11 @@ function Runs({ runs }: { runs: AuditData }) {
   return (
     <>
       <section className="query-experiment">
-        <h2>Does a larger graph give a better answer?</h2>
+        <Back close={back}>Back to source check</Back>
+        <h2>Compare two model runs</h2>
         <p>
-          We ran the same seven passages through Microsoft GraphRAG’s Standard
-          pipeline twice. Only one setting changed. In the second run, the model
-          had to propose at least two links per passage. Compare the answers
-          from Local search for each question.
+          Standard GraphRAG indexed the same seven passages twice. In run 2,
+          Qwen3 had to propose at least two links per passage.
         </p>
         <div className="tab-buttons query-choice">
           <button
@@ -235,9 +236,7 @@ function Runs({ runs }: { runs: AuditData }) {
                       }
                     />
                   </p>
-                  <div className="record-label">
-                    Passages in the search context
-                  </div>
+                  <div className="record-label">Retrieved passages</div>
                   <div className="run-refs">
                     {run[kind].sources.map((uid) => (
                       <Citation key={uid} uid={uid} />
@@ -252,9 +251,7 @@ function Runs({ runs }: { runs: AuditData }) {
                   <h3>Both answers match the report.</h3>
                   <p>
                     Both searches retrieved <Citation uid="B7367" />. The Review
-                    Board gives the time in one sentence. Explaining the fix
-                    takes another step. The model has to connect the materials
-                    to the instructions in a different record.
+                    Board gives the time in one sentence.
                   </p>
                 </div>
                 <button
@@ -269,12 +266,9 @@ function Runs({ runs }: { runs: AuditData }) {
                 <div>
                   <h3>What was the cue card for?</h3>
                   <p>
-                    The first search missed the assembly instructions. The
-                    second retrieved <Citation uid="A5995" /> but still
-                    described the card as a communication tool. Swigert repeated
-                    the instructions to bend it into an arch and anchor it with
-                    tape. Adding more evidence didn’t guarantee a correct
-                    explanation.
+                    Only run 2 retrieved <Citation uid="A5995" />. Swigert
+                    described an arch, yet the model called the cue card a
+                    communication tool.
                   </p>
                 </div>
                 <button
@@ -289,13 +283,14 @@ function Runs({ runs }: { runs: AuditData }) {
         )}
       </section>
       {queries && (
-        <section className="model-records">
-          <h2>Follow a passage into the graph</h2>
+        <details className="lab-fold model-records">
+          <summary>
+            Trace a passage into the graph <ChevronDown size={16} />
+          </summary>
           <p>
-            Pick a record. Each column shows the model’s proposals, the links
-            kept after filtering, and whether Local search retrieved the text
-            for {subject}. Self-links, empty names and duplicate pairs within a
-            passage are filtered out.
+            Check which links survived filtering and whether Local search
+            retrieved the passage for {subject}. Duplicate pairs, self-links and
+            empty names are filtered out.
           </p>
           <div className="chips">
             {first.passages.map((id) => (
@@ -389,9 +384,9 @@ function Runs({ runs }: { runs: AuditData }) {
               })}
             </div>
           </div>
-        </section>
+        </details>
       )}
-      <section className="audit-recipe surface">
+      <section className="audit-recipe">
         <details>
           <summary>
             See all {first.reports.length + second.reports.length} generated
@@ -474,6 +469,13 @@ function Runs({ runs }: { runs: AuditData }) {
 
 export function ModelAudit() {
   const [runs, set] = useState<AuditData | null>(null);
+  const [activity, start] = useState<Activity | null>(null);
+  const launchingButton = useRef<HTMLButtonElement | null>(null);
+  const comparison = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (activity) comparison.current?.querySelector("button")?.focus();
+    else launchingButton.current?.focus();
+  }, [activity]);
   const [error, fail] = useState(false);
   useEffect(() => {
     fetchJSON<AuditData>("/model-study.json")
@@ -490,8 +492,34 @@ export function ModelAudit() {
     );
   return (
     <div className="model-audit">
-      <FactCheck run={runs[0]} />
-      <Runs runs={runs} />
+      <div hidden={activity !== null}>
+        <FactCheck run={runs[0]} />
+        <div className="audit-choices">
+          <button
+            className="text-button"
+            onClick={(e) => {
+              launchingButton.current = e.currentTarget;
+              start("query");
+            }}
+          >
+            Compare two runs <ArrowRight size={16} />
+          </button>
+          <button
+            className="text-button"
+            onClick={(e) => {
+              launchingButton.current = e.currentTarget;
+              start("live");
+            }}
+          >
+            Ask your own <ArrowRight size={16} />
+          </button>
+        </div>
+      </div>
+      {activity && (
+        <div ref={comparison}>
+          <Runs runs={runs} initial={activity} back={() => start(null)} />
+        </div>
+      )}
     </div>
   );
 }

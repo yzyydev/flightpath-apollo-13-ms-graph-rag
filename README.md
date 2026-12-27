@@ -48,14 +48,14 @@ Choose **Start exploring**. Three short screens introduce Microsoft GraphRAG, sh
 | --- | --- | --- |
 | **Guided tour** | Follow a roll of tape from a radio call to a measured result. | Numbered citations open the original passages. |
 | **Explorer** | Ask “How did oxygen loss affect power?” Switch to **Communities**, then use **Find path**. | An oxygen tank, fuel cells and a power bus can be connected through evidence. A link alone does not establish cause. |
-| **Compare methods** | Ask “How did the crew get home?” Open **Compare citations**. | Which methods cited flight conversations? Which relied on later findings? Expand **How this answer was found** to inspect and export a trace. |
-| **Timeline** | Step from the bang to the call at `055:55:35`, then inspect the charts. | What the crew knew in flight differs from what investigators later concluded. The route and telemetry are illustrative. |
+| **Compare methods** | Ask “How did the crew get home?” Open **Compare citations** or select a method for the full answer. | Which methods cited flight conversations? Which relied on later findings? Expand **How this answer was found** to inspect and export a trace. |
+| **Timeline** | Advance one event to the call at `055:55:35`, then open **Telemetry**. | What the crew knew in flight differs from what investigators later concluded. The route and telemetry are illustrative. |
 | **Timeline → Radio search** | Select **Venting** and press **Next mention** twice. | [Nine seconds separate the two records](docs/walkthrough.md#what-could-you-have-known). Why did a similarity search miss both? |
-| **Sources** | Look up `A829`, a speaker, a Board section or a mission time. | One crew member was worried about filing his taxes. |
+| **Sources** | Search for `A829` or a mission time. Open **Filters** to pick a speaker or Board section. | One crew member was worried about filing his taxes. |
 | **Index lab** | Compare **Houston** and **Roger**. Filter to phrases linked only in passages. | The same words produce very different graphs when you change the unit of text. |
 | **Model audit** | In Index lab, find two mistakes in a generated report. Try **Ask your own** with one starting entity, then five. | Both runs found the time. Even with the instructions in context, the larger graph yielded the wrong explanation. Inspect exactly what each search retrieved. |
-| **Index lab → Search replay** | Select **All four answers**, then try removing community reports from the Local prompt. | Basic and Local read the same five passages. Only Basic described how to bend the card. Follow [all 12 model calls](docs/model-methods.md) to see where the answers diverged. |
-| **How it works** | Explore the four-step lesson and run each method’s example. | Connect a text passage to an entity, a relationship and a community report. |
+| **Index lab → Search replay** | Select **All four answers**, then **Compare prompts**. Switch off community reports. | Basic and Local read the same five passages. Only Basic described how to bend the card. Follow [all 12 model calls](docs/model-methods.md) to see where the answers diverged. |
+| **How it works** | Try **Example** for a short lesson or **Methods** for sample questions. | Connect a text passage to an entity, a relationship and a community report. |
 
 ## Where GraphRAG comes in
 
@@ -71,7 +71,7 @@ Choose **Start exploring**. Three short screens introduce Microsoft GraphRAG, sh
 The normal setup runs both live searches and shows the saved model answers. For fresh text generation, install [llama.cpp](docs/standard.md#run-locally) with `llama-server` on your PATH, then run `npm run start:model` in place of `npm run dev`. It downloads verified Qwen3 weights once (397 MB) and runs on a local CPU. The bundled indexes let you skip extraction.
 
 - In **Index lab → Model audit → Ask your own**, select **Search both**. Choose **Generate with Qwen3** on either run to have Microsoft’s Local search answer from its actual context.
-- In **Index lab → Search replay**, enter a question under **Run a new search with Qwen3**. Choose either Standard index and any of the four methods. Inspect and export each model call. The [command-line equivalents](docs/model-methods.md#reproduce-the-searches) are `npm run compare:model` for retrieval and generation, and `npm run compare:prompts` for the four fixed-input variations.
+- In **Index lab → Search replay**, open **Run a live search** and enter a question. Choose either Standard index and any of the four methods. Inspect and export each model call. The [command-line equivalents](docs/model-methods.md#reproduce-the-searches) are `npm run compare:model` for retrieval and generation, and `npm run compare:prompts` for the four fixed-input variations.
 - In **Explorer**, try **Draft with Qwen3** on a cited answer from any method. This separate step summarizes only the selected evidence. Compare the draft with the inputs and verify it against the original records.
 
 The model can misread units, invent details or give a wrong answer even when it retrieves the right passage. Model drafts never modify the reviewed graph.

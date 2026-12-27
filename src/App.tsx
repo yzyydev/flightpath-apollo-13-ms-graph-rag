@@ -47,28 +47,28 @@ function loadHistory(): Investigation[] {
 }
 const stops = [
   [
-    "Welcome to Flightpath",
-    "Start with “How did duct tape save lives?” We’ll use Local search to follow the tape from a radio call to NASA’s accident report.",
+    "A roll of tape",
+    "Follow a Local search from a radio call to NASA’s report.",
     "Ask a question",
   ],
   [
-    "Trace a rescue",
-    "The bright lines connect the tape to the filter adapter. The numbers on the graph match citations in the answer.",
+    "Read the graph",
+    "Bright lines trace the repair. Numbers match citations in the answer.",
     "Inspect a link",
   ],
   [
     "Check the evidence",
-    "This connection links the makeshift adapter to the drop in carbon dioxide. Open the first supporting passage to see the measured change.",
+    "Did carbon dioxide levels fall? Check the first source for the measurement.",
     "See the report",
   ],
   [
     "Compare records",
-    "The report puts the repair at hour 93. Jack Swigert repeated the instructions at 90:38:31. The two records tell different parts of the story.",
+    "Swigert repeated the instructions around hour 90. The report dates the repair to hour 93.",
     "View communities",
   ],
   [
     "From details to themes",
-    "A community groups closely linked people and events. This one connects a crew change to the filter repair. Try Global search to compare themes.",
+    "This community connects a last-minute crew change to the filter repair.",
     "Start exploring",
   ],
 ];
@@ -233,7 +233,7 @@ export default function App({
     setStack([]);
     setPaths(false);
     setValue("");
-    if (window.innerWidth <= 760) window.scrollTo(0, 0);
+    if (window.innerWidth <= 760) main.current?.scrollTo(0, 0);
   }
   function route(v: View) {
     if (v !== view) {
@@ -439,7 +439,7 @@ export default function App({
                 <h2>{activeTour[0]}</h2>
                 <p id="tour-instruction">
                   {tour === 1 && error
-                    ? "Live search is unavailable. You can still inspect the reviewed connection and read the report."
+                    ? "Search is unavailable. You can still inspect the link and report."
                     : activeTour[1]}
                 </p>
                 <div className="row">

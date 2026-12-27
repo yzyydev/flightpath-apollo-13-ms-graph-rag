@@ -1,6 +1,6 @@
 # Give a five-minute Flightpath demo
 
-Start the [local app](../README.md#run-it) and choose **Start exploring**. In the introduction, point out that a question can lead to more than one document. Open **citation 1** to show the original Review Board excerpt. On the last step, choose **Start guided tour** for a short interactive version or **Open Explorer** to present the sequence below.
+Start the [local app](../README.md#run-it) and choose **Start exploring**. In the introduction, point out that a question can lead to more than one document. Select **1 Open source** to show the original Review Board excerpt. On the last step, choose **Start guided tour** for a short interactive version or **Open Explorer** to present the sequence below.
 
 For a quick introduction without installing anything, download the [silent MP4](flightpath.mp4) or read the [timed captions](flightpath.vtt). The **Watch demo** player on the overview also offers a transcript. Select any timestamp to jump to that point.
 
@@ -27,13 +27,13 @@ Hover or focus a numbered citation to light up the matching passage on the graph
 
 ![A Local answer highlighting the mailbox, gray tape, scrubbers and carbon dioxide](answer.jpg)
 
-Open **A5934** in Sources under the answer. NASA’s transcript says **gray tape**. This demo maps the phrase “duct tape” to the same entity. Close the passage, expand the sources list and open **B7367**. The Review Board reports that carbon dioxide partial pressure dropped from 7.5 to about 0.1 mm Hg.
+Expand **Sources** under the answer and open **A5934**. NASA’s transcript says **gray tape**. This demo maps the phrase “duct tape” to the same entity. Close the passage and open **B7367** from the same list. The Review Board reports that carbon dioxide partial pressure dropped from 7.5 to about 0.1 mm Hg.
 
 **Ask the room** which record tells us how to build the device and which record establishes the outcome. A citation next to a sentence lets us check whether it supports that particular claim.
 
 ## 1:15 · Try four searches
 
-Choose **Compare methods** and expand **Compare citations**. Select a passage ID to read its source. In the checked-in demo the three graph methods cite B7367. Basic finds other radio calls that mention the tape. Look at the actual wording before deciding which result is useful.
+Choose **Compare methods**. Each row previews a result. Expand **Compare citations**. Select a passage ID to read its source. In the checked-in demo the three graph methods cite B7367. Basic finds other radio calls that mention the tape. Look at the actual wording before deciding which result is useful.
 
 ![A matrix of citations for all four methods](citations.jpg)
 
@@ -42,17 +42,17 @@ Choose **Compare methods** and expand **Compare citations**. Select a passage ID
 - **Global** looks across summaries of communities, the tightly linked groups on the map. Try “What were the main challenges of Apollo 13?”
 - **DRIFT** starts from reports and asks smaller questions. Try “How did the astronauts get home?” Open **How this answer was found** to see which questions it asked.
 
-Click **Inspect search records**. Switch from the whole search to one phase. Check marks distinguish the items used in the answer. **Export JSON** saves the answer, record IDs and timing. Multiple methods can agree because they used the same underlying evidence.
+Select a method to expand its answer, then choose **How this answer was found → Inspect search records**. Switch from the whole search to one phase. Check marks distinguish the items used in the answer. **Export JSON** saves the answer, record IDs and timing. Multiple methods can agree because they used the same underlying evidence.
 
 ## 2:30 · Rewind the flight
 
-Open **Timeline**, then **Jump to accident**. Read the next event at `055:55:35`. The transcript records “Houston, we’ve had a problem” and a low-voltage warning. It took investigators much longer to explain the likely ignition source.
+Open **Timeline**. It starts at the accident. Use the right arrow to reach `055:55:35`. The transcript records “Houston, we’ve had a problem” and a low-voltage warning. It took investigators much longer to explain the likely ignition source.
 
 ![The accident in the 22-event interactive timeline](timeline.jpg)
 
-Scroll down to **Inside the failure**, switch to **Main buses** and scrub the readings. What would you infer if telemetry briefly showed zero? Look at the timing of the signal interruption. These are reconstructed teaching data. A gap or a dropped signal cannot, by itself, prove that a tank was empty.
+Open **Telemetry**, switch to **Main buses** and scrub the readings. What would you infer if telemetry briefly showed zero? Look at the timing of the signal interruption. These are reconstructed teaching data. A gap or a dropped signal cannot, by itself, prove that a tank was empty.
 
-Open **Sources** and look up `F850`. Compare the flight director’s instructions with `B5623`, written after the flight. The different records preserve different perspectives on the same emergency.
+Close the chart and use **All events** to find splashdown. Next, open **Sources** and look up `F850`. Compare the flight director’s instructions with `B5623`, written after the flight. The different records preserve different perspectives on the same emergency.
 
 ## 3:30 · Change one indexing choice
 
@@ -84,7 +84,7 @@ Select **What was venting into space?** to ask Local search about the complete f
 
 ## Bonus · Catch the model in a mistake
 
-In **Index lab → Model audit**, ask the audience to check the model’s report against the Review Board paragraph. Which gas was measured? What did the crew add? Compare **Explain the fix** with **Look up a time**. The second graph retrieved the exact instructions in `A5995`. The free-form answer still misunderstood the cue card. Open **See reviewed answer** to check what the Explorer finds in the larger archive.
+In **Index lab → Model audit**, ask the audience to check the model’s report against the Review Board paragraph. Which gas was measured? What did the crew add? Choose **Compare two runs**, then switch from **Explain the fix** to **Look up a time**. The second graph retrieved the exact instructions in `A5995`. The free-form answer still misunderstood the cue card. Open **See reviewed answer** to check what the Explorer finds in the larger archive.
 
 Select **Ask your own** and leave the pressure question in the box. Set **Starting entities** to one, then choose **Search both**. Repeat with five. Select **Hide shared names and passages**. With five, the second run also reaches `B5328`. Does this extra record help establish the actual limit? Open `B7354` for the mission rule, then `B7367` for the outcome. **Inspect context** shows the tables available to each answer.
 
@@ -94,9 +94,9 @@ The [language model guide](standard.md) explains how to enable live generation, 
 
 Open **Index lab → Search replay**. Select **All four answers**. Before reading the notes, ask which answer the group would have trusted. Open `A5995` to see how Jack Swigert described fastening the cue card.
 
-Choose **Local → Inspect call**. Find “communication tool” in the system message. What object does the report describe? Which object does the answer describe? Switch to **DRIFT** and inspect the three numbered Local calls. Did any retrieve the readback?
+Choose **Local → Inspect model calls → Inspect call**. Find “communication tool” in the system message. What object does the report describe? Which object does the answer describe? Switch to **DRIFT** and inspect the three numbered Local calls. Did any retrieve the readback?
 
-Under **Which inputs changed the answer?**, switch off **Community reports**. Which claim disappeared? Turn off **Entities and relationships** too. Check whether the arch reappeared. The four saved runs keep the original passages in precisely the same order. See [the experiment and its limits](model-methods.md#remove-one-input-at-a-time).
+Open **Compare prompts** and switch off **Community reports**. Which claim disappeared? Turn off **Entities and relationships** too. Check whether the arch reappeared. The four saved runs keep the original passages in precisely the same order. See [the experiment and its limits](model-methods.md#remove-one-input-at-a-time).
 
 ## Controls
 

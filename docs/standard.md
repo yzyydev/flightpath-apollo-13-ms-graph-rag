@@ -4,7 +4,7 @@ Can a model find the right record and still get the answer wrong? Open **Index l
 
 ![An interactive check against a paragraph of the Apollo 13 Review Board report](model-audit.jpg)
 
-The [saved runs](../public/model-study.json) are available instantly in the browser. The commands below reproduce the experiment on CPU and accept new questions. The Explorer's live answers use a [separate reviewed graph](implementation.md). Nothing in these generated reports, entities or answers is promoted to the historical record.
+Try the source check, then open **Compare two runs**. Select **Trace a passage into the graph** to see how each [saved run](../public/model-study.json) processed the same words. The commands below reproduce the experiment on CPU and accept new questions. The Explorer's live answers use a [separate reviewed graph](implementation.md). Nothing in these generated reports, entities or answers is promoted to the historical record.
 
 ## What happened
 

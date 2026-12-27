@@ -1,5 +1,5 @@
 import { EntityMark } from "./EntityMark";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import {
   ArrowDownToLine,
   ArrowRight,
@@ -8,10 +8,7 @@ import {
   Boxes,
   ChevronDown,
   ChevronLeft,
-  FileText,
   GitCompareArrows,
-  Network,
-  Orbit,
   Quote,
   RotateCcw,
   Sparkles,
@@ -27,52 +24,48 @@ import {
 import { Citation, Marked } from "./ui";
 import { Evaluation } from "./Evaluation";
 
+const topics = ["Example", "Methods", "Evaluation", "About"] as const;
 const steps = [
   {
     name: "Passages",
-    icon: FileText,
-    title: "Start with a human problem",
-    text: "The lander has three people breathing in a space built for two. Houston needs a way to use spare carbon dioxide filters from the command module. Read the radio call. What was the tape for?",
+    title: "Why did they need tape?",
+    text: "Three astronauts shared a lander built for two. Start with Houston’s instructions for a makeshift air filter.",
   },
   {
     name: "Connections",
-    icon: Network,
-    title: "Connect the pieces",
-    text: "In the transcript, the crew calls it gray tape. In our question it’s duct tape. A reviewed graph gives those words one shared identity, or entity. Follow its links to see what the crew built and why.",
+    title: "Two names, one object",
+    text: "We linked “gray tape” and “duct tape” to the same entity. Open a connection to check the evidence.",
   },
   {
     name: "Communities",
-    icon: Orbit,
-    title: "Look for patterns",
-    text: "GraphRAG uses an algorithm called Leiden to find groups of closely connected entities. The members of this group help explain how a last-minute crew change connects to the improvised filter.",
+    title: "Find the bigger story",
+    text: "GraphRAG groups closely linked entities into communities. This one connects a last-minute crew change to the repair.",
   },
   {
     name: "Retrieval",
-    icon: Sparkles,
-    title: "Ask the same question four ways",
-    text: "Search can start from a passage, an entity, or a wider view of the mission. Compare what each method brings back, then open a citation. Can you find both the construction instructions and the measured result?",
+    title: "Did the repair work?",
+    text: "Compare four searches. Which finds both the crew’s instructions and the measured drop in carbon dioxide?",
   },
 ];
 const lessons: Record<Mode, { question: string; detail: string }> = {
   basic: {
     question: "Who said “that roll of gray tape”?",
     detail:
-      "Search the eight nearest text passages. Quotation marks narrow the excerpts to those exact words. A close passage can still miss the line.",
+      "Find similar passages. Put a phrase in quotes to look for those exact words.",
   },
   local: {
     question: "What caused the explosion?",
     detail:
-      "Match the question to specific entities. Gather their neighbors, links, community reports and source passages.",
+      "Start with an entity and follow its connections to reports and passages.",
   },
   global: {
     question: "What were the main challenges of Apollo 13?",
-    detail:
-      "Read the top-level reports in batches. Collect relevant findings from each batch, then combine the strongest ones.",
+    detail: "Combine findings from community reports for a mission-wide view.",
   },
   drift: {
     question: "How did the astronauts get home?",
     detail:
-      "Use reports to pose three follow-up questions. Run local searches for those questions and combine the evidence.",
+      "Use reports to ask follow-up questions, then run local searches for each.",
   },
 };
 const ductTape = "How did duct tape save lives?";
@@ -96,8 +89,10 @@ function Example({ step }: { step: number }) {
         <p>
           <Marked
             s={
-              units.A5934?.rows?.[0][2] ??
-              (retryArchive ? "Call unavailable." : "Loading call…")
+              units.A5934?.rows?.[0][2].replace(
+                /, the two LCGs[\s\S]*$/,
+                "…",
+              ) ?? (retryArchive ? "Call unavailable." : "Loading call…")
             }
             term="gray tape"
           />
@@ -127,7 +122,6 @@ function Example({ step }: { step: number }) {
             </button>
           );
         })}
-        <small>Open a link to read the passages supporting it.</small>
       </div>
     );
   if (step === 2)
@@ -176,6 +170,14 @@ function Example({ step }: { step: number }) {
 export function Guide({ intro }: { intro: () => void }) {
   const { graph, ask, compare, go } = useMission();
   const [step, choose] = useState(0);
+  const stepLabel = useRef<HTMLDivElement>(null);
+  function showStep(next: number) {
+    choose(next);
+    requestAnimationFrame(() =>
+      stepLabel.current?.scrollIntoView({ block: "nearest" }),
+    );
+  }
+  const [topic, setTopic] = useState<(typeof topics)[number]>("Example");
   const stats = [
     [graph.units.toLocaleString("en-US"), "Passages"],
     [graph.nodes.length, "Entities"],
@@ -185,236 +187,219 @@ export function Guide({ intro }: { intro: () => void }) {
   return (
     <main className="page-scroll">
       <div className="page-content guide">
-        <div className="guide-hero surface">
-          <span className="eyebrow">
-            <BookOpen size={16} /> Microsoft GraphRAG {graph.version}
-          </span>
+        <div className="page-title row guide-hero">
           <h1>How GraphRAG works</h1>
-          <p>
-            A radio call tells you what Houston asked for. A later report tells
-            you if it worked. GraphRAG connects those records through the
-            people, equipment and events they share.
-          </p>
-          <div className="guide-stats">
-            {stats.map(([value, name]) => (
-              <div key={name}>
-                <b>{value}</b>
-                <small>{name}</small>
-              </div>
-            ))}
-          </div>
           <button className="text-button replay-intro" onClick={intro}>
             <RotateCcw size={15} /> Replay introduction
           </button>
         </div>
-        <section className="lesson">
-          <h2>Follow a roll of tape</h2>
-          <div className="surface lesson-wrap">
-            <div className="lesson-tabs">
-              {steps.map(({ name, icon: Icon }, i) => (
-                <button
-                  key={i}
-                  aria-pressed={i === step}
-                  onClick={() => choose(i)}
-                >
-                  <Icon size={16} />
-                  <span>0{i + 1}</span> {name}
-                </button>
-              ))}
-            </div>
-            <div key={step} className="lesson-stage">
+        <div className="lesson-tabs" role="group" aria-label="Guide topics">
+          {topics.map((name) => (
+            <button
+              key={name}
+              onClick={() => setTopic(name)}
+              aria-pressed={name === topic}
+            >
+              {name}
+            </button>
+          ))}
+        </div>
+        {topic === "Example" && (
+          <section className="lesson" aria-label="Follow a roll of tape">
+            <div className="lesson-stage">
               <div className="lesson-info">
-                <div className="micro">
-                  Step {step + 1} of {steps.length}
+                <div className="micro" aria-live="polite" ref={stepLabel}>
+                  Step {step + 1} of {steps.length} · {steps[step].name}
                 </div>
-                <h3>{steps[step].title}</h3>
+                <h2>{steps[step].title}</h2>
                 <p>{steps[step].text}</p>
-                <div className="event-actions">
-                  <button
-                    className="icon"
-                    aria-label="Previous step"
-                    disabled={!step}
-                    onClick={() => choose(step - 1)}
-                  >
-                    <ChevronLeft size={17} />
-                  </button>
-                  <button
-                    className="text-button"
-                    onClick={() => choose((step + 1) % steps.length)}
-                  >
-                    {step === 3 ? "Start over" : steps[step + 1].name}
-                    <ArrowRight size={15} />
-                  </button>
-                </div>
               </div>
               <div className="example">
                 <Example step={step} />
               </div>
+              <div className="event-actions">
+                <button
+                  className="icon"
+                  aria-label="Previous step"
+                  disabled={!step}
+                  onClick={() => showStep(step - 1)}
+                >
+                  <ChevronLeft size={17} />
+                </button>
+                <button
+                  className="button secondary"
+                  onClick={() => showStep((step + 1) % steps.length)}
+                >
+                  {step === 3 ? "Start over" : steps[step + 1].name}
+                  <ArrowRight size={15} />
+                </button>
+              </div>
             </div>
-          </div>
-        </section>
-        <section className="method-guide">
-          <h2>Choose a search method</h2>
-          <div className="method-cards">
-            {modeKeys.map((m) => {
-              const Icon = modes[m].icon;
-              const q = lessons[m].question;
-              return (
-                <article className="surface" key={m}>
-                  <h3>
-                    <Icon size={19} />
-                    {modes[m].title} search
-                  </h3>
-                  <p>{lessons[m].detail}</p>
-                  <div className="row">
-                    <button onClick={() => ask(q, m)}>
-                      {q} <ArrowUpRight size={15} />
-                    </button>
-                    <button
-                      className="icon"
-                      title="Compare all methods"
-                      aria-label={"Compare all methods for " + q}
-                      onClick={() => compare(q)}
-                    >
-                      <GitCompareArrows size={16} />
-                    </button>
+          </section>
+        )}
+        {topic === "Methods" && (
+          <section className="method-guide">
+            <h2>Choose a search method</h2>
+            <div className="method-cards">
+              {modeKeys.map((m) => {
+                const Icon = modes[m].icon;
+                const q = lessons[m].question;
+                return (
+                  <article className="surface" key={m}>
+                    <h3>
+                      <Icon size={19} />
+                      {modes[m].title} search
+                    </h3>
+                    <p>{lessons[m].detail}</p>
+                    <div className="row">
+                      <button onClick={() => ask(q, m)}>
+                        {q} <ArrowUpRight size={15} />
+                      </button>
+                      <button
+                        className="icon"
+                        title="Compare all methods"
+                        aria-label={"Compare all methods for " + q}
+                        onClick={() => compare(q)}
+                      >
+                        <GitCompareArrows size={16} />
+                      </button>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          </section>
+        )}
+        {topic === "Evaluation" && <Evaluation />}
+        {topic === "About" && (
+          <section className="guide-faq">
+            <div className="guide-stats surface">
+              <span className="eyebrow">
+                <BookOpen size={16} /> Microsoft GraphRAG {graph.version}
+              </span>
+              <h2>Inside this demo</h2>
+              <dl>
+                {stats.map(([value, name]) => (
+                  <div key={name}>
+                    <dt>{name}</dt>
+                    <dd>{value}</dd>
                   </div>
-                </article>
-              );
-            })}
-          </div>
-        </section>
-        <Evaluation />
-        <section className="guide-faq">
-          <h2>Inside this demo</h2>
-          <details open>
-            <summary>
-              What does Microsoft GraphRAG do here?
-              <ChevronDown size={17} />
-            </summary>
-            <p>
-              GraphRAG is short for graph-based retrieval-augmented generation.
-              A search gathers evidence before a model writes an answer. We use
-              Microsoft’s Bring Your Own Graph workflow to cluster{" "}
-              {graph.nodes.length} reviewed entities into{" "}
-              {graph.groups.filter((g) => !g.level).length} communities and{" "}
-              {graph.groups.filter((g) => g.level).length} subcommunities. We
-              supply the links, weights and report text. Microsoft’s Basic,
-              Local, Global and DRIFT engines build the search context and run
-              the queries.
-            </p>
-          </details>
-          <details>
-            <summary>
-              Could a computer find these links on its own?
-              <ChevronDown size={17} />
-            </summary>
-            <p>
-              Try Microsoft’s FastGraphRAG extractor in the Index lab. The same
-              radio traffic produced 32,760 phrase pairs when split by
-              transmission and 82,358 when grouped into passages. Open the calls
-              behind a pair to see why sharing a passage can be misleading.
-            </p>
-            <button className="text-button" onClick={() => go("lab")}>
-              Explore both indexes <ArrowRight size={15} />
-            </button>
-          </details>
-          <details>
-            <summary>
-              How are answers written?
-              <ChevronDown size={17} />
-            </summary>
-            <p>
-              Flightpath runs on a local server. MiniLM converts text to
-              numerical vectors so related meanings can match. A vocabulary of
-              mission terms helps rank graph results. In place of a hosted
-              generative model, a deterministic adapter selects sentences from
-              retrieved, reviewed facts or quotes from the archive. Open “How
-              this answer was found” to inspect the search. If there is no close
-              graph match, the app tries Basic search. It can miss relevant
-              facts or select a related passage that doesn’t answer your
-              question. When you start the optional local Qwen3 service, “Draft
-              with Qwen3” rewrites the selected passages in a separate panel.
-              You can check the generated text against every input and source.
-            </p>
-          </details>
-          <details>
-            <summary>
-              What do the map symbols mean?
-              <ChevronDown size={17} />
-            </summary>
-            <p>
-              Circles represent people, squares spacecraft, hexagons systems,
-              diamonds events and triangles places. The largest icons mark
-              landmarks. The small dots attached by thin lines open cited
-              sources. Each shared passage appears once, near one of its
-              entities. When an answer follows a link, the numbered markers
-              match its citations. Use “Fit graph” to see the whole network or
-              “Focus selection” to zoom back in. The layout is hand-positioned.
-              A line represents a documented relationship. A shortest path can
-              run either way along a link and does not prove causation.
-            </p>
-          </details>
-          <details>
-            <summary>
-              What is historical and what is illustrative?
-              <ChevronDown size={17} />
-            </summary>
-            <p>
-              The evidence comes from NASA’s air-to-ground transcript, a partial
-              independent transcription of the flight director loop, and
-              chapters 3–5 of the Review Board report. NASA supplied the
-              photographs. The lunar scene on the overview is an AI
-              illustration. The flight diagram shows an approximate route. The
-              telemetry chart uses an educational reconstruction. These visuals
-              are excluded from search. This project has no affiliation with
-              NASA or Microsoft.
-            </p>
-          </details>
-          <details>
-            <summary>
-              Where do my questions go?
-              <ChevronDown size={17} />
-            </summary>
-            <p>
-              Questions are sent to the server running this demo. All searches
-              use local data and models. The 20 most recent successful searches
-              are kept in this browser. You can clear them using the history
-              button beside “Ask the graph”.
-            </p>
-          </details>
-          <div className="resources">
-            <a
-              className="button secondary"
-              href={microsoft}
-              target="_blank"
-              rel="noreferrer"
-            >
-              Microsoft GraphRAG <ArrowUpRight size={14} />
-            </a>
-            <a
-              className="button secondary"
-              href={github + "/blob/main/docs/research.md"}
-              target="_blank"
-              rel="noreferrer"
-            >
-              <Boxes size={16} />
-              Research notes <ArrowUpRight size={14} />
-            </a>
-            <a
-              className="button secondary"
-              href={github + "/blob/main/data/README.md"}
-              target="_blank"
-              rel="noreferrer"
-            >
-              Source credits <ArrowUpRight size={14} />
-            </a>
-            <a className="button secondary" href="/graph.json" download>
-              <ArrowDownToLine size={16} />
-              Download graph
-            </a>
-          </div>
-        </section>
+                ))}
+              </dl>
+            </div>
+            <details>
+              <summary>
+                What does Microsoft GraphRAG do here?
+                <ChevronDown size={17} />
+              </summary>
+              <p>
+                GraphRAG stands for graph-based retrieval-augmented generation.
+                We supplied reviewed entities, links and reports. Microsoft’s
+                Bring Your Own Graph workflow used Leiden clustering to find{" "}
+                {graph.groups.filter((g) => !g.level).length} communities and{" "}
+                {graph.groups.filter((g) => g.level).length} subcommunities. The
+                Basic, Local, Global and DRIFT engines retrieve evidence.
+              </p>
+            </details>
+            <details>
+              <summary>
+                Could a computer find these links on its own?
+                <ChevronDown size={17} />
+              </summary>
+              <p>
+                Yes. Microsoft’s FastGraphRAG found 32,760 phrase pairs in
+                individual transmissions and 82,358 in grouped passages. Try a
+                pair in Index lab to see how grouping affects the result.
+              </p>
+              <button className="text-button" onClick={() => go("lab")}>
+                Explore both indexes <ArrowRight size={15} />
+              </button>
+            </details>
+            <details>
+              <summary>
+                How are answers written?
+                <ChevronDown size={17} />
+              </summary>
+              <p>
+                MiniLM matches related meanings. Mission terms help rank the
+                results. By default, Flightpath selects sentences from retrieved
+                facts or transcripts. If the graph has no close match, it tries
+                Basic search. Even a close match can miss the point. You can
+                inspect the evidence and, on servers running Qwen3, compare an
+                optional generated draft.
+              </p>
+            </details>
+            <details>
+              <summary>
+                What do the map symbols mean?
+                <ChevronDown size={17} />
+              </summary>
+              <p>
+                Circles represent people, squares spacecraft, hexagons systems,
+                diamonds events and triangles places. Numbered dots match answer
+                citations. Select a line to inspect its sources. The layout is
+                hand-positioned. A path between two points can run either way
+                and does not prove causation.
+              </p>
+            </details>
+            <details>
+              <summary>
+                What is historical and what is illustrative?
+                <ChevronDown size={17} />
+              </summary>
+              <p>
+                Search covers NASA’s radio calls, a partial independent
+                transcript of the flight director loop and chapters 3–5 of the
+                Review Board report. The photos are from NASA. The overview uses
+                an AI illustration. The flight path and telemetry are
+                educational reconstructions. Flightpath is independent of NASA
+                and Microsoft.
+              </p>
+            </details>
+            <details>
+              <summary>
+                Where do my questions go?
+                <ChevronDown size={17} />
+              </summary>
+              <p>
+                This demo’s server runs the searches locally. Your browser
+                remembers the last 20 successful searches. Clear them from
+                History beside “Ask the graph”.
+              </p>
+            </details>
+            <div className="resources">
+              <a
+                className="button secondary"
+                href={microsoft}
+                target="_blank"
+                rel="noreferrer"
+              >
+                Microsoft GraphRAG <ArrowUpRight size={14} />
+              </a>
+              <a
+                className="button secondary"
+                href={github + "/blob/main/docs/research.md"}
+                target="_blank"
+                rel="noreferrer"
+              >
+                <Boxes size={16} />
+                Research notes <ArrowUpRight size={14} />
+              </a>
+              <a
+                className="button secondary"
+                href={github + "/blob/main/data/README.md"}
+                target="_blank"
+                rel="noreferrer"
+              >
+                Source credits <ArrowUpRight size={14} />
+              </a>
+              <a className="button secondary" href="/graph.json" download>
+                <ArrowDownToLine size={16} />
+                Download graph
+              </a>
+            </div>
+          </section>
+        )}
       </div>
     </main>
   );

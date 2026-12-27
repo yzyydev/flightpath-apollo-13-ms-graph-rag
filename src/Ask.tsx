@@ -10,9 +10,7 @@ import {
   CircleHelp,
   GitCompareArrows,
   History,
-  Plus,
   Shuffle,
-  Sparkles,
   ListTree,
   LoaderCircle,
   Check,
@@ -79,7 +77,7 @@ export function Composer({ mode, changeMode, value, setValue }: ComposerProps) {
             submit();
           }
         }}
-        placeholder="Ask anything about Apollo 13…"
+        placeholder="Ask about Apollo 13…"
         maxLength={400}
         rows={2}
       />
@@ -325,20 +323,7 @@ export function Ask({
   if (answer || pending || error)
     return (
       <div className="rail-body detail-body" key={question}>
-        <div className="row">
-          <Back close={clear}>Explorer</Back>
-          <button
-            className="icon"
-            aria-label="New question"
-            title="New question"
-            onClick={clear}
-          >
-            <Plus size={19} />
-          </button>
-        </div>
-        <div className="eyebrow">
-          <Sparkles size={15} /> {modes[mode].title} search
-        </div>
+        <Back close={clear}>New question</Back>
         <h2 className="question">{question}</h2>
         <div className="method-tabs">
           {modeKeys.map((key) => (
@@ -404,12 +389,12 @@ export function Ask({
             <DraftButton key={answer.mode + answer.question} answer={answer} />
             <MethodTrace answer={answer} />
             {refs.length > 0 && (
-              <>
-                <h3 className="detail-subhead">
-                  Sources <span>{refs.length}</span>
-                </h3>
-                <SourceList refs={refs} />
-              </>
+              <details className="answer-sources">
+                <summary>
+                  Sources ({refs.length})<ChevronDown size={16} />
+                </summary>
+                <SourceList refs={refs} limit={refs.length} />
+              </details>
             )}
           </>
         )}
@@ -434,10 +419,6 @@ export function Ask({
             <History size={18} />
           </button>
         </div>
-        <p className="intro">
-          Search the mission records. Follow the links on the graph and open a
-          citation to check the evidence.
-        </p>
         <Composer {...composer} />
         <div className="row suggestions-heading">
           <span>Suggested questions</span>

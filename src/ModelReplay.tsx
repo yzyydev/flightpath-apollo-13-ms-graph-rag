@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import {
   ArrowUpRight,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
   Cpu,
@@ -83,21 +84,18 @@ const stages = {
   ],
 };
 const observations = {
-  basic: [
-    "form an arch",
-    "The model found the arch. Check what it left out about how the crew secured the card.",
-  ],
+  basic: ["form an arch", "How did the crew keep the arch in place?"],
   local: [
     "communication tool",
-    "The same five passages arrived in a different order with extra tables. Report 6 calls the tape a communication tool. The answer transfers the claim to the card.",
+    "Report 6 calls the tape a communication tool. The answer applies this claim to the card.",
   ],
   global: [
     "during reentry",
-    "The second map call scored the reentry claim 85 out of 100. The repair took place around 93 hours, nearly two days before reentry.",
+    "The repair took place around hour 93, nearly two days before reentry.",
   ],
   drift: [
     "mission survival",
-    "Three follow-ups focused on cabin limits and life support. None retrieved the crew’s readback. The final answer gives the purpose but omits the steps.",
+    "None of the three follow-ups found the crew’s instructions. Which steps are missing?",
   ],
 };
 const fmt = (n: number) => n.toLocaleString("en-US");
@@ -280,7 +278,7 @@ function MethodAnswer({
       <p>
         <Marked s={trace.answer} term={saved ? highlight : ""} />
       </p>
-      <ModelUsage tokens={total(trace)} elapsed={trace.elapsed} />
+      {!saved && <ModelUsage tokens={total(trace)} elapsed={trace.elapsed} />}
       {saved ? (
         <div className="replay-caption">
           <strong>What to check</strong>
@@ -310,21 +308,18 @@ function Recorded({ traces }: { traces: ModelTrace[] }) {
     <section className="surface recorded">
       <div className="row replay-title">
         <div className="micro">
-          <Cpu size={15} /> Saved run {trace.run} · {trace.model}
+          <Cpu size={15} /> Saved · Qwen3
         </div>
         <button className="text-button" onClick={() => show(true)}>
           <GitCompareArrows size={15} /> All four answers
         </button>
       </div>
       <h2>{trace.question}</h2>
-      <p>
-        Choose a method. Bars compare total input and output tokens across all
-        calls.
-      </p>
       <div
         className="method-selector"
         role="group"
         aria-label="Recorded method"
+        aria-description="The bars compare total input and output tokens across all calls."
       >
         {traces.map((item, i) => {
           const Icon = modes[item.mode].icon;
@@ -349,10 +344,14 @@ function Recorded({ traces }: { traces: ModelTrace[] }) {
           );
         })}
       </div>
-      <div className="replay-panes">
-        <MethodAnswer trace={trace} saved />
+      <MethodAnswer trace={trace} saved />
+      <details className="lab-fold recorded-calls">
+        <summary>
+          Inspect model calls <ChevronDown size={16} />
+        </summary>
         <CallViewer key={trace.mode} trace={trace} />
-      </div>
+        <ModelUsage tokens={total(trace)} elapsed={trace.elapsed} />
+      </details>
       {compare && (
         <Modal
           title="Four answers from Qwen3"
@@ -362,8 +361,8 @@ function Recorded({ traces }: { traces: ModelTrace[] }) {
           <div className="scroll-dialog">
             <h3>{trace.question}</h3>
             <p>
-              All four results come from the same seven-passage Standard index.
-              Read the original instructions <Citation uid="A5995" />.
+              Check the four answers against Swigert’s instructions{" "}
+              <Citation uid="A5995" />.
             </p>
             <div>
               {traces.map((item) => (
@@ -402,9 +401,8 @@ function Variants({ local, prompts }: { local: ModelTrace; prompts: Prompts }) {
     <section className="variants">
       <h2>Which inputs changed the answer?</h2>
       <p>
-        These four saved prompts keep the Local question, instructions and all
-        five source passages in the same order. Switch off a generated table and
-        check what Qwen3 says the card was for.
+        Switch off a table to replay a saved Local answer. The five source
+        passages stay in the same order.
       </p>
       <div className="surface replay-panes">
         <div className="variant-picker">
@@ -465,12 +463,15 @@ function Variants({ local, prompts }: { local: ModelTrace; prompts: Prompts }) {
           Crew readback · Jack Swigert{" "}
           <Citation uid="A5995" highlight="form an arch" />
         </div>
-        {readback && <p>“{readback[2]}”</p>}
+        {readback && (
+          <p>
+            “{readback[2].replace(/^.*?(Take a cue card.*?here\.).*$/, "…$1…")}”
+          </p>
+        )}
       </div>
       <p className="note">
-        The communication claim appeared in both answers with reports. Neither
-        answer without reports recovered the arch. These results cover one
-        question and one small model.
+        Both answers with reports mentioned communication. None described the
+        arch. This experiment covers one question and one model.
       </p>
       {inspect && (
         <Messages
@@ -510,9 +511,8 @@ function LiveMethod({ initial }: { initial: string }) {
     <section className="live-method">
       <h2>Run a new search with Qwen3</h2>
       <p>
-        Choose either Standard index of the seven filter passages. Each search
-        runs one method on this CPU. DRIFT can take several minutes. Stay on
-        this tab for the result.
+        Choose a Standard index for the seven filter passages. Stay on this tab
+        while the CPU runs your search. DRIFT can take several minutes.
       </p>
       <form
         className="surface"
@@ -624,30 +624,48 @@ export function ModelReplay() {
   return (
     <div className="model-replay">
       <Recorded traces={traces} />
-      <Variants local={local} prompts={prompts} />
-      {languageModel && <LiveMethod initial={local.question} />}
-      <footer>
-        <Layers3 size={16} />{" "}
-        <span>
-          Microsoft GraphRAG {local.graphrag} · Qwen3 · MiniLM · LanceDB
-        </span>
-        <div>
-          <a
-            className="text-button"
-            href={github + "/blob/main/docs/model-methods.md"}
-            target="_blank"
-            rel="noreferrer"
-          >
-            Run locally <ArrowUpRight size={14} />
-          </a>
-          <a className="text-button" href="/model-methods.json" download>
-            <Download size={15} /> Model calls
-          </a>
-          <a className="text-button" href="/prompt-variants.json" download>
-            <Download size={15} /> Prompt variants
-          </a>
-        </div>
-      </footer>
+      <details className="lab-fold prompt-experiment">
+        <summary>
+          Compare prompts <ChevronDown size={16} />
+        </summary>
+        <Variants local={local} prompts={prompts} />
+      </details>
+      {languageModel && (
+        <details className="lab-fold live-experiment">
+          <summary>
+            Run a live search <ChevronDown size={16} />
+          </summary>
+          <LiveMethod initial={local.question} />
+        </details>
+      )}
+      <details className="lab-fold">
+        <summary>
+          Model details and downloads <ChevronDown size={16} />
+        </summary>
+        <footer>
+          <Layers3 size={16} />{" "}
+          <span>
+            Run {local.run} · Microsoft GraphRAG {local.graphrag} ·{" "}
+            {local.model} · MiniLM · LanceDB
+          </span>
+          <div>
+            <a
+              className="text-button"
+              href={github + "/blob/main/docs/model-methods.md"}
+              target="_blank"
+              rel="noreferrer"
+            >
+              Run locally <ArrowUpRight size={14} />
+            </a>
+            <a className="text-button" href="/model-methods.json" download>
+              <Download size={15} /> Model calls
+            </a>
+            <a className="text-button" href="/prompt-variants.json" download>
+              <Download size={15} /> Prompt variants
+            </a>
+          </div>
+        </footer>
+      </details>
     </div>
   );
 }

@@ -130,7 +130,7 @@ function ExtractedPhrases({
   if (!tags?.length) return null;
   return (
     <div className="radio-phrases">
-      <small>Search a FastGraphRAG phrase from the latest call</small>
+      <small>Search phrases from the latest call</small>
       <div className="radio-tags">
         {tags.map((tag) => (
           <button key={tag} onClick={() => search(tag)}>
@@ -321,10 +321,7 @@ export function RadioSearch({
   return (
     <Modal title="Radio search" onClose={close} className="radio-search">
       <div className="scroll-dialog">
-        <p>
-          When did they first say it? Move the clock to search calls that had
-          started by then. Both searches exclude the later Review Board report.
-        </p>
+        <p>Move the clock to search only calls that had started by then.</p>
         <div className="radio-tags shortcuts">
           {clues.map(([label, words, start]) => (
             <button
@@ -401,9 +398,7 @@ export function RadioSearch({
           </div>
         </div>
         {!term ? (
-          <p className="radio-hint">
-            Enter a phrase or choose a shortcut to compare both searches.
-          </p>
+          <p className="radio-hint">Enter a phrase or choose a shortcut.</p>
         ) : (
           <div className="radio-comparison">
             <section aria-label="Exact wording">
@@ -427,7 +422,9 @@ export function RadioSearch({
                           (gap === 1 ? " second" : " seconds") +
                           " apart."
                         : known.length
-                          ? "Matching lines, newest first."
+                          ? known.length === 1
+                            ? "First mention."
+                            : "Newest first."
                           : next
                             ? "No match by " + clock(at) + "."
                             : "Try fewer words or both channels."}
@@ -449,7 +446,7 @@ export function RadioSearch({
                       {!all.length
                         ? "Fetching radio calls…"
                         : next
-                          ? "Choose Next mention to jump to the first matching call."
+                          ? "Next mention jumps to the first match."
                           : "No matching call so far."}
                     </p>
                   )}
@@ -488,10 +485,6 @@ export function RadioSearch({
                       term={term}
                     />
                   ))}
-                  <p className="note">
-                    Scores show cosine similarity. Open a passage to check its
-                    meaning.
-                  </p>
                 </>
               )}
             </section>
@@ -500,18 +493,29 @@ export function RadioSearch({
         <div className="radio-method note">
           {result && result.clipped > 0 && (
             <span>
-              The search removed {result.excluded} later{" "}
+              Excluded {result.excluded} later{" "}
               {result.excluded === 1 ? "line" : "lines"} from {result.clipped}{" "}
-              {result.clipped === 1 ? "passage" : "passages"} before
-              ranking.{" "}
+              {result.clipped === 1 ? "passage" : "passages"} before ranking.
             </span>
           )}
-          Timestamps mark the start of a line. The Mission Control transcript is
-          partial.
+          <details>
+            <summary>
+              How these searches work <ChevronDown size={15} />
+            </summary>
+            <p>
+              Both searches use radio transcripts up to the time shown. Times
+              mark the start of each call. The Mission Control record is
+              partial.
+            </p>
+            <p>
+              FastGraphRAG supplies the phrase suggestions. Basic ranks passages
+              by cosine similarity. Open a passage to check the match.
+            </p>
+          </details>
         </div>
         {term && (
           <div className="radio-more">
-            <small>Search the full flight and report with Local</small>
+            <small>Search all records with Local</small>
             <button
               className="text-button"
               onClick={() => ask(clue?.[3] ?? term, "local")}
