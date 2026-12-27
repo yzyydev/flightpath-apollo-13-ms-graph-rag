@@ -8,7 +8,7 @@ In the tour, select **Ask the graph** to run Local search. **Inspect a link** is
 
 **Exit tour** lets you continue from the current step in Explorer. Finishing with **Explore on my own** opens a fresh map. It starts with 14 landmarks and 13 links. You can search all entities immediately or choose **Show all 65**.
 
-For a quick look, watch the [49-second Explorer clip](explorer.mp4). The [two-minute walkthrough](flightpath.mp4) includes captions and six chapters. Read the [timed captions](flightpath.vtt) or use **Watch demo** on the overview to jump to any timestamp.
+Watch the guided search on [desktop (49 seconds)](explorer.mp4) or [a phone (30 seconds)](phone.mp4). The [two-minute walkthrough](flightpath.mp4) includes captions and six chapters. Read the [timed captions](flightpath.vtt) or use **Watch demo** on the overview to jump to any timestamp.
 
 | Start | Chapter |
 | --- | --- |

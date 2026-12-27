@@ -174,7 +174,7 @@ The first command checks the interactions and saves still frames and timed capti
 
 The recorder checks for a two-minute run time. After capture, verify the chapters, copy both `flightpath.mp4` and `flightpath.vtt` from `artifacts/recording/` into `docs/` and rebuild. The browser requests the movie only when the visitor opens the player. The [introductory screens](design.md) use small verified excerpts and defer the graph bundle and data until a visitor enters the workspace.
 
-The [short review clip](explorer.mp4) runs from 00:14 to 01:03 and shows the app without the chapter bar. It is separate from the web build. To reproduce it from the project root, run
+The two short review clips stay outside the web build. The [phone recording](phone.mp4) uses Chromium’s emulated 390 × 844 touch viewport at double pixel density. The [desktop clip](explorer.mp4) runs from 00:14 to 01:03 of the walkthrough and crops out the chapter bar. To reproduce the desktop clip from the project root, run
 
 ```sh
 ffmpeg -ss 14 -i docs/flightpath.mp4 -t 49 -map 0:v:0 -vf crop=1600:900:0:0 \
