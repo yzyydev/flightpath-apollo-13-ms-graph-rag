@@ -1,0 +1,27 @@
+X
+
+“Venting something.”
+
+Nine seconds later, the same words appear in Mission Control’s log. Neither call names the gas.
+
+I built Flightpath with Microsoft GraphRAG to follow that clue through Apollo 13’s radio calls, two oxygen tanks and a power failure.
+
+LinkedIn
+
+At 056:09:07, Jim Lovell looks out the hatch of Apollo 13 and reports that the spacecraft is “venting something.”
+
+At 056:09:16, the flight director repeats those words.
+
+What was escaping?
+
+I built Flightpath to explore that question with Microsoft GraphRAG and 2,545 passages from the mission records.
+
+The part I’d pause on is 00:44. I asked four search methods the same question and compared their citations. Basic search surfaced two other radio calls. Local, Global and DRIFT all pointed to the same paragraph in the Apollo 13 Review Board report.
+
+Opening that paragraph made the next question much more interesting. How did an oxygen leak become a power problem?
+
+The 82-second demo follows the evidence all the way to splashdown.
+
+Which question would you ask the archive?
+
+#GraphRAG #Apollo13

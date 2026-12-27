@@ -2,7 +2,9 @@
 
 **How did duct tape save three astronauts?** About 90 hours after launch, Houston asked for gray tape, plastic bags and a cardboard cue card. A different record, written after the flight, reports the drop in carbon dioxide pressure after the improvised filter went into service. Flightpath lets you connect those records, read the evidence and see how four search methods approach the same question.
 
-**[Watch the two-minute captioned demo](docs/flightpath.mp4)** · [Text captions](docs/flightpath.vtt) · [Run the interactive app](#run-it)
+**[Run the interactive app](#run-it)** · [Two-minute walkthrough](docs/flightpath.mp4) · [Text captions](docs/flightpath.vtt)
+
+[**Nine Seconds**](docs/social/README.md) follows two radio calls to the cause of the power loss in 82 seconds. [Watch in landscape](docs/social/flightpath-x.mp4) or [watch in 4∶5](docs/social/flightpath-linkedin.mp4).
 
 ![Flightpath overview with the docked Apollo 13 spacecraft and the Start exploring button](docs/flightpath.jpg)
 

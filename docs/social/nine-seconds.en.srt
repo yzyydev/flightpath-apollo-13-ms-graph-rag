@@ -1,0 +1,118 @@
+1
+00:00:00,250 --> 00:00:02,770
+Fifty-six hours into Apollo 13,
+
+2
+00:00:02,830 --> 00:00:04,230
+two words stand out.
+
+3
+00:00:04,320 --> 00:00:06,110
+“Venting something.”
+
+4
+00:00:06,290 --> 00:00:08,350
+What was escaping?
+
+5
+00:00:08,410 --> 00:00:11,270
+Flightpath uses Microsoft’s GraphRAG
+
+6
+00:00:11,320 --> 00:00:15,080
+to connect the crew’s radio calls
+to the accident report.
+
+7
+00:00:15,380 --> 00:00:18,050
+Start with those two words.
+
+8
+00:00:18,840 --> 00:00:21,800
+Here’s the crew, looking out the hatch.
+
+9
+00:00:22,080 --> 00:00:23,770
+Nine seconds later,
+
+10
+00:00:23,810 --> 00:00:26,020
+the flight director repeats them.
+
+11
+00:00:26,120 --> 00:00:28,960
+Neither call names the gas.
+
+12
+00:00:29,120 --> 00:00:32,510
+Let’s ask the graph what was venting.
+
+13
+00:00:32,960 --> 00:00:34,990
+It links that sighting
+
+14
+00:00:35,060 --> 00:00:37,330
+to two oxygen tanks.
+
+15
+00:00:37,590 --> 00:00:39,990
+Now compare the sources.
+
+16
+00:00:40,170 --> 00:00:43,890
+Basic search finds two other radio calls.
+
+17
+00:00:44,070 --> 00:00:46,210
+All three graph searches
+
+18
+00:00:46,240 --> 00:00:49,120
+cite this paragraph in
+the review board’s report.
+
+19
+00:00:49,620 --> 00:00:51,580
+When tank 2 failed,
+
+20
+00:00:51,640 --> 00:00:55,550
+oxygen also started leaking
+from tank 1,
+
+21
+00:00:55,670 --> 00:00:57,220
+or its plumbing.
+
+22
+00:00:57,850 --> 00:01:00,430
+So why did they lose power?
+
+23
+00:01:00,690 --> 00:01:03,040
+The fuel cells needed oxygen
+
+24
+00:01:03,090 --> 00:01:05,350
+and hydrogen to make electricity.
+
+25
+00:01:05,480 --> 00:01:08,120
+The blast shut two oxygen valves.
+
+26
+00:01:08,200 --> 00:01:09,990
+About three minutes later,
+
+27
+00:01:10,030 --> 00:01:12,400
+two fuel cells stopped working.
+
+28
+00:01:12,570 --> 00:01:15,590
+The lunar module became their lifeboat.
+
+29
+00:01:16,060 --> 00:01:19,470
+All three astronauts made it home.

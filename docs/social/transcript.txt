@@ -1,0 +1,59 @@
+NINE SECONDS
+Flightpath · Apollo 13 with Microsoft GraphRAG
+Descriptive transcript · 1 minute 22 seconds
+
+00:00   APOLLO 13
+
+A monochrome spacecraft rotates against the stars. A thin plume appears near the service module. The opening title reads “Nine seconds.” A quiet instrumental score accompanies the narration and soft interface clicks.
+
+Narrator
+Fifty-six hours into Apollo 13, two words stand out. “Venting something.” What was escaping?
+
+00:08   RADIO SEARCH
+
+On Flightpath’s Apollo 13 overview, the pointer selects Timeline, opens Radio search and chooses Venting. The search field fills with “venting something.”
+
+Narrator
+Flightpath uses Microsoft’s GraphRAG to connect the crew’s radio calls to the accident report. Start with those two words.
+
+00:18   TWO CALLS
+
+The first match is logged at 056:09:07. Jim Lovell reports that the spacecraft is “venting something out into the - into space.” The next match is on the flight director’s loop at 056:09:16. “Crew thinks they’re venting something.” A line joins the two timestamps and counts out the nine-second gap.
+
+Narrator
+Here’s the crew, looking out the hatch. Nine seconds later, the flight director repeats them. Neither call names the gas.
+
+00:29   EXPLORER
+
+The pointer selects “What was venting into space?” A path on the graph runs from Lovell to the sighting, then to oxygen tanks 1 and 2. Numbers on the graph link to the cited records.
+
+Narrator
+Let’s ask the graph what was venting. It links that sighting to two oxygen tanks.
+
+00:38   COMPARE METHODS
+
+The citation table shows which sources each answer uses. Two checks mark radio passages A5897 and A6821 in the Basic column. Three checks line up in a single row for Local, Global and DRIFT. The pointer opens that source, B4633.
+
+Narrator
+Now compare the sources. Basic search finds two other radio calls. All three graph searches cite this paragraph in the review board’s report.
+
+00:49   SOURCE PASSAGE
+
+A moving underline follows “oxygen tank no. 2,” “oxygen escaping from the tank,” and “a relatively slow leak in oxygen tank no. 1 or its lines or valves.”
+
+Narrator
+When tank 2 failed, oxygen also started leaking from tank 1, or its plumbing.
+
+00:57   POWER LOSS
+
+A follow-up question appears in the search box. “How did oxygen loss affect power?” A link joins the explosion to the fuel cells, then the cells to oxygen. The answer opens a report passage about valves feeding fuel cells 1 and 3. A second passage calls the lunar module a “lifeboat.”
+
+Narrator
+So why did they lose power? The fuel cells needed oxygen and hydrogen to make electricity. The blast shut two oxygen valves. About three minutes later, two fuel cells stopped working. The lunar module became their lifeboat.
+
+01:15   RECOVERY
+
+The timeline reaches “Safe in the Pacific” at 142:54:41 after launch. A capsule descends toward the ocean under three parachutes. The Flightpath wordmark appears above “Apollo 13 with Microsoft GraphRAG.” The music resolves.
+
+Narrator
+All three astronauts made it home.
