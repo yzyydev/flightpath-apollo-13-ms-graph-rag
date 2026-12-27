@@ -40,7 +40,9 @@ Follow the Vite URL, normally [localhost:3000](http://localhost:3000). The encod
 
 ## What to try
 
-Choose **Start exploring**. Three short screens introduce Microsoft GraphRAG, show an original Apollo 13 radio call and let you try a citation. Choose **Open Explorer** to ask your own question or **Start guided tour** to follow a real search. You can skip the introduction and replay it under **How it works**. On a return visit, the overview offers **Open Explorer** directly.
+Choose **Start exploring**. Three short screens introduce Microsoft GraphRAG, show an original Apollo 13 radio call and let you try a citation. On your first visit, **Open Explorer** starts a [guided search](docs/walkthrough.md). Follow the crew from a roll of tape to the Review Board’s measurement, one connection at a time.
+
+Prefer to look around? Choose **Explore on my own**. The map opens with 14 landmarks. Search across the whole index or choose **Show all 65**. Returning visitors go straight to the map and can replay the **Guided tour** from the header.
 
 ![A Local answer with matching numbered records in the answer and on the graph](docs/answer.jpg)
 

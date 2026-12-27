@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useRef, useState } from "react";
-import { X, ArrowRight, ChevronLeft, Network, BookOpen } from "lucide-react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { Network, BookOpen } from "lucide-react";
 import {
   Mission,
   fetchJSON,
@@ -15,6 +15,8 @@ import {
   type View,
 } from "./model";
 import { Header } from "./Navigation";
+import { changePage } from "./Motion";
+import { GuidedTour, tourQuestion } from "./GuidedTour";
 import { GraphMap } from "./GraphMap";
 import { pathBetween, through } from "./layout";
 import { Ask } from "./Ask";
@@ -45,34 +47,6 @@ function loadHistory(): Investigation[] {
     return [];
   }
 }
-const stops = [
-  [
-    "A roll of tape",
-    "Follow a Local search from a radio call to NASA’s report.",
-    "Ask a question",
-  ],
-  [
-    "Read the graph",
-    "Bright lines trace the repair. Numbers match citations in the answer.",
-    "Inspect a link",
-  ],
-  [
-    "Check the evidence",
-    "Did carbon dioxide levels fall? Check the first source for the measurement.",
-    "See the report",
-  ],
-  [
-    "Compare records",
-    "Swigert repeated the instructions around hour 90. The report dates the repair to hour 93.",
-    "View communities",
-  ],
-  [
-    "From details to themes",
-    "This community connects a last-minute crew change to the filter repair.",
-    "Start exploring",
-  ],
-];
-
 /** When the map and its evidence stack, keep both within one tap. */
 function PanelLinks({ label }: { label: string }) {
   const [mapVisible, mark] = useState(true);
@@ -124,7 +98,7 @@ export default function App({
 }: {
   graph: Graph;
   view: View | null;
-  navigate: (view: View | "home" | "intro", startTour?: boolean) => void;
+  navigate: (view: View | "home" | "intro", intent?: "tour" | "resume") => void;
   guided: boolean;
 }) {
   const [archive, load] = useState<Passage[]>([]);
@@ -144,14 +118,15 @@ export default function App({
   const [activeSource, markSource] = useState("");
   const [languageModel, setModel] = useState<string | null>(null);
   const [highlight, setHighlight] = useState("");
+  const continueTour = useRef(false);
   function openSource(uid: string, term = "") {
+    continueTour.current = false;
     markSource("");
     setReader(uid);
     setHighlight(term);
   }
   const [comparison, compare] = useState("");
-  const [tour, step] = useState(-1);
-  const tip = useRef<HTMLDivElement>(null);
+  const [tour, step] = useState(guided ? 0 : -1);
   const [paths, setPaths] = useState(false);
   const [visit, resetMap] = useState(0);
   const [pair, pick] = useState(["tank2", "entry"]);
@@ -178,6 +153,7 @@ export default function App({
     const request = new AbortController();
     fetchJSON<Passage[]>("/archive.json", {
       signal: request.signal,
+      priority: attempt ? "auto" : "low",
       cache: attempt ? "reload" : "default",
     })
       .then((data) => {
@@ -217,7 +193,7 @@ export default function App({
         rail.current?.scrollIntoView({ block: "start" }),
       );
     }
-  }, [focus, question, paths, view]);
+  }, [focus, question, paths, view, tour]);
   useEffect(() => {
     window.scrollTo(0, 0);
     main.current?.scrollTo(0, 0);
@@ -235,9 +211,9 @@ export default function App({
     setValue("");
     if (window.innerWidth <= 760) main.current?.scrollTo(0, 0);
   }
-  function route(v: View) {
+  function route(v: View, resume = false) {
     if (v !== view) {
-      navigate(v);
+      navigate(v, resume ? "resume" : undefined);
     }
     openSource("");
     compare("");
@@ -249,11 +225,11 @@ export default function App({
       resetMap((n) => n + 1);
     }
     route(v);
-    step(-1);
+    if (v === view) step(-1);
   }
   function select(f: Focus) {
     step(-1);
-    route("explorer");
+    route("explorer", true);
     if (f && focus && f.id === focus.id && focus.kind === f.kind) return;
     if (f && focus) setStack((p) => [...p.slice(-9), focus]);
     if (!f) setStack([]);
@@ -284,43 +260,69 @@ export default function App({
     const controller = new AbortController();
     clear();
     request.current = controller;
-    route("explorer");
+    route("explorer", true);
     changeMode(method);
     setQuestion(q);
     wait(true);
+    let data: Answer;
     try {
-      const data = await query(q, method, controller.signal);
-      if (!controller.signal.aborted) {
-        setAnswer(data);
-        save((previous) =>
-          [
-            { question: q, mode: method },
-            ...previous.filter((v) => v.question !== q || v.mode !== method),
-          ].slice(0, 20),
-        );
-      }
+      data = await query(q, method, controller.signal);
     } catch {
-      if (!controller.signal.aborted)
-        setError(
-          "The search service is unavailable. Try again in a moment. You can still browse the graph and source archive.",
-        );
-    } finally {
-      if (!controller.signal.aborted) wait(false);
+      if (controller.signal.aborted) return;
+      setError(
+        "The search service is unavailable. Try again in a moment. You can still browse the graph and source archive.",
+      );
+      wait(false);
+      return;
     }
+    const reveal = () => {
+      if (controller.signal.aborted) return;
+      setAnswer(data);
+      wait(false);
+      save((previous) =>
+        [
+          { question: q, mode: method },
+          ...previous.filter((v) => v.question !== q || v.mode !== method),
+        ].slice(0, 20),
+      );
+    };
+    // The crew and repair diagrams have no nodes in common. Dissolve
+    // between them only if this search is still on the tour screen.
+    if (
+      touring &&
+      !controller.signal.aborted &&
+      document.querySelector(".tour-stage[data-searching]")
+    )
+      changePage(reveal);
+    else reveal();
   }
   function tourTo(n: number) {
     route("explorer");
+    // Keep the relationship behind the report. The next step can reveal
+    // both records once the reader is closed, in the visitor's own time.
+    if (n === 3 && tour === 2) {
+      openSource("B7367", "7.5mm Hg");
+      continueTour.current = true;
+      return;
+    }
     step(n);
     if (n === 0 || n === -1) {
       clear();
       resetMap((v) => v + 1);
     }
-    if (n === 1) void ask("How did duct tape save lives?", "local", true);
-    if (n === 2) {
+    if (n === 1) {
+      if (
+        answer?.question === tourQuestion &&
+        answer.mode === "local" &&
+        answer.blocks.some((b) => b.edge === "R112")
+      )
+        setFocus(null);
+      else void ask(tourQuestion, "local", true);
+    }
+    if (n === 2 || n === 3) {
       setStack([]);
       setFocus({ kind: "edge", id: "R115" });
     }
-    if (n === 3) openSource("B7367", "7.5mm Hg");
     if (n === 4) {
       setStack([]);
       setFocus({
@@ -329,7 +331,7 @@ export default function App({
       });
     }
   }
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (guided && view === "explorer") tourTo(0);
   }, [guided, view]);
   function endTour() {
@@ -338,31 +340,8 @@ export default function App({
       .querySelector<HTMLElement>(".tour-button")
       ?.focus({ preventScroll: true });
   }
-  useEffect(() => {
-    if (tour < 0 || reader || view !== "explorer" || !tip.current) return;
-    const frame = requestAnimationFrame(() => {
-      rail.current?.scrollTo(0, 0);
-      if (window.innerWidth <= 760)
-        rail.current?.scrollIntoView({ block: "start" });
-      tip.current?.focus({ preventScroll: true });
-    });
-    function escape(event: KeyboardEvent) {
-      if (
-        event.key !== "Escape" ||
-        document.querySelector("dialog[open],.popover,.wide-map")
-      )
-        return;
-      event.stopPropagation();
-      endTour();
-    }
-    document.addEventListener("keydown", escape, true);
-    return () => {
-      cancelAnimationFrame(frame);
-      document.removeEventListener("keydown", escape, true);
-    };
-  }, [tour, reader, view]);
   if (!view) return null;
-  const activeTour = tour >= 0 && stops[tour];
+  const activeTour = view === "explorer" && tour >= 0;
   return (
     <Mission.Provider
       value={{
@@ -385,8 +364,14 @@ export default function App({
       <Header
         view={view}
         go={(target) => (target === "home" ? navigate(target) : go(target))}
-        tour={() =>
-          view === "explorer" ? tourTo(0) : navigate("explorer", true)
+        touring={activeTour}
+        tour={
+          activeTour
+            ? () => changePage(endTour)
+            : () =>
+                view === "explorer"
+                  ? changePage(() => tourTo(0))
+                  : navigate("explorer", "tour")
         }
       />
       {missing && (
@@ -395,82 +380,25 @@ export default function App({
           <button onClick={retryArchive}>Retry archive</button>
         </div>
       )}
-      {view === "explorer" ? (
-        <main
-          className="workspace"
-          ref={main}
-          data-tour-step={tour >= 0 ? tour + 1 : undefined}
-        >
-          {(focus || question || paths || activeTour) && (
+      {activeTour ? (
+        <GuidedTour
+          index={tour}
+          go={tourTo}
+          exit={endTour}
+          answer={answer}
+          pending={pending}
+          error={error}
+        />
+      ) : view === "explorer" ? (
+        <main className="workspace" ref={main}>
+          {(focus || question || paths) && (
             <PanelLinks
               label={
-                focus
-                  ? "View details"
-                  : question
-                    ? "View answer"
-                    : paths
-                      ? "View path"
-                      : "View tour"
+                focus ? "View details" : question ? "View answer" : "View path"
               }
             />
           )}
           <aside className="rail" ref={rail} aria-label="Mission explorer">
-            {activeTour && !reader && (
-              <div
-                ref={tip}
-                tabIndex={-1}
-                className="tour-tip"
-                role="region"
-                aria-label="Guided tour"
-                aria-describedby="tour-instruction"
-              >
-                <div className="row">
-                  <span className="micro">
-                    Guided tour · {tour + 1} / {stops.length}
-                  </span>
-                  <button
-                    className="icon"
-                    aria-label="End tour"
-                    onClick={endTour}
-                  >
-                    <X size={16} />
-                  </button>
-                </div>
-                <h2>{activeTour[0]}</h2>
-                <p id="tour-instruction">
-                  {tour === 1 && error
-                    ? "Search is unavailable. You can still inspect the link and report."
-                    : activeTour[1]}
-                </p>
-                <div className="row">
-                  <button
-                    className="back-button"
-                    onClick={() => (tour === 0 ? endTour() : tourTo(tour - 1))}
-                  >
-                    {tour > 0 ? (
-                      <>
-                        <ChevronLeft size={14} /> Back
-                      </>
-                    ) : (
-                      "Skip tour"
-                    )}
-                  </button>
-                  <button
-                    className="button primary"
-                    disabled={pending}
-                    onClick={() => {
-                      if (tour === 4) {
-                        tourTo(-1);
-                        endTour();
-                      } else tourTo(tour + 1);
-                    }}
-                  >
-                    {activeTour[2]}
-                    <ArrowRight size={15} />
-                  </button>
-                </div>
-              </div>
-            )}
             {(focus || question || paths) && (
               <h1 className="sr-only">Apollo 13 mission explorer</h1>
             )}
@@ -543,7 +471,10 @@ export default function App({
           uid={reader}
           highlight={highlight}
           change={setReader}
-          close={() => openSource("")}
+          close={() => {
+            if (continueTour.current && tour === 2) step(3);
+            openSource("");
+          }}
         />
       )}
     </Mission.Provider>

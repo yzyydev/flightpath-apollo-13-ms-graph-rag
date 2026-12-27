@@ -1,0 +1,229 @@
+/* Quiet at rest. The moving point follows the same path as the links. */
+:root {
+  --motion-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --motion-focus: cubic-bezier(0.22, 0.68, 0.12, 1);
+  --motion-shift: cubic-bezier(0.65, 0, 0.2, 1);
+}
+.mission-loader {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 20px;
+  color: var(--ink);
+  font-size: 14px;
+}
+.mission-loader svg {
+  width: 98px;
+  height: auto;
+  fill: var(--white);
+}
+.mission-loader path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.55;
+  stroke-linecap: round;
+}
+.signal-track {
+  opacity: 0.26;
+}
+.signal-sweep {
+  stroke-dasharray: 0.32 1;
+  stroke-dashoffset: -0.34;
+}
+.mission-loader.compact {
+  flex-direction: row;
+  justify-content: flex-start;
+  font-size: 13px;
+  gap: 12px;
+}
+.mission-loader.compact svg {
+  width: 46px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .portrait {
+    transition: opacity 0.18s ease-out;
+  }
+  .mission-loader .signal-sweep {
+    animation: signal-pass 1.35s ease-in-out 3;
+  }
+  .mission-loader circle {
+    animation: signal-node 1.35s ease-in-out 3;
+  }
+  .mission-loader circle:nth-of-type(2) {
+    animation-delay: 0.45s;
+  }
+  .mission-loader circle:nth-of-type(3) {
+    animation-delay: 0.85s;
+  }
+  @keyframes signal-pass {
+    0% {
+      stroke-dashoffset: 0.33;
+    }
+    80%,
+    100% {
+      stroke-dashoffset: -1;
+    }
+  }
+  @keyframes signal-node {
+    0%,
+    56%,
+    100% {
+      opacity: 0.4;
+    }
+    18% {
+      opacity: 1;
+    }
+  }
+}
+
+@keyframes title-focus {
+  from {
+    opacity: 0;
+    translate: 0 12px;
+    filter: blur(4px);
+  }
+  78% {
+    opacity: 1;
+    filter: blur(0px);
+  }
+}
+@keyframes caption-in {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
+}
+
+@keyframes starlight {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes trace-link {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+@keyframes link-glint {
+  0% {
+    stroke-dashoffset: 0.04;
+    opacity: 0;
+  }
+  23%,
+  70% {
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: -1;
+    opacity: 0;
+  }
+}
+
+/* Leave the new page live while the last frame of the old one fades.
+   The same content entrances work when View Transitions are unavailable. */
+::view-transition {
+  pointer-events: none;
+}
+::view-transition-group(root),
+::view-transition-new(root) {
+  animation: none;
+}
+::view-transition-old(root) {
+  mix-blend-mode: normal;
+  z-index: 1;
+  animation: dissolve 0.24s var(--motion-shift) both;
+}
+::view-transition-new(root) {
+  mix-blend-mode: normal;
+}
+@keyframes dissolve {
+  to {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root) {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .topbar nav a[aria-current]::after {
+    animation: rule-in 0.38s var(--motion-out) backwards;
+  }
+  .topbar .nav-open,
+  .page-content {
+    animation: caption-in 0.39s var(--motion-out) backwards;
+  }
+  .page-content .page-title h1 {
+    animation: title-focus 0.48s var(--motion-out) backwards;
+  }
+  .page-content .event-detail > :is(p, blockquote),
+  .index-lab > :not(.page-title),
+  .lab-layout,
+  .draft-result {
+    animation: caption-in 0.34s var(--motion-out) backwards;
+  }
+  .rail .home-body,
+  .rail .detail-body {
+    /* Keep the panel still as text slides in and the answer changes height. */
+    overflow-anchor: none;
+    animation: caption-in 0.42s var(--motion-out) backwards;
+  }
+  .rail .suggestions button,
+  .detail-body .answers > div,
+  .comparison-row .answers {
+    animation: caption-in 0.34s 0.055s var(--motion-out) backwards;
+  }
+  .rail .suggestions button:nth-of-type(2),
+  .detail-body .answers > div:nth-child(2) {
+    animation-delay: 0.105s;
+  }
+  .rail .suggestions button:nth-of-type(3),
+  .detail-body .answers > div:nth-child(3) {
+    animation-delay: 0.155s;
+  }
+  .rail .suggestions button:nth-of-type(4),
+  .detail-body .answers > div:nth-child(n + 4) {
+    animation-delay: 0.205s;
+  }
+  .graph-stage .graph-tools,
+  .graph-stage .legend,
+  .graph-stage .map-actions {
+    animation: starlight 0.54s 0.075s ease backwards;
+  }
+  .graph-stage .stars {
+    animation: starlight 1.1s ease backwards;
+  }
+  dialog[open] {
+    animation: panel-in 0.32s var(--motion-out) backwards;
+  }
+  dialog[open]::backdrop {
+    animation: starlight 0.24s ease backwards;
+  }
+  details[open] > :not(summary),
+  #sample-report:not([hidden]) {
+    animation: caption-in 0.32s var(--motion-out) backwards;
+  }
+  .mission-loader {
+    animation: starlight 0.36s 0.13s ease backwards;
+  }
+  @keyframes rule-in {
+    from {
+      scale: 0 1;
+    }
+  }
+  @keyframes panel-in {
+    from {
+      opacity: 0;
+      transform: translateY(9px) scale(0.985);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .route-trail {
+    stroke-dasharray: 1;
+    animation: trace-link 0.95s 0.07s var(--motion-focus) backwards;
+  }
+}

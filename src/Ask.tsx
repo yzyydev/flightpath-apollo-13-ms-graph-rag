@@ -12,7 +12,6 @@ import {
   History,
   Shuffle,
   ListTree,
-  LoaderCircle,
   Check,
 } from "lucide-react";
 import {
@@ -25,6 +24,7 @@ import {
   type Investigation,
   type Mode,
 } from "./model";
+import { MissionLoader } from "./Motion";
 import { Back, Citation, CopyButton, Modal, SourceList } from "./ui";
 import { Retrieval } from "./Retrieval";
 import { DraftButton } from "./Generation";
@@ -65,7 +65,7 @@ export function Composer({ mode, changeMode, value, setValue }: ComposerProps) {
     ask(value.trim(), mode);
   }
   return (
-    <div className="composer" data-tour="ask">
+    <div className="composer">
       <textarea
         aria-label="Ask about Apollo 13"
         ref={input}
@@ -341,9 +341,8 @@ export function Ask({
           ))}
         </div>
         {pending && (
-          <div className="pending" role="status">
-            <LoaderCircle size={19} className="spin" /> Searching the mission
-            archive…
+          <div className="pending">
+            <MissionLoader compact label="Searching the mission archive…" />
           </div>
         )}
         {error && (
@@ -431,7 +430,7 @@ export function Ask({
             <Shuffle size={16} />
           </button>
         </div>
-        <div className="suggestions" data-tour="suggestions">
+        <div className="suggestions">
           {suggestions
             .slice(page * 4, page * 4 + 4)
             .map(({ q, icon: Icon }) => (

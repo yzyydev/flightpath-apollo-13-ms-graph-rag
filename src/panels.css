@@ -729,51 +729,6 @@ mark {
 .comparison-full .trace {
   margin-top: 20px;
 }
-.tour-tip {
-  position: relative;
-  margin: 16px 16px 0;
-  flex: none;
-  background: var(--raised);
-  border: 1px solid var(--control-line);
-  border-radius: var(--curve);
-  padding: 12px 18px 17px;
-  animation: open 0.2s ease-out;
-}
-.tour-tip .micro {
-  color: var(--emphasis);
-}
-.tour-tip h2 {
-  margin: 5px 0 8px;
-  font-size: 20px;
-  font-weight: 560;
-}
-.tour-tip p {
-  font-size: 13.5px;
-  margin-bottom: 17px;
-}
-.tour-tip .row:first-child {
-  margin: -3px -6px 0 0;
-}
-.tour-tip .button,
-.tour-tip .back-button {
-  min-height: 38px;
-}
-.rail:has(.tour-tip) .home-body {
-  padding-top: 25px;
-}
-[data-tour-step="1"] .suggestions button:nth-child(3),
-[data-tour-step="2"] .method-tabs button[aria-pressed="true"] {
-  color: var(--white);
-  background: var(--soft);
-  outline: 1px solid #aaa;
-  outline-offset: 2px;
-}
-[data-tour-step="1"] .suggestions button:nth-child(3) {
-  padding-inline: 9px;
-}
-[data-tour-step="1"] .suggestions button:nth-child(3):focus-visible {
-  outline: 2px solid #fff;
-}
 @media (max-width: 970px) {
   .answer-actions {
     gap: 6px;
@@ -835,14 +790,6 @@ mark {
     padding-inline: 3px;
   }
 
-  .tour-tip {
-    margin: 14px 14px 0;
-    padding: 10px 14px 14px;
-  }
-  .tour-tip p {
-    font-size: 13px;
-    margin-bottom: 12px;
-  }
   .detail-body {
     padding: 20px 20px 60px;
   }

@@ -18,7 +18,6 @@
 .launch-copy {
   width: min(37vw, 645px);
   position: relative;
-  animation: arrive 0.4s ease-out;
 }
 .mission-date,
 .progress,
@@ -119,14 +118,22 @@
   transform: translateY(-42%);
   pointer-events: none;
 }
-.orbit-art img,
+.orbit-photo,
+.orbit-photo img,
 .leaders {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
 }
-.orbit-art img {
+.orbit-photo img {
+  opacity: 0;
+}
+.orbit-photo img[data-ready] {
+  opacity: 1;
+}
+.orbit-photo {
+  background-size: 100% 100%;
   filter: grayscale(1);
   mask-image:
     linear-gradient(to right, transparent 5%, black 36%),
@@ -234,13 +241,6 @@ dialog.watch {
   text-decoration: underline;
   text-underline-offset: 4px;
 }
-@keyframes arrive {
-  from {
-    opacity: 0.06;
-    transform: translateY(7px);
-  }
-}
-
 /* The guided introduction */
 .skip-intro,
 .lesson-back,
@@ -277,7 +277,6 @@ dialog.watch {
 }
 .intro-copy {
   grid-area: copy;
-  animation: arrive 0.25s ease-out;
 }
 .progress {
   display: flex;
@@ -329,7 +328,6 @@ dialog.watch {
 }
 .lesson-visual {
   grid-area: visual;
-  animation: arrive 0.34s ease-out;
 }
 .lesson-visual figure {
   margin: 0;
@@ -558,7 +556,7 @@ dialog.watch {
     align-self: flex-end;
     margin: -3vw -5vw max(-25vw, -19vh) 0;
   }
-  .orbit-art img {
+  .orbit-photo {
     mask-image: linear-gradient(
       180deg,
       transparent 0%,
@@ -792,5 +790,106 @@ dialog.watch {
   }
   .skip-intro {
     font-size: 13px;
+  }
+}
+
+/* The first scene resolves in layers. Once the labels land, the photograph,
+   text and diagram stay still for reading. */
+@media (prefers-reduced-motion: no-preference) {
+  .orbit-photo {
+    animation: orbit-light 1.1s ease-out backwards;
+  }
+  .orbit-photo img {
+    transition: opacity 0.42s var(--motion-out);
+  }
+  .launch-copy h1 {
+    animation: title-focus 0.74s 0.04s var(--motion-out) backwards;
+  }
+  .mission-date,
+  .progress {
+    animation: starlight 0.55s ease backwards;
+  }
+  .mission-date::before {
+    transform-origin: left;
+    animation: rule-in 0.68s 0.12s var(--motion-out) backwards;
+  }
+  .launch-copy p {
+    animation: caption-in 0.58s 0.16s var(--motion-out) backwards;
+  }
+  .launch-actions {
+    animation: caption-in 0.58s 0.26s var(--motion-out) backwards;
+  }
+  .leaders path,
+  .intro-route {
+    stroke-dasharray: 1;
+    animation: trace-link 0.68s 0.38s var(--motion-focus) backwards;
+  }
+  .leaders g {
+    animation: starlight 0.32s 0.32s ease backwards;
+  }
+  .leaders path:nth-child(2) {
+    animation-delay: 0.52s;
+  }
+  .leaders g:last-child {
+    animation-delay: 0.46s;
+  }
+  .craft-label {
+    animation: caption-in 0.49s 0.75s var(--motion-out) backwards;
+  }
+  .label-aquarius {
+    animation-delay: 0.88s;
+  }
+  .intro-copy h1 {
+    animation: title-focus 0.54s var(--motion-out) backwards;
+  }
+  .intro-copy p,
+  .intro-copy .source-link {
+    animation: caption-in 0.49s 0.09s var(--motion-out) backwards;
+  }
+  .lesson-actions {
+    animation: caption-in 0.49s 0.15s var(--motion-out) backwards;
+  }
+  .intro-route {
+    animation: trace-link 1s 0.12s var(--motion-focus) backwards;
+  }
+  .intro-node {
+    animation: starlight 0.49s 0.08s ease backwards;
+  }
+  .intro-node + .intro-node {
+    animation-delay: 0.31s;
+  }
+  .intro-node + .intro-node + .intro-node {
+    animation-delay: 0.52s;
+  }
+  .relation-labels,
+  .intro-route + g {
+    animation: starlight 0.46s 0.57s ease backwards;
+  }
+  .context-links {
+    animation: starlight 0.9s 0.32s ease backwards;
+  }
+  .record-figure {
+    animation: panel-in 0.6s 0.07s var(--motion-out) backwards;
+  }
+  .record-figure > :not(:first-child) {
+    animation: caption-in 0.48s 0.19s var(--motion-out) backwards;
+  }
+  .launch-cta {
+    transition:
+      background-color 0.18s,
+      scale 0.2s var(--motion-out);
+  }
+  .launch-cta:active {
+    scale: 0.98;
+  }
+  .launch-actions:focus-within,
+  .lesson-actions:focus-within,
+  .craft-label:focus-visible {
+    animation: none;
+  }
+  @keyframes orbit-light {
+    from {
+      opacity: 0.22;
+    }
   }
 }

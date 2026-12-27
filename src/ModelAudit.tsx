@@ -1,3 +1,4 @@
+import { MissionLoader } from "./Motion";
 import { useEffect, useRef, useState } from "react";
 import {
   ArrowDownToLine,
@@ -483,12 +484,10 @@ export function ModelAudit() {
       .catch(() => fail(true));
   }, []);
   if (!runs)
-    return (
-      <p role="status">
-        {error
-          ? "The model outputs could not be loaded."
-          : "Loading the model outputs…"}
-      </p>
+    return error ? (
+      <p role="status">The model outputs could not be loaded.</p>
+    ) : (
+      <MissionLoader compact label="Loading the model outputs…" />
     );
   return (
     <div className="model-audit">

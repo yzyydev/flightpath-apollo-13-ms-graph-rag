@@ -1,3 +1,4 @@
+import { MissionLoader } from "./Motion";
 import { useEffect, useState } from "react";
 import { ArrowUpRight, ChevronDown } from "lucide-react";
 import {
@@ -76,7 +77,7 @@ function ComparisonRow({
           ) : a === null ? (
             <span role="alert">This search could not run.</span>
           ) : (
-            <span role="status">Searching…</span>
+            <MissionLoader compact label="Searching…" />
           )}
         </span>
         {a && (

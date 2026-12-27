@@ -40,7 +40,8 @@ test("a cold visit teaches through real records before loading the graph", async
   const heavy: string[] = [];
   page.on("request", (r) => {
     const path = new URL(r.url()).pathname;
-    if (/(^\/api\/|\.json$|\.mp4$|\/assets\/App-)/.test(path)) heavy.push(path);
+    if (/(^\/api\/|\.json$|\.mp4$|\/assets\/(App|crew|patch)-)/.test(path))
+      heavy.push(path);
   });
   await page.goto("/");
   await expect(title(page)).toHaveText("Apollo 13");
@@ -81,9 +82,23 @@ test("a cold visit teaches through real records before loading the graph", async
   expect(heavy).toEqual([]);
   await button(page, "Open Explorer").click();
   await expect(page).toHaveURL(/#explorer$/);
-  await expect(page.locator(".map-node")).toHaveCount(graph.nodes.length);
+  await expect(page.locator(".story-node")).toHaveCount(4);
+  const pictures = page.locator('.story-node image.portrait[opacity="1"]');
+  await expect(pictures).toHaveCount(4);
+  const bytes = await page.evaluate(() =>
+    (performance.getEntriesByType("resource") as PerformanceResourceTiming[])
+      .filter((entry) => /\/(crew|patch)-.+\.webp$/.test(entry.name))
+      .map((entry) => entry.encodedBodySize),
+  );
+  expect(bytes).toHaveLength(4);
+  expect(bytes.reduce((sum, size) => sum + size, 0)).toBeLessThan(100_000);
+  await expect(title(page)).toHaveText("How did duct tape save lives?");
+  await expect(title(page)).toBeFocused();
   expect(heavy).toContain("/graph.json");
-  await expect(page.locator(".tour-tip")).toHaveCount(0);
+  expect(heavy).not.toContain("/api/ask");
+  await expect(
+    page.locator(".workspace,.rail,.map-node,.graph-tools"),
+  ).toHaveCount(0);
   await page.goBack();
   await expect(button(page, "Open Explorer")).toBeVisible();
   await page.reload();
@@ -100,7 +115,7 @@ test("a cold visit teaches through real records before loading the graph", async
   await button(page, "Replay introduction").click();
   await expect(page).toHaveURL(/#intro$/);
   await button(page, "Skip intro").click();
-  await expect(page.locator(".map-node")).toHaveCount(graph.nodes.length);
+  await expect(page.locator(".map-node")).toHaveCount(14);
 });
 
 test("navigation opens shareable sections in a new tab without moving the original page", async ({
@@ -213,7 +228,7 @@ test("an interrupted graph load can be retried without repeating onboarding", as
   await button(page, "Skip intro").click();
   await expect(title(page)).toHaveText("Mission data unavailable");
   await button(page, "Retry").click();
-  await expect(page.locator(".map-node")).toHaveCount(graph.nodes.length);
+  await expect(page.locator(".map-node")).toHaveCount(14);
 });
 
 test("a failed archive download can be retried inside the tour without losing the report or answer", async ({
@@ -226,9 +241,9 @@ test("a failed archive download can be retried inside the tour without losing th
     { times: 1 },
   );
   await page.goto("/#intro/3");
-  await button(page, "Start guided tour").click();
-  await button(page, "Ask a question").click();
-  await expect(page.locator(".answers")).toContainText("7.5");
+  await button(page, "Open Explorer").click();
+  await button(page, "Ask the graph").click();
+  await expect(page.locator(".tour-copy")).toContainText("filters");
   await button(page, "Inspect a link").click();
   await button(page, "See the report").click();
   const reader = page.getByRole("dialog", { name: "Source passage" });
@@ -243,7 +258,7 @@ test("a failed archive download can be retried inside the tour without losing th
   await expect(page.locator(".service-error")).toHaveCount(0);
   await page.keyboard.press("Escape");
   await expect(page.locator(".tour-tip")).toContainText("4 / 5");
-  await button(page, "End tour").click();
+  await button(page, "Exit tour").click();
   await button(page, "Back to answer").click();
   await expect(page.locator(".answers")).toContainText("7.5");
 });
@@ -267,24 +282,35 @@ test("an incomplete archive can be reloaded without losing a visitor's search", 
   await expect(field).toHaveValue("A2197");
 });
 
-test("the guided option avoids covering the graph and supports keyboard exit", async ({
+test("the guided tour keeps the graph visible and accessible through keyboard exit", async ({
   page,
 }) => {
   await page.goto("/#intro/3");
-  await button(page, "Start guided tour").click();
+  await button(page, "Open Explorer").click();
   const tip = page.getByRole("region", { name: "Guided tour" });
-  await expect(tip).toBeFocused();
+  await expect(title(page)).toBeFocused();
   await expect(tip).toBeInViewport({ ratio: 1 });
-  const map = await page.locator(".graph-stage").boundingBox();
+  const scene = page.locator(".story-diagram");
+  const map = await scene.boundingBox();
   const panel = await tip.boundingBox();
   expect(panel!.x + panel!.width).toBeLessThanOrEqual(map!.x);
-  await button(page, "Ask a question").click();
-  await expect(page.locator(".answers")).toContainText("7.5");
+  await audit(page);
+  await button(page, "Ask the graph").click();
+  await expect(page.locator(".tour-copy")).toContainText("filters");
+  await expect(title(page)).toBeFocused();
+  await audit(page);
   await button(page, "Inspect a link").click();
+  await audit(page);
   await button(page, "See the report").click();
   await expect(page.locator(".reader mark")).toContainText("7.5");
   await page.keyboard.press("Escape");
-  await expect(tip).toBeFocused();
+  await expect(title(page)).toBeFocused();
+  await expect(tip).toContainText("4 / 5");
+  await audit(page);
+  await button(page, "View community").click();
+  await expect(tip).toContainText("5 / 5");
+  await audit(page);
+  await button(page, "Back").click();
   await expect(tip).toContainText("4 / 5");
   await tip.getByRole("button", { name: "Back" }).click();
   await expect(tip).toContainText("3 / 5");
@@ -396,10 +422,12 @@ test("the mobile menu dismisses by outside tap, Escape or selection and returns 
   await button(page, "Guided tour").click();
   await expect(title(page)).toContainText("GraphRAG");
   await button(page, "Skip intro").click();
-  await expect(page.locator(".tour-tip")).toBeInViewport({ ratio: 1 });
-  await button(page, "Ask a question").click();
+  await expect(page.locator(".tour-actions")).toBeInViewport({ ratio: 1 });
+  await button(page, "Ask the graph").click();
+  await expect(page.locator(".tour-copy")).toContainText("filters");
+  await expect(page.locator(".tour-actions")).toBeInViewport({ ratio: 1 });
+  await button(page, "Exit tour").click();
   await expect(page.locator(".answers")).toBeVisible();
-  await expect(page.locator(".tour-tip")).toBeInViewport({ ratio: 1 });
   const graphLink = button(page, "View graph");
   const answerLink = button(page, "View answer");
   await expect(answerLink).toHaveAttribute("aria-current", "location");
@@ -416,9 +444,7 @@ test("the mobile menu dismisses by outside tap, Escape or selection and returns 
   await expect(
     page.getByRole("button", { name: "Open source B7367 · citation 6" }),
   ).toBeInViewport();
-  await expect(page.locator(".tour-tip")).toBeInViewport({ ratio: 1 });
-  await button(page, "End tour").click();
-  await expect(page.locator(".answers")).toBeInViewport();
+  await expect(page.locator(".tour-tip")).toHaveCount(0);
   await menu.click();
   await page.setViewportSize({ width: 1080, height: 800 });
   await expect(menu).toBeHidden();
@@ -501,8 +527,8 @@ test("the overview, introductory steps and graph controls reflow at small and in
       await check("header button,header a,.onboarding button,.onboarding a");
     }
   }
-  await button(page, "Open Explorer").click();
-  await expect(page.locator(".map-node")).toHaveCount(graph.nodes.length);
+  await button(page, "Explore on my own").click();
+  await expect(page.locator(".map-node")).toHaveCount(14);
   for (const [width, height] of screens) {
     await page.setViewportSize({ width, height });
     await check(
@@ -516,15 +542,27 @@ test("Escape closes only the topmost control during a keyboard tour", async ({
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/#intro/3");
-  await button(page, "Start guided tour").click();
-  const tip = page.getByRole("region", { name: "Guided tour" });
-  await expect(tip).toBeFocused();
+  await button(page, "Open Explorer").click();
+  const tip = page.locator(".tour-stage");
+  await expect(title(page)).toBeFocused();
   const menu = button(page, "Menu");
   await menu.click();
   await page.keyboard.press("Escape");
   await expect(menu).toBeFocused();
   await expect(tip).toBeVisible();
-  await button(page, "View graph").click();
+  const lovell = button(page, "About Jim Lovell");
+  await lovell.click();
+  const peek = page.getByRole("dialog", { name: "Jim Lovell" });
+  await expect(peek).toBeVisible();
+  await peek.locator(".citation").first().click();
+  await expect(page.locator(".reader")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(peek).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(lovell).toBeFocused();
+  await expect(tip).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(tip).toHaveCount(0);
   const expand = button(page, "Expand graph");
   await expand.click();
   const graph = page.getByRole("dialog", {
@@ -538,17 +576,15 @@ test("Escape closes only the topmost control during a keyboard tour", async ({
   await page.keyboard.press("Escape");
   await expect(button(page, "Search entities")).toBeFocused();
   await expect(graph).toBeVisible();
-  await button(page, "Places").focus();
+  await button(page, "Show all 65").focus();
   await page.keyboard.press("Tab");
   await expect(button(page, "Explore Apollo 13")).toBeFocused();
   await page.keyboard.press("Shift+Tab");
-  await expect(button(page, "Places")).toBeFocused();
+  await expect(button(page, "Show all 65")).toBeFocused();
   await page.keyboard.press("Escape");
   await expect(graph).toHaveCount(0);
   await expect(expand).toBeFocused();
   await expect(page.locator("header")).toHaveJSProperty("inert", false);
-  await expect(tip).toBeVisible();
-  await page.keyboard.press("Escape");
   await expect(tip).toHaveCount(0);
 });
 
@@ -669,4 +705,18 @@ test("system colors keep diagrams, selections and the timeline slider legible", 
     "opacity",
     "1",
   );
+  await button(page, "Guided tour").click();
+  await button(page, "Ask the graph").click();
+  const tape = page.locator('.story-node[data-node="tape"] .story-core > svg');
+  for (const colorScheme of ["dark", "light"] as const) {
+    await page.emulateMedia({ forcedColors: "active", colorScheme });
+    const fill = await tape
+      .locator(":scope > path")
+      .evaluate((el) => getComputedStyle(el).fill);
+    const stroke = await tape
+      .locator(":scope > g")
+      .evaluate((el) => getComputedStyle(el).stroke);
+    expect(stroke).not.toBe(fill);
+    await expect(tape).toHaveCSS("color", stroke);
+  }
 });

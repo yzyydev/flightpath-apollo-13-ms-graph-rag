@@ -1,3 +1,4 @@
+import { MissionLoader } from "./Motion";
 import { useEffect, useState } from "react";
 import { ExternalLink } from "lucide-react";
 import { clock, fetchJSON, seconds } from "./model";
@@ -225,8 +226,10 @@ export function Telemetry() {
             </a>
           </div>
         </>
+      ) : error ? (
+        <p role="status">Readings could not be loaded.</p>
       ) : (
-        <p>{error ? "Readings could not be loaded." : "Loading readings…"}</p>
+        <MissionLoader compact label="Loading readings…" />
       )}
     </section>
   );

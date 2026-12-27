@@ -37,8 +37,14 @@ const browser = await chromium.launch({
 });
 const page = await browser.newPage({
   viewport: { width: 1600, height: 1008 },
-  reducedMotion: "reduce",
+  reducedMotion: "no-preference",
 });
+// Film the app's own CSS, Web Animations and native View Transitions.
+// Hold the browser's animation clock while screenshots are encoded so slow
+// machines produce exactly the same 25 fps motion as fast ones.
+const clock = await page.context().newCDPSession(page);
+await clock.send("Animation.enable");
+await clock.send("Animation.setPlaybackRate", { playbackRate: 0 });
 page.setDefaultTimeout(18_000);
 const errors = [];
 const seen = new Set();
@@ -64,6 +70,48 @@ async function shot(count) {
   await page.screenshot({ path: out + "/" + file, caret: "hide" });
   formats.push("file " + file, "duration " + count / fps);
   frames += count;
+}
+const body = app.locator("body");
+const settle = () =>
+  body.evaluate(async () => {
+    await document.fonts.ready;
+    await new Promise((resolve) =>
+      requestAnimationFrame(() => requestAnimationFrame(resolve)),
+    );
+  });
+async function reveal(budget) {
+  await settle();
+  const length = await body.evaluate(() =>
+    Math.max(
+      0,
+      ...document
+        .getAnimations()
+        .map((a) => a.effect.getComputedTiming().endTime),
+    ),
+  );
+  const count = check
+    ? 0
+    : Math.min(budget - 1, Math.ceil((length * fps) / 1000));
+  for (let frame = 0; frame < (check && length ? 1 : count); frame++) {
+    await body.evaluate(
+      (_, time) => {
+        for (const a of document.getAnimations()) a.currentTime = time;
+      },
+      check ? length / 2 : (frame * 1000) / fps,
+    );
+    if (!check) await shot(1);
+  }
+  await body.evaluate(() => {
+    for (const a of document.getAnimations()) {
+      if (Number.isFinite(a.effect.getComputedTiming().endTime)) a.finish();
+    }
+  });
+  await settle();
+  return count;
+}
+async function hold(count) {
+  const animated = await reveal(count);
+  await shot(count - animated);
 }
 async function point({ x, y }, radius = 0) {
   await page.evaluate(
@@ -104,10 +152,19 @@ async function glide(target, click) {
         await shot(1);
       }
     await target.click();
+    await page.mouse.move(1, 1);
     await point({ x: -80, y: -80 });
+    await settle();
   }
 }
-async function scene(chapter, line, seconds, target = null, click = true) {
+async function scene(
+  chapter,
+  line,
+  seconds,
+  target = null,
+  click = true,
+  afterClick = null,
+) {
   console.log(stamp(frames), line);
   const duration = seconds * fps;
   if (chapters.at(-1)?.name !== chapter)
@@ -128,10 +185,11 @@ async function scene(chapter, line, seconds, target = null, click = true) {
   const targets = target ? [target].flat() : [];
   const span = duration / (targets.length || 1);
   assert.ok(Number.isInteger(span));
-  if (!targets.length) await shot(span);
+  if (!targets.length) await hold(span);
   for (const item of targets) {
-    await shot(span - (check ? 0 : click ? 20 : 15));
+    await hold(span - (check ? 0 : click ? 20 : 15) - (afterClick ? fps : 0));
     await glide(item, click);
+    if (afterClick) await afterClick();
   }
 }
 
@@ -143,7 +201,7 @@ try {
     r.fulfill({ contentType: "text/html", body: wrapper }),
   );
   await page.goto(base + "/recording");
-  await ready(".launch");
+  await ready(".orbit-photo img[data-ready]");
   await app.locator("body").evaluate(() => document.fonts.ready);
   const introduction = "01   /   Flightpath",
     evidence = "02   /   The rescue",
@@ -151,120 +209,170 @@ try {
     phrases = "04   /   Indexing",
     study = "05   /   Model audit",
     replay = "06   /   Search replay";
-  const cite = (id) =>
-    app
-      .locator(".answers")
-      .getByRole("button", { name: new RegExp("^Open source " + id + " ") })
-      .last();
   await scene(
     introduction,
     "Explore the Apollo 13 rescue through the records NASA left behind.",
     4,
     button("Start exploring"),
   );
+  await ready(".intro-route");
   await scene(
     introduction,
-    "Microsoft GraphRAG can follow links across documents to find related evidence.",
+    "Microsoft GraphRAG connects people, events and equipment across documents.",
     5,
     button("Next"),
   );
   await scene(
     introduction,
-    "Flightpath connects radio traffic with the accident investigation.",
+    "Flightpath connects the crew’s radio calls to the accident investigation.",
     4,
     button("Next"),
   );
   await scene(
     introduction,
-    "In the Explorer, each numbered citation opens a record you can check.",
+    "Open Explorer to follow a guided search.",
     4,
     button("Open Explorer"),
+  );
+  await ready(".story-node[data-node=apollo]");
+  await app.locator('.story-node image.portrait[opacity="1"]').nth(3).waitFor();
+  // Hold the real response outside the app for one second of film time.
+  // This samples the pending state without imposing a delay on visitors.
+  const pending = Promise.withResolvers();
+  await page.route(
+    "**/api/ask",
+    async (route) => {
+      const response = await route.fetch();
+      await pending.promise;
+      await route.fulfill({ response });
+    },
+    { times: 1 },
+  );
+  await scene(
+    evidence,
+    "The lander was built for two. How did duct tape help three people breathe?",
+    5,
+    button("Ask the graph"),
+    true,
+    async () => {
+      try {
+        await ready(".tour-actions .mission-loader");
+        await hold(fps);
+      } finally {
+        pending.resolve();
+      }
+    },
+  );
+  await ready(".story-verb");
+  await scene(
+    evidence,
+    "Local search links the tape to a filter adapter nicknamed the “mailbox.”",
+    5,
+    button("Inspect a link"),
+  );
+  await scene(
+    evidence,
+    "Follow one link. Did the adapter really reduce carbon dioxide?",
+    4,
+    button("See the report"),
+  );
+  await ready(".reader mark");
+  assert.match(await app.locator(".reader").innerText(), /7.5mm/);
+  await scene(
+    evidence,
+    "NASA’s Review Board recorded a drop from 7.5 to about 0.1 mm Hg.",
+    5,
+  );
+  await escape();
+  await scene(
+    evidence,
+    "Source 4 takes us back to the crew.",
+    3,
+    button("4 Crew radio · Open source A5995"),
+  );
+  await ready(".reader mark");
+  assert.match(await app.locator(".reader").innerText(), /form an arch/);
+  await scene(evidence, "Swigert was told to bend a cue card into an arch.", 4);
+  await escape();
+  await scene(
+    evidence,
+    "See which people connect these records.",
+    3,
+    button("View community"),
+  );
+  await scene(
+    evidence,
+    "Jack Swigert connects the repair to a late crew change.",
+    5,
+    button("Explore on my own"),
   );
   await ready(".map-node");
   await scene(
     evidence,
-    "Three astronauts had to breathe in a lander built for two. How could a roll of tape help?",
-    6,
+    "Explore 14 landmarks or open all 65 entities.",
+    4,
+    button("Show all 65"),
+  );
+  await ready('[data-density="all"] .source-dot');
+  await scene(
+    evidence,
+    "Try the same question on the full map.",
+    3,
     button("How did duct tape save lives?"),
   );
   await ready(".answers");
   await ready('.source-dot[data-citation="4"]');
-  assert.equal((await cite("A5995").innerText()).trim(), "4");
+  const cite = app
+    .locator(".answers")
+    .getByRole("button", { name: /^Open source A5995 / })
+    .last();
+  assert.equal((await cite.innerText()).trim(), "4");
   await scene(
     evidence,
-    "Microsoft GraphRAG follows reviewed links from gray tape to the “mailbox,” an adapter for spare filters.",
-    6,
-    cite("A5995"),
+    "Match each citation in the answer with its number on the graph.",
+    5,
+    cite,
     false,
   );
   await scene(
-    evidence,
-    "The same number appears beside a claim and on the graph. Open source 4.",
-    4,
-    app.locator('.source-dot[data-source="A5995"] circle:last-of-type'),
-  );
-  await ready(".reader");
-  assert.match(await app.locator(".reader").innerText(), /form an arch/);
-  await scene(
-    evidence,
-    "Jack Swigert repeats the instructions. Bend a cue card into an arch and tape it down.",
-    6,
-  );
-  await escape();
-  assert.equal((await cite("B7367").innerText()).trim(), "6");
-  await scene(
-    evidence,
-    "But did it work? Source 6 takes us to the Review Board’s findings.",
-    4,
-    cite("B7367"),
-  );
-  await ready(".reader");
-  assert.match(await app.locator(".reader").innerText(), /7.5mm/);
-  await scene(
-    evidence,
-    "After the crew fitted the adapter, carbon dioxide pressure fell from 7.5 to about 0.1 mm Hg.",
-    6,
-  );
-  await escape();
-  await scene(
     compare,
-    "Would a search for similar passages find that measurement?",
-    4,
+    "Which search found the measurement?",
+    3,
     button("Compare methods"),
   );
   await app.locator(".compare-grid .answers").nth(3).waitFor();
   assert.deepEqual([...seen].sort(), ["basic", "drift", "global", "local"]);
   await scene(
     compare,
-    "The Explorer selects statements and quotations from the evidence each method retrieves.",
-    5,
+    "All four methods searched the same archive.",
+    4,
     app.locator(".overlap summary"),
   );
   await ready(".overlap tbody");
   await scene(
     compare,
-    "Local, Global and DRIFT all cite B7367. Basic found radio calls about tape and missed the pressure drop.",
-    6,
+    "Local, Global and DRIFT cite B7367. Basic missed that source.",
+    5,
   );
   await escape();
   await app.getByRole("link", { name: "Index lab", exact: true }).click();
   await ready(".lab-plot");
   await scene(
     phrases,
-    "Microsoft’s FastGraphRAG processed 15,143 radio calls twice. Look for Houston and Roger.",
+    "Microsoft’s FastGraphRAG processed 15,143 radio calls twice.",
     5,
     button("Passages (321)"),
   );
   await scene(
     phrases,
-    "They occur together in 28 calls but 321 grouped passages. “Roger” often just acknowledges a message.",
-    6,
+    "“Houston” and “Roger” occur together in 28 calls and 321 passages.",
+    4,
     button("Model audit"),
   );
   await ready(".fact-check");
   await scene(
     study,
-    "What if a language model builds the graph? Qwen3 indexed seven passages about the filter.",
+    "Qwen3 built another graph. Two words changed in its report.",
     5,
   );
   await scene(
@@ -279,21 +387,21 @@ try {
   );
   await scene(
     study,
-    "Carbon dioxide became oxygen. Cartridges became carriages. Can a mistake reach the final answer?",
-    6,
+    "Oxygen replaced carbon dioxide. Carriages replaced cartridges.",
+    4,
     button("Search replay"),
   );
   await ready(".recorded");
   await scene(
     replay,
-    "In this saved run, Basic gave Qwen3 five passages. Its answer correctly describes the arch.",
-    5,
+    "Basic gave Qwen3 five passages. It described the arch.",
+    4,
     app.locator(".method-selector button").nth(1),
   );
   await scene(
     replay,
-    "Local supplied those same passages in a different order with extra tables. Now the card is a “communication tool.”",
-    7,
+    "Local added tables. The same model called the cue card a communication tool.",
+    5,
   );
   await app.getByText("Compare prompts", { exact: true }).click();
   await app
@@ -302,22 +410,23 @@ try {
   const reports = app.getByLabel("Community reports", { exact: true });
   await scene(
     replay,
-    "Keep the five Local passages in place and switch off the generated community reports.",
-    5,
+    "Keep the five passages. Remove the community reports.",
+    4,
     reports,
   );
   await scene(
     replay,
-    "The communication claim disappears. The model still misses the arch.",
-    5,
+    "The claim disappears. The arch is still missing.",
+    4,
     app.locator(".readback .citation"),
   );
   await ready(".reader mark");
   await scene(
     replay,
-    "The original call settles it. Follow the answer back to the crew’s own words.",
-    6,
+    "Check the model’s answer against the crew’s own words.",
+    4,
   );
+  assert.equal(frames, 120 * fps);
   assert.deepEqual(errors, []);
 } finally {
   await browser.close();

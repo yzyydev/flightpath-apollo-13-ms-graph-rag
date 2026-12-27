@@ -1,9 +1,23 @@
 import { spawn } from "node:child_process";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { createServer } from "node:net";
 import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
-import { imagetools } from "vite-imagetools";
+import { imagetools, type TransformFactory } from "vite-imagetools";
+import { sourcePoints } from "./src/layout.ts";
+
+// Extract each existing SVG portrait's square at build time. Sending just
+// the visible area keeps the first reveal usable on a slow connection.
+const squareCrop: TransformFactory = ({ square }, { useParam }) => {
+  if (!square) return;
+  useParam("square");
+  const [left, top, size] = square.split(",").map(Number);
+  return (state, image) => {
+    const dimensions = { width: size, height: size };
+    state.info = { ...dimensions, autoOriented: dimensions };
+    return image.extract({ left, top, ...dimensions });
+  };
+};
 
 // The production server serves dist/ itself. Dev and preview use a private
 // loopback port and the same API with no separate terminal or CORS settings.
@@ -99,7 +113,20 @@ function nativeApi(): Plugin {
 }
 
 export default defineConfig({
-  plugins: [react(), imagetools(), nativeApi()],
+  // The positions of background records are independent of zoom, the
+  // viewport and the active search. Compute them once for this index.
+  define: {
+    __SOURCE_LAYOUT__: sourcePoints(
+      JSON.parse(
+        readFileSync(new URL("./public/graph.json", import.meta.url), "utf8"),
+      ),
+    ),
+  },
+  plugins: [
+    react(),
+    imagetools({ extendTransforms: (defaults) => [squareCrop, ...defaults] }),
+    nativeApi(),
+  ],
   server: {
     watch: {
       ignored: ["**/.venv/**", "**/artifacts/**", "**/test-results/**"],

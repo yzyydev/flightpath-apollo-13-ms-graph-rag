@@ -45,3 +45,40 @@ export function EntityMark({ type }: { type: Category }) {
     </svg>
   );
 }
+
+/** Keep the three symbols from the introduction familiar during the search. */
+export function RepairMark({
+  id,
+  size = 1,
+}: {
+  id: "tape" | "mailbox" | "co2";
+  size?: number;
+}) {
+  return (
+    <g
+      transform={"scale(" + size + ")"}
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.8}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      {id === "tape" ? (
+        <>
+          <ellipse rx={16} ry={9} cy={-5} />
+          <ellipse rx={7} ry={3.5} cy={-5} />
+          <path d="M-16-5V6c0 12 32 12 32 0V-5M4 4l14 7v-9l-5-2" />
+        </>
+      ) : id === "mailbox" ? (
+        <path d="M0-18-16-9V9L0 18 16 9V-9ZM-16-9 0 0 16-9M0 0V18M-8-13.5 8-4.5v8" />
+      ) : (
+        <>
+          <circle r="8" />
+          <circle cx={-17} r={6} />
+          <circle cx={17} r={6} />
+          <path d="M-11 0h3m16 0h3" />
+        </>
+      )}
+    </g>
+  );
+}

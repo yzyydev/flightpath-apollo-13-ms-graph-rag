@@ -1,3 +1,4 @@
+import { MissionLoader } from "./Motion";
 import { useEffect, useState } from "react";
 import {
   ArrowUpRight,
@@ -618,7 +619,7 @@ export function ModelReplay() {
         </button>
       </p>
     );
-  if (!data) return <p role="status">Loading model calls…</p>;
+  if (!data) return <MissionLoader compact label="Loading model calls…" />;
   const [traces, prompts] = data;
   const local = traces.find((t) => t.mode === "local")!;
   return (

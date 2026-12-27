@@ -1,3 +1,4 @@
+import { MissionLoader } from "./Motion";
 import { useMemo, useRef, useState } from "react";
 import {
   ArrowRight,
@@ -296,31 +297,33 @@ export function ArchivePage({ initialTerm = "" }: { initialTerm?: string }) {
             </section>
           ) : (
             <>
-              <div className="results-meta row">
-                <span role="status">
-                  {found.length.toLocaleString("en-US")}{" "}
-                  {found.length === 1 ? "passage" : "passages"}
-                  {filtered ? (
-                    <button className="text-button" onClick={reset}>
-                      Clear filters
-                    </button>
-                  ) : (
-                    archive.length > 0 && (
-                      <button
-                        className="text-button"
-                        onClick={() => {
-                          setBrowse(false);
-                          go(0);
-                          filtersButton.current?.focus();
-                        }}
-                      >
-                        Selected moments
+              {archive.length > 0 && (
+                <div className="results-meta row">
+                  <span role="status">
+                    {found.length.toLocaleString("en-US")}{" "}
+                    {found.length === 1 ? "passage" : "passages"}
+                    {filtered ? (
+                      <button className="text-button" onClick={reset}>
+                        Clear filters
                       </button>
-                    )
-                  )}
-                </span>
-                {pages > 1 && pagination}
-              </div>
+                    ) : (
+                      archive.length > 0 && (
+                        <button
+                          className="text-button"
+                          onClick={() => {
+                            setBrowse(false);
+                            go(0);
+                            filtersButton.current?.focus();
+                          }}
+                        >
+                          Selected moments
+                        </button>
+                      )
+                    )}
+                  </span>
+                  {pages > 1 && pagination}
+                </div>
+              )}
               {found.length > 0 ? (
                 <div className="surface result-table">
                   {found
@@ -349,11 +352,13 @@ export function ArchivePage({ initialTerm = "" }: { initialTerm?: string }) {
               ) : (
                 <div className="surface no-results">
                   <h2>
-                    {archive.length
-                      ? "No matching passages"
-                      : retryArchive
-                        ? "Source archive unavailable"
-                        : "Loading sources…"}
+                    {archive.length ? (
+                      "No matching passages"
+                    ) : retryArchive ? (
+                      "Source archive unavailable"
+                    ) : (
+                      <MissionLoader label="Loading sources…" />
+                    )}
                   </h2>
                   {archive.length > 0 && (
                     <>

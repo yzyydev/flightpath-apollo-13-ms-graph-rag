@@ -1,3 +1,4 @@
+import { MissionLoader } from "./Motion";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowDownToLine,
@@ -690,12 +691,10 @@ export function IndexLab() {
           <ModelAudit />
         ) : lab ? (
           <ExperimentView lab={lab} />
+        ) : error ? (
+          <p role="status">The phrase indexes could not be loaded.</p>
         ) : (
-          <p role="status">
-            {error
-              ? "The phrase indexes could not be loaded."
-              : "Loading both indexes…"}
-          </p>
+          <MissionLoader compact label="Loading both indexes…" />
         )}
       </div>
     </main>

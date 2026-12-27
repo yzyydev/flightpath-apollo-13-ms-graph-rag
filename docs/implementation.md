@@ -151,9 +151,17 @@ curl -fsS http://127.0.0.1:3000/api/model-method \
 
 Generation is off by default. These requests require the local model server. One generation can run at a time. A busy service returns 429. Questions in the browser are separate from the CLI model cache. All POST bodies must use JSON and fit in 8,000 bytes, including whitespace.
 
+## How the Explorer opens
+
+[GuidedTour](../src/GuidedTour.tsx) draws a small subset of the reviewed graph for each step. The crew portraits, relationship labels and community come from the same records as [GraphMap](../src/GraphMap.tsx). The opening question goes through the normal Local search endpoint. Its response supplies the answer, links and citation numbers. If the service is unavailable, the visitor can retry or read the original records by ID.
+
+[Page changes](../src/Motion.tsx) use a 240 ms dissolve in browsers with same-document view transitions. [Tour links](../src/tour.css) draw over 740 ms, starting 120 ms apart. The [camera](../src/useCamera.ts) eases a single SVG group to its destination in 540 ms. Direct manipulation takes over from the current transform. Reduced motion skips those effects. Search, navigation and reading never wait on animation timers.
+
+Vite runs [the passage layout](../src/layout.ts) against `public/graph.json` at build time. The Explorer bundle contains the resulting coordinates, so opening the map skips the search for space around each landmark. Numbered citations still follow the live answer and camera. Rebuild the app after changing the index.
+
 ## Recreate the captioned tour
 
-The [recording script](../scripts/record.mjs) drives Chromium against the running demo. It makes real requests to each search engine, checks the cited records and visits the saved Qwen3 experiments. The chapter captions and cursor overlay sit outside the app. The recording holds individual states for reading and cuts out loading time. It does not represent live performance.
+The [recording script](../scripts/record.mjs) drives Chromium against the running demo. It makes real requests to each search engine, checks the cited records and visits the saved Qwen3 experiments. The chapter captions and cursor overlay sit outside the app. The recorder samples browser animations at 25 frames per second, holds scenes for reading and shows one second of the first pending search. The timing is for presentation and cannot be used to benchmark search speed.
 
 Start the default demo on port 3000. Use a second terminal in the project directory with Node dependencies, Chromium and FFmpeg with libx264 available.
 
@@ -164,12 +172,21 @@ node scripts/record.mjs
 
 The first command checks the interactions and saves still frames and timed captions under `artifacts/recording-check/`. The second saves PNG frames, a silent H.264 MP4 with six chapters and a WebVTT transcript under `artifacts/recording/`. Allow a few minutes. Set `CHROMIUM_PATH` if needed and `FLIGHTPATH_PORT` if using a different local port. Rerunning the script leaves the published recording untouched.
 
-To publish a recording of a different length, copy the checked `flightpath.vtt` into `docs/` before capture so the overview displays the correct run time. Rebuild if recording a production server. After capture, verify the chapters, copy both `flightpath.mp4` and `flightpath.vtt` from `artifacts/recording/` into `docs/` and rebuild. The browser requests the movie only when the visitor opens the player. The [introductory screens](design.md) use small verified excerpts and defer the graph bundle and data until a visitor enters the workspace.
+The recorder checks for a two-minute run time. After capture, verify the chapters, copy both `flightpath.mp4` and `flightpath.vtt` from `artifacts/recording/` into `docs/` and rebuild. The browser requests the movie only when the visitor opens the player. The [introductory screens](design.md) use small verified excerpts and defer the graph bundle and data until a visitor enters the workspace.
+
+The [short review clip](explorer.mp4) runs from 00:14 to 01:03 and shows the app without the chapter bar. It is separate from the web build. To reproduce it from the project root, run
+
+```sh
+ffmpeg -ss 14 -i docs/flightpath.mp4 -t 49 -map 0:v:0 -vf crop=1600:900:0:0 \
+  -map_chapters -1 -c:v libx264 -pix_fmt yuv420p -crf 15 -preset fast -threads 3 \
+  -an -movflags +faststart artifacts/flightpath-explorer.mp4
+```
 
 ## Operations and privacy
 
 - The React app needs the Python API for search. Static file hosting alone supports only the prebuilt data views. The Vite plugin forwards requests to a loopback process. The production FastAPI service serves same-origin assets and limits simultaneous query execution to three.
-- During the Vite build, `vite-imagetools` produces 640 and 960 pixel versions of the 1,536 pixel spacecraft illustration. The browser chooses one according to screen size and density. The production server marks fingerprinted `assets/` URLs immutable for a year. Stable URLs such as the HTML and mission JSON revalidate on each visit. Keep those policies and byte-range requests for the movie intact at any reverse proxy.
+- During the Vite build, `vite-imagetools` produces 640 and 960 pixel versions of the 1,536 pixel spacecraft illustration. A small inline preview stays visible until the chosen image arrives. The [portrait crops](../src/portraits.ts) come from the original [NASA photographs and insignia](../src/photos). The Explorer requests the patch alongside the graph. The three crew images load as their nodes appear. Icons remain usable when downloads fail.
+- The production server marks fingerprinted `assets/` URLs immutable for a year. Stable URLs such as the HTML and mission JSON revalidate on each visit. Keep those policies and byte-range requests for the movie intact at any reverse proxy.
 - The server sends no question to a hosted model. Local storage holds up to 20 successful searches and a separate `flightpath-introduction-v1` preference after someone completes or skips the introduction. Clear searches from **Question history**. The server may retain a bounded in-memory embedding cache until restart. Exported JSON contains the question. Treat it accordingly.
 - Compose binds to `127.0.0.1`. For public access, put the default service behind an HTTPS reverse proxy with request limits per client. Allow for the four requests made by a single **Compare methods** action. For a private client review, add sign-in at the proxy. The app has no user accounts. Keep the optional Qwen3 server on loopback.
 - Check `/api/health` after deployment. From a fresh browser, verify the path from **Start exploring** to a numbered source. Confirm that a shared device can clear its question history and that the video can seek without a full reload.

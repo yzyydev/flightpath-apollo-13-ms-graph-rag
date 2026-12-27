@@ -1,21 +1,28 @@
 # Give a five-minute Flightpath demo
 
-Start the [local app](../README.md#run-it) and choose **Start exploring**. In the introduction, point out that a question can lead to more than one document. Select **1 Open source** to show the original Review Board excerpt. On the last step, choose **Start guided tour** for a short interactive version or **Open Explorer** to present the sequence below.
+Start the [local app](../README.md#run-it) and choose **Start exploring**. In the introduction, select **1 Open source** to show the original Review Board excerpt. Choose **Open Explorer** to walk through one search or **Explore on my own** to jump to the map.
 
-For a quick introduction without installing anything, download the [silent MP4](flightpath.mp4) or read the [timed captions](flightpath.vtt). The **Watch demo** player on the overview also offers a transcript. Select any timestamp to jump to that point.
+![The tour opens with a question and the three astronauts connected to Apollo 13](tour.jpg)
+
+In the tour, select **Ask the graph** to run Local search. **Inspect a link** isolates the relationship between the adapter and carbon dioxide. Choose **See the report**, then close it and select the numbered **Crew radio** source. Which details could you verify from each record? **View community** shows how Jack Swigert connects the repair to a crew change.
+
+**Exit tour** lets you continue from the current step in Explorer. Finishing with **Explore on my own** opens a fresh map. It starts with 14 landmarks and 13 links. You can search all entities immediately or choose **Show all 65**.
+
+For a quick look, watch the [49-second Explorer clip](explorer.mp4). The [two-minute walkthrough](flightpath.mp4) includes captions and six chapters. Read the [timed captions](flightpath.vtt) or use **Watch demo** on the overview to jump to any timestamp.
 
 | Start | Chapter |
 | --- | --- |
 | `00:00` | Meet Flightpath and Microsoft GraphRAG. |
 | `00:17` | Trace the filter from the radio call to the investigators’ report. |
-| `00:49` | Compare four searches for the same question. |
-| `01:04` | Change the size of the indexed passages. |
-| `01:15` | Check a model-generated report for errors. |
-| `01:32` | Replay the model’s answers with different evidence. |
+| `00:51` | Open the map and match numbered sources to the answer. |
+| `01:03` | Compare four searches for the same question. |
+| `01:15` | Change the size of the indexed passages. |
+| `01:24` | Check a model-generated report for errors. |
+| `01:39` | Replay the model’s answers with different evidence. |
 
 Returning visitors can select **Open Explorer** directly or use **How it works → Replay introduction**. The **Guided tour** button stays in the workspace header. On phones, switch between the graph and your answer with the controls below the header.
 
-![The Explorer opens with the question field, four examples and the mission graph](explorer.jpg)
+![The Explorer opens with the question field and 14 landmarks](explorer.jpg)
 
 ## 0:00 · A human problem
 

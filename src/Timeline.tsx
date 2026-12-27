@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from "react";
+import { reduceMotion } from "./Motion";
+import { Fragment, useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
   ArrowUpRight,
   ChevronLeft,
@@ -12,7 +13,7 @@ import {
   Zap,
 } from "lucide-react";
 import { events } from "./events";
-import { stars } from "./layout";
+import { Starfield } from "./Starfield";
 import { seconds, speakers, useMission } from "./model";
 import { Citation, Modal } from "./ui";
 import { Telemetry } from "./Telemetry";
@@ -32,7 +33,28 @@ function RoutePlot({ elapsed }: { elapsed: number }) {
     elapsed <= flyby
       ? elapsed / flyby / 2
       : 0.5 + (elapsed - flyby) / (duration - flyby) / 2;
-  const angle = 0.19 + progress * (Math.PI * 2 - 0.38);
+  const target = 0.19 + progress * (Math.PI * 2 - 0.38);
+  const [angle, show] = useState(target);
+  const position = useRef(target);
+  useLayoutEffect(() => {
+    // Interpolate the angle instead of cutting across the Moon on long hops.
+    const from = position.current;
+    if (from === target) return;
+    const start = performance.now();
+    const length = Math.min(680, 250 + Math.abs(target - from) * 95);
+    let frame: number;
+    function tick(now: number) {
+      const t = reduceMotion()
+        ? 1
+        : Math.min(1, Math.max(0, (now - start) / length));
+      position.current =
+        t === 1 ? target : target + (from - target) * (1 - t) ** 3;
+      show(position.current);
+      if (t < 1) frame = requestAnimationFrame(tick);
+    }
+    tick(start);
+    return () => cancelAnimationFrame(frame);
+  }, [target]);
   const tx = 348 - 297 * Math.cos(angle),
     ty = 106 - 71 * Math.sin(angle);
   const draw = (angle: number) =>
@@ -124,6 +146,8 @@ function RoutePlot({ elapsed }: { elapsed: number }) {
         strokeDasharray="4 5"
       />
       <path
+        className="route-trail"
+        pathLength={1}
         d={draw(angle)}
         fill="none"
         stroke="var(--action)"
@@ -248,18 +272,7 @@ export function Timeline() {
           </div>
         </div>
         <div className="journey surface">
-          <svg className="stars" width="100%" height="100%" aria-hidden="true">
-            {stars.slice(0, 280).map((s, i) => (
-              <circle
-                key={i}
-                cx={s.x + "%"}
-                cy={s.y + "%"}
-                r={s.r}
-                fill="#ddd"
-                opacity={s.opacity}
-              />
-            ))}
-          </svg>
+          <Starfield count={280} />
           <div className="journey-top">
             <div className="flight-clock">
               <div className="eyebrow">{phase}</div>
@@ -349,27 +362,30 @@ export function Timeline() {
             aria-live={playing ? "off" : "polite"}
             aria-label={event.title}
           >
-            <p>
-              {event.story}{" "}
-              {event.refs.map((r) => (
-                <Citation key={r} uid={r} />
-              ))}
-            </p>
-            {quote && (
-              <blockquote>
-                <div className="micro">
-                  <Radio size={14} />
-                  {speakers[quote[1]] ?? quote[1]} · {quote[0]}
-                </div>
-                <p>
-                  “
-                  {quote[2].length > 165
-                    ? quote[2].slice(0, 165).replace(/\s+\S*$/, "") + "…"
-                    : quote[2]}
-                  ” <Citation uid={event.quote![0]} />
-                </p>
-              </blockquote>
-            )}
+            {/* Keep the live region and controls mounted as the story changes. */}
+            <Fragment key={current}>
+              <p>
+                {event.story}{" "}
+                {event.refs.map((r) => (
+                  <Citation key={r} uid={r} />
+                ))}
+              </p>
+              {quote && (
+                <blockquote>
+                  <div className="micro">
+                    <Radio size={14} />
+                    {speakers[quote[1]] ?? quote[1]} · {quote[0]}
+                  </div>
+                  <p>
+                    “
+                    {quote[2].length > 165
+                      ? quote[2].slice(0, 165).replace(/\s+\S*$/, "") + "…"
+                      : quote[2]}
+                    ” <Citation uid={event.quote![0]} />
+                  </p>
+                </blockquote>
+              )}
+            </Fragment>
             <div className="event-actions">
               <button
                 className="button secondary"

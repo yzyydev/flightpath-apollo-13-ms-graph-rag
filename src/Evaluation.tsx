@@ -1,3 +1,4 @@
+import { MissionLoader } from "./Motion";
 import { useState, useEffect } from "react";
 import { ArrowDownToLine, ArrowUpRight, GitCompareArrows } from "lucide-react";
 import {
@@ -214,10 +215,10 @@ export function Evaluation() {
       <h2>Check the evidence across methods</h2>
       {snapshot ? (
         <Chart snapshot={snapshot} />
+      ) : error ? (
+        <p role="status">Couldn’t load the evaluation.</p>
       ) : (
-        <p role="status">
-          {error ? "Couldn’t load the evaluation." : "Loading the evaluation…"}
-        </p>
+        <MissionLoader compact label="Loading the evaluation…" />
       )}
     </section>
   );

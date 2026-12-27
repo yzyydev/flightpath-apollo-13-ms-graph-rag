@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { ArrowUpRight, ArrowRight, Menu, X, Route } from "lucide-react";
 import { github, type View } from "./model";
+import mark from "./mark.svg?inline";
 
 export const destinations = {
   home: "Overview",
@@ -44,7 +45,7 @@ export function Brand({ home }: { home: () => void }) {
       onClick={(event) => follow(event, home)}
       aria-label="Flightpath home"
     >
-      <img src="/mark.svg" width="42" height="42" alt="" />
+      <img src={mark} width="42" height="42" alt="" />
       <span>Flightpath</span>
     </a>
   );
@@ -54,10 +55,12 @@ export function Header({
   view,
   go,
   tour,
+  touring,
 }: {
   view: View | "home";
   go: (page: Page) => void;
   tour?: () => void;
+  touring?: boolean;
 }) {
   const [open, menu] = useState(false);
   const toggle = useRef<HTMLButtonElement>(null);
@@ -161,7 +164,15 @@ export function Header({
               tour();
             }}
           >
-            <Route size={15} /> Guided tour
+            {touring ? (
+              <>
+                <X size={15} /> Exit tour
+              </>
+            ) : (
+              <>
+                <Route size={15} /> Guided tour
+              </>
+            )}
           </button>
         )}
       </div>

@@ -139,15 +139,38 @@ test("all 4,225 path selections form valid shortest undirected paths", () => {
 test.describe("interactive explorer", () => {
   test.beforeEach(async ({ page }) => {
     await page.goto("/#explorer");
-    await expect(page.locator(".map-node")).toHaveCount(graph.nodes.length);
+    await expect(page.locator(".map-node")).toHaveCount(14);
   });
   test("Explorer, keyboard traversal, legend, zoom, fit and search", async ({
     page,
   }) => {
+    await expect(page.locator(".edge")).toHaveCount(13);
+    await expect(page.locator(".source-dot")).toHaveCount(0);
+    await button(page, "Show all 65").click();
+    await expect(page.locator(".map-node")).toHaveCount(graph.nodes.length);
     await expect(page.locator(".edge")).toHaveCount(graph.edges.length);
-    await expect(page.locator(".source-dot")).toHaveCount(
-      sourcePoints(graph).length,
-    );
+    const records = page.locator(".source-dot");
+    const layout = sourcePoints(graph);
+    await expect(records).toHaveCount(layout.length);
+    expect(
+      await records.evaluateAll((dots) =>
+        dots.map((dot) => dot.getAttribute("data-source")),
+      ),
+    ).toEqual(layout.map((dot) => dot.id));
+    // Click through the rendered map, including the passage's SVG hit area.
+    const record = await records.evaluateAll((dots) => {
+      for (const dot of dots) {
+        const box = dot.getBoundingClientRect();
+        const x = box.left + box.width / 2,
+          y = box.top + box.height / 2;
+        if (document.elementFromPoint(x, y)?.closest(".source-dot") === dot)
+          return { x, y, id: dot.getAttribute("data-source")! };
+      }
+      throw new Error("No passage can be opened from the full map");
+    });
+    await page.mouse.click(record.x, record.y);
+    await expect(page.locator(".reader .ref-code")).toHaveText(record.id);
+    await page.keyboard.press("Escape");
     await expect(page.locator(".powered")).toBeInViewport();
     await expect(page.locator(".suggestions button")).toHaveCount(4);
     await button(page, "Shuffle suggested questions").click();
@@ -207,6 +230,8 @@ test.describe("interactive explorer", () => {
     await source.locator("circle:last-of-type").click();
     await expect(page.locator(".reader .ref-code")).toHaveText("B7367");
     await page.keyboard.press("Escape");
+    // The full index also contains the unrelated PC+2 burn.
+    await button(page, "Show all 65").click();
     await ask(page, "How did the crew get home?");
     await expect(markers).toHaveCount(10);
     // The pointer can land on an unrelated entity as the new answer is
@@ -354,20 +379,59 @@ test.describe("interactive explorer", () => {
     page,
   }) => {
     await button(page, "Guided tour").click();
-    await button(page, "Ask a question").click();
-    await expect(page.locator(".answers")).toContainText("7.5");
-    await button(page, "Inspect a link").click();
-    await expect(page.locator(".rail")).toContainText("R115");
+    const scene = page.locator(".story-diagram");
+    const keys = (attr: "node" | "link") =>
+      scene
+        .locator("[data-" + attr + "]")
+        .evaluateAll(
+          (els, attr) =>
+            els.map((el) => el.getAttribute("data-" + attr)).sort(),
+          attr,
+        );
+    await expect(scene).toBeVisible();
+    expect(await keys("node")).toEqual([
+      "apollo",
+      "haise",
+      "lovell",
+      "swigert",
+    ]);
+    expect(await keys("link")).toEqual(["R1", "R2", "R3"]);
+    const response = page.waitForResponse((r) => r.url().endsWith("/api/ask"));
+    await button(page, "Ask the graph").click();
+    const answer: Answer = await (await response).json();
+    expect(answer.question).toBe(tape);
+    expect(answer.engine).toBe("local");
+    await expect(page.locator(".tour-copy p")).toHaveText(
+      answer.blocks.find((block) => block.edge === "R112")!.text,
+    );
+    expect(await keys("link")).toEqual(
+      answer.blocks.map((block) => block.edge).sort(),
+    );
+    await button(page, "Inspect the reduced link").click();
+    await expect(page.locator(".tour-copy")).toContainText("7.5");
+    expect(await keys("link")).toEqual(["B7367", "R115"]);
     await button(page, "See the report").click();
     await expect(page.locator(".reader mark")).toContainText("7.5");
     await button(page, "Close dialog").click();
-    await button(page, "View communities").click();
-    await expect(page.locator(".cluster")).toHaveCount(7);
-    await expect(page.locator(".rail")).toContainText(
-      "A new crew and a makeshift filter",
+    await expect(scene.locator('[data-node="B7367"]')).toHaveAttribute(
+      "data-citation",
+      "6",
     );
-    await button(page, "Start exploring").click();
+    await button(page, "4 Crew radio · Open source A5995").click();
+    await expect(page.locator(".reader mark")).toContainText("form an arch");
+    await page.keyboard.press("Escape");
+    await button(page, "View community").click();
+    const group = graph.groups.find((g) => g.highlights.includes("R115"))!;
+    await expect(scene).toHaveAccessibleName(group.title);
+    expect(await keys("node")).toEqual([...group.nodes].sort());
+    expect(await keys("link")).toEqual([...group.edges].sort());
+    await button(page, "Back").click();
+    await expect(page.locator(".reader")).toHaveCount(0);
+    await button(page, "View community").click();
+    await button(page, "Explore on my own").click();
     await expect(page.locator(".tour-tip")).toHaveCount(0);
+    await expect(page.locator(".map-node")).toHaveCount(14);
+    await button(page, "Show all 65").click();
     await expect(page.locator(".map-node")).toHaveCount(65);
   });
 });
@@ -471,8 +535,12 @@ test("walkthrough connects a real graph edge to a passage", async ({
 test("core views pass automated accessibility checks", async ({ page }) => {
   test.setTimeout(120000);
   await page.goto("/#explorer");
+  await expect(page.locator(".map-node")).toHaveCount(14);
+  await audit(page);
+  await button(page, "Show all 65").click();
   await expect(page.locator(".map-node")).toHaveCount(65);
   await audit(page);
+  await button(page, "Show highlights").click();
   await button(page, tape).click();
   await expect(page.locator(".answers")).toBeVisible();
   await audit(page);

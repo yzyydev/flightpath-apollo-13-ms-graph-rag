@@ -1,3 +1,4 @@
+import { MissionLoader } from "./Motion";
 import {
   useEffect,
   useLayoutEffect,
@@ -364,9 +365,9 @@ export function SourceReader({
           </div>
         </div>
       ) : (
-        <p className="padded" role="status">
-          Loading source…
-        </p>
+        <div className="padded">
+          <MissionLoader compact label="Loading source…" />
+        </div>
       )}
     </Modal>
   );

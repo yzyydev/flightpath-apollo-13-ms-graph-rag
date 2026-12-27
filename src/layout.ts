@@ -1,8 +1,45 @@
-import { type Edge, type Graph, type Category, other } from "./model";
+import { type Edge, type Graph, type Category, other } from "./model.ts";
 
 export type Point = { x: number; y: number };
 export type Camera = Point & { k: number };
 export const home: Camera = { x: 0, y: 0, k: 1 };
+
+// A connected first view. Each link adds one landmark to the Apollo 13
+// story. Their actual endpoints are read from the index by GraphMap.
+export const overviewLinks = [
+  "R1",
+  "R2",
+  "R3",
+  "R13",
+  "R40",
+  "R39",
+  "R68",
+  "R30",
+  "R141",
+  "R67",
+  "R79",
+  "R119",
+  "R123",
+];
+
+// Leave breathing room for names around the patch. When the map expands
+// each landmark eases to its permanent position in the full index.
+export const overviewPositions: Record<string, [number, number]> = {
+  apollo: [492, 329],
+  swigert: [137, 112],
+  lovell: [340, 55],
+  haise: [539, 84],
+  ground: [117, 303],
+  aquarius: [172, 532],
+  odyssey: [353, 594],
+  tank2: [745, 91],
+  cells: [896, 211],
+  accident: [691, 266],
+  moon: [684, 470],
+  return: [866, 418],
+  earth: [834, 587],
+  landing: [549, 613],
+};
 
 // Keep a compact investigation in view while retaining the surrounding network.
 // The frame is independent of hover and manual pan. Leave the controls clear.

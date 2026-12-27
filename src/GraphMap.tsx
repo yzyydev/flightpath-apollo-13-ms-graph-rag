@@ -1,44 +1,33 @@
-import { EntityMark, EntityShape } from "./EntityMark";
+import { DotIcon } from "./GraphGlyph";
+import { Starfield } from "./Starfield";
+import { useCamera } from "./useCamera";
+import { reduceMotion } from "./Motion";
+import { EntityMark } from "./EntityMark";
 import {
   useEffect,
   useLayoutEffect,
   useMemo,
   useRef,
   useState,
+  useTransition,
+  type CSSProperties,
   type PointerEvent,
   type WheelEvent,
 } from "react";
 import {
-  Aperture,
-  BatteryCharging,
-  Bolt,
-  Box,
-  CircleDot,
-  Cylinder,
-  Earth,
   Expand,
-  Flame,
+  Layers3,
   LocateFixed,
-  GitFork,
-  Headphones,
-  MapPin,
   Maximize,
   Minus,
-  Moon,
   Network,
   Orbit,
   Plus,
-  RadioTower,
-  Rocket,
   Route,
-  Satellite,
   Search,
   Shrink,
   SlidersHorizontal,
-  Waves,
-  Wrench,
   X,
-  Zap,
 } from "lucide-react";
 import {
   categories,
@@ -54,14 +43,20 @@ import {
   groupCenters,
   framePoints,
   home,
+  overviewLinks,
+  overviewPositions,
   lineBetween,
   positions,
   positionCitations,
-  sourcePoints,
-  stars,
+  type sourcePoints,
   type Point,
   type Camera,
 } from "./layout";
+
+// Vite embeds only the static positions in the lazy Explorer bundle.
+// The numbered results are placed against the live camera below.
+declare const __SOURCE_LAYOUT__: ReturnType<typeof sourcePoints>;
+const sources = __SOURCE_LAYOUT__;
 
 type Props = {
   focus: Focus;
@@ -79,33 +74,6 @@ function overlaps(a: Area, b: Area) {
     Math.abs(a.y - b.y) < (a.h + b.h) / 2
   );
 }
-const portraits: Record<string, [number, number, number]> = {
-  lovell: [601, 389, 267],
-  haise: [284, 365, 286],
-  swigert: [841, 392, 238],
-};
-const symbols: Record<string, typeof Network> = {
-  ground: RadioTower,
-  apollo: Rocket,
-  aquarius: Satellite,
-  odyssey: Orbit,
-  saturn: Rocket,
-  service: Box,
-  tank2: Cylinder,
-  cells: Bolt,
-  accident: Zap,
-  moon: Moon,
-  earth: Earth,
-  landing: Waves,
-  batteries: BatteryCharging,
-  stir: Aperture,
-  board: Search,
-  return: GitFork,
-  kennedy: MapPin,
-  mailbox: Wrench,
-  capcom: Headphones,
-  launch: Flame,
-};
 const focusKey = (focus: Focus) => (focus?.kind === "node" ? focus.id : "");
 function matching(node: Node, query: string) {
   const text = query.toLowerCase().trim().replaceAll("₂", "2");
@@ -116,73 +84,6 @@ function matching(node: Node, query: string) {
 }
 function clamp(n: number, min: number, max: number) {
   return Math.min(max, Math.max(min, n));
-}
-
-function DotIcon({ node, r }: { node: Node; r: number }) {
-  const Icon = symbols[node.id] ?? CircleDot;
-  const portrait = portraits[node.id];
-  const badge = node.id === "apollo";
-  const large = positions[node.id][2] >= 15;
-  const iconSize =
-    r * (node.type === "place" ? 0.85 : node.type === "event" ? 0.94 : 1.07);
-  return (
-    <>
-      {badge ? (
-        <circle r={r} fill="#090909" stroke="white" strokeWidth={1.5} />
-      ) : (
-        <EntityShape type={node.type} r={r} large={large} />
-      )}
-      {badge ? (
-        <image
-          href="/photos/patch.png"
-          filter="url(#monochrome)"
-          x={-r * 1.085}
-          y={-r * 1.085}
-          width={r * 2.17}
-          height={r * 2.17}
-          clipPath="url(#clip-apollo)"
-        />
-      ) : portrait ? (
-        <g clipPath={"url(#clip-" + node.id + ")"}>
-          <image
-            href="/photos/crew.jpg"
-            filter="url(#monochrome)"
-            x={(-portrait[0] * 2 * r) / portrait[2]}
-            y={(-portrait[1] * 2 * r) / portrait[2]}
-            width={(2000 * r) / portrait[2]}
-            height={(2000 * r) / portrait[2]}
-          />
-        </g>
-      ) : large ? (
-        <Icon
-          x={-iconSize / 2}
-          y={-iconSize / 2 + (node.type === "place" ? r * 0.18 : 0)}
-          size={iconSize}
-          color="#fff"
-          strokeWidth={1.85}
-          fill={node.id === "moon" ? "currentColor" : "none"}
-        />
-      ) : null}
-      {badge && (
-        <>
-          <circle
-            r={r + 7}
-            fill="none"
-            stroke="white"
-            strokeOpacity=".47"
-            strokeWidth="1.1"
-          />
-          <circle
-            r={r + 13}
-            fill="none"
-            stroke="white"
-            strokeOpacity=".24"
-            strokeDasharray="2 5"
-          />
-        </>
-      )}
-    </>
-  );
 }
 
 const compactNames = [
@@ -323,6 +224,32 @@ function CommunityPlot({
   );
 }
 
+/** Let the button respond while React builds the extra SVG paths. */
+function DensityToggle({
+  overview,
+  count,
+  toggle,
+}: {
+  overview: boolean;
+  count: number;
+  toggle: () => void;
+}) {
+  const [pending, startTransition] = useTransition();
+  return (
+    <button
+      className="density-toggle"
+      aria-busy={pending}
+      onClick={() => {
+        if (reduceMotion()) toggle();
+        else startTransition(toggle);
+      }}
+    >
+      <Layers3 size={15} />
+      <span>{overview ? "Show all " + count : "Show highlights"}</span>
+    </button>
+  );
+}
+
 export function GraphMap({
   focus,
   answer,
@@ -342,20 +269,29 @@ export function GraphMap({
   );
   const pointers = useRef(new Map<number, Point>());
   const initialGap = useRef(0);
-  const [size, resize] = useState({ w: 1000, h: 800 });
+  const [size, resize] = useState({ w: 0, h: 0 });
   const [tools, reserve] = useState<Area[]>([]);
-  const [cam, move] = useState<Camera>(home);
+  const { cam, layer, move, reframe, stop } = useCamera();
   const [hover, setHover] = useState("");
   const [roving, setRoving] = useState("apollo");
   const [popup, setPopup] = useState<"search" | "filters" | null>(null);
   const [search, changeSearch] = useState("");
   const [types, setTypes] = useState<Category[]>(kinds);
-  const [showSources, setShowSources] = useState(true);
+  const [all, setAll] = useState(false);
+  const [sourceSetting, setShowSources] = useState<boolean | null>(null);
+  const landmarks = useMemo(
+    () =>
+      new Set(
+        overviewLinks.flatMap((id) => [edges[id].source, edges[id].target]),
+      ),
+    [edges],
+  );
+  const overview = !all && !paths;
+  const showSources = sourceSetting ?? (!overview || !!focus || !!answer);
   const [showLabels, setLabels] = useState(true);
   const [full, expand] = useState(false);
   const expandButton = useRef<HTMLButtonElement>(null);
   const [groups, setGroups] = useState(false);
-  const sources = useMemo(() => sourcePoints(graph), [graph]);
   const current = focusKey(focus);
   // A pointer passing over the graph (or a resize moving it underneath the
   // pointer) must not replace the connections that explain a pinned result.
@@ -403,11 +339,23 @@ export function GraphMap({
     return { strong, links, dim };
   }, [subject, graph, edges, focus, paths, pathNodes, pathEdges, answer]);
   const active = neighborhood.strong.size > 0;
-  const isVisible = (id: string) => types.includes(nodes[id].type);
+  // Hover only lights up what is already visible. A committed selection
+  // brings in its real neighbors, including entities outside the overview.
+  const pinned = active && !preview;
+  const isVisible = (id: string) =>
+    types.includes(nodes[id].type) &&
+    (!overview || landmarks.has(id) || (pinned && neighborhood.strong.has(id)));
   const { w, h } = size;
+  // Start the reveal at the measured positions, especially on phones.
+  // An assumed desktop size would animate the patch in from off screen.
+  const measured = w > 0 && h > 0;
   const small = w < 640 || h < 450;
   const unit = clamp(Math.sqrt((w * h) / 827000), small ? 0.51 : 0.68, 1.3);
-  const top = small ? 47 : 66;
+  const top = small
+    ? overview && !pinned && h < 390 && w >= 380
+      ? 60
+      : 47
+    : 66;
   const bottom = small ? 47 : 62;
   const point = (p: Point) => ({
     x: w * 0.025 + (p.x / 1000) * (w * 0.95 - (small ? 26 : 0)),
@@ -419,8 +367,12 @@ export function GraphMap({
     w / 945,
     Math.max(0.24, (h - top - bottom) / (compact ? 682 : 732)),
   );
-  const pos = (key: string) =>
-    point({ x: positions[key][0], y: positions[key][1] });
+  const quiet = overview && !pinned;
+  const atHome = cam.k === 1 && cam.x === 0 && cam.y === 0;
+  const pos = (key: string, full = false) => {
+    const [x, y] = (quiet && !full && overviewPositions[key]) || positions[key];
+    return point({ x, y });
+  };
   const framedNodes =
     focus?.kind === "edge"
       ? [edges[focus.id].source, edges[focus.id].target]
@@ -431,7 +383,11 @@ export function GraphMap({
           : (answer?.blocks.flatMap((b) =>
               b.edge ? [edges[b.edge].source, edges[b.edge].target] : [],
             ) ?? []);
-  const framed = framePoints(framedNodes.map(pos), w, h);
+  const framed = framePoints(
+    framedNodes.map((id) => pos(id)),
+    w,
+    h,
+  );
   const citationIds =
     answer && !paths && !focus && framedNodes.length
       ? unique(answer.blocks.flatMap((block) => block.refs))
@@ -440,7 +396,7 @@ export function GraphMap({
   const centerSelection = () => {
     setHover("");
     setTypes(kinds);
-    move(framed);
+    reframe(framed);
   };
   const evidence = new Set(
     focus?.kind === "edge"
@@ -451,11 +407,31 @@ export function GraphMap({
           ? pathEdges.flatMap((id) => edges[id].refs)
           : answer?.blocks.flatMap((b) => b.refs),
   );
-  const radius = (id: string) =>
-    (positions[id][2] * unit) / Math.pow(cam.k, 0.28);
-  const reset = () => move(home);
+  const radius = (id: string) => {
+    const base = positions[id][2];
+    const r =
+      ((quiet ? Math.max(16, base * 1.12) : base) * unit) /
+      Math.pow(cam.k, 0.28);
+    // In a focused answer, show the same symbols as the tour wherever
+    // there's room. Keep labels and numbered citations clear of the shape.
+    if (!overview || !pinned || !neighborhood.strong.has(id) || cam.k < 1.4)
+      return r;
+    const c = pos(id);
+    const space = Math.min(
+      ...[...neighborhood.strong]
+        .filter((key) => key !== id)
+        .map((key) => {
+          const p = pos(key);
+          return (Math.hypot(p.x - c.x, p.y - c.y) - 10 / cam.k) / 2;
+        }),
+    );
+    return Math.max(r, Math.min(space, 17 * unit));
+  };
+  const reset = () => reframe(home);
   function zoom(k: number, cx = w / 2, cy = h / 2) {
-    move((prev) => {
+    const displayed = stop();
+    move((last) => {
+      const prev = displayed ?? last;
       const scale = clamp(prev.k * k, 0.52, 3.8);
       return {
         x: cx - ((cx - prev.x) * scale) / prev.k,
@@ -481,7 +457,9 @@ export function GraphMap({
       const [a, b] = [...pointers.current.values()];
       initialGap.current = Math.hypot(a.x - b.x, a.y - b.y);
     }
-    drag.current = { start, cam, moving: false };
+    const displayed = stop();
+    if (displayed) move(displayed);
+    drag.current = { start, cam: displayed ?? cam, moving: false };
   }
   function pan(e: PointerEvent<SVGSVGElement>) {
     const d = drag.current;
@@ -529,9 +507,9 @@ export function GraphMap({
     setHover("");
     changeSearch("");
     expand(false);
-    const p = pos(key);
+    const p = pos(key, true);
     const k = small ? 1.65 : 1.18;
-    move({ x: w / 2 - p.x * k, y: h / 2 - p.y * k, k });
+    reframe({ x: w / 2 - p.x * k, y: h / 2 - p.y * k, k });
     chooseNode(key);
   }
   useLayoutEffect(() => {
@@ -597,6 +575,7 @@ export function GraphMap({
   }, [groups]);
   useEffect(() => {
     const observer = new ResizeObserver(([entry]) => {
+      stop();
       resize({ w: entry.contentRect.width, h: entry.contentRect.height });
       setHover("");
       move(home);
@@ -610,7 +589,7 @@ export function GraphMap({
       el.removeEventListener("wheel", prevent);
     };
   }, []);
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (focus?.kind === "group") {
       setGroups(true);
       move(home);
@@ -619,13 +598,16 @@ export function GraphMap({
     } else if (answer || paths || focus?.kind === "edge") {
       setGroups(false);
       setTypes(kinds);
-      move(home);
+      if (paths) reframe(home);
     }
   }, [answer, paths, focus?.kind]);
-  useEffect(() => {
+  const previousSize = useRef(size);
+  useLayoutEffect(() => {
     if (!groups && !paths && focus?.kind !== "node") {
-      move(framed);
+      if (previousSize.current === size) reframe(framed);
+      else move(framed);
     }
+    previousSize.current = size;
   }, [answer, paths, focus?.kind, focus?.id, w, h, groups]);
   useEffect(() => {
     if (
@@ -681,7 +663,7 @@ export function GraphMap({
   const labels = new Set<string>();
   const labelOffsets = new Map<string, Point>();
   const markers =
-    showSources && citationIds.length
+    measured && showSources && citationIds.length
       ? positionCitations(
           citationIds,
           answer!.blocks.flatMap((b) => (b.edge ? [edges[b.edge]] : [])),
@@ -708,19 +690,32 @@ export function GraphMap({
   }));
   // Introduce secondary labels as people zoom in. A selected answer keeps
   // its evidence readable even at zoom levels that show the entire graph.
-  const minimumLabelPriority =
-    cam.k > 1.42 ? 0 : cam.k > 1.12 ? 2 : small ? 5 : 4;
-  const priority = (n: Node) =>
-    Number(n.id === subject) * 25 +
-    Number(neighborhood.strong.has(n.id)) * 10 +
-    Number(n.id === hover && !neighborhood.strong.has(n.id)) * 4 +
-    (positions[n.id][3] ?? 0);
-  const ordered = [...graph.nodes]
-    .filter((n) => isVisible(n.id))
+  const minimumLabelPriority = quiet
+    ? 0
+    : cam.k > 1.42
+      ? 0
+      : cam.k > 1.12
+        ? 2
+        : small
+          ? 5
+          : 4;
+  const priority = (n: Node) => {
+    const base = positions[n.id][3] ?? 0;
+    // Hover should light a path without moving the label under the pointer.
+    if (quiet) return base;
+    return (
+      Number(n.id === subject) * 25 +
+      Number(neighborhood.strong.has(n.id)) * 10 +
+      Number(n.id === hover && !neighborhood.strong.has(n.id)) * 4 +
+      base
+    );
+  };
+  const ordered = graph.nodes
+    .filter((n) => measured && isVisible(n.id))
     .sort(
       (a, b) =>
         priority(b) - priority(a) ||
-        (neighborhood.strong.has(a.id)
+        (!quiet && neighborhood.strong.has(a.id)
           ? positions[a.id][1] - positions[b.id][1]
           : 0),
     );
@@ -762,10 +757,26 @@ export function GraphMap({
       unit * (id === "apollo" ? 18 : positions[id][2] > 16 ? 14.5 : 13),
     ) / Math.pow(cam.k, 0.64);
   const labelY = (id: string) =>
-    radius(id) + fontSize(id) * 1.32 + (id === "apollo" ? 6 : 0);
+    radius(id) + fontSize(id) * 1.32 + (id === "apollo" ? (quiet ? 13 : 6) : 0);
+  // All label candidates share the same node geometry for this frame.
+  const circles = ordered.map(({ id }) => ({
+    id,
+    ...pos(id),
+    r: radius(id) + (quiet && id === "apollo" ? 13 : 0),
+  }));
   for (const node of ordered) {
     const { id, name } = node;
     const p = pos(id);
+    // When panning, a label belongs to its visible landmark. Do not try
+    // to fit labels for objects that have already left the screen.
+    if (
+      quiet &&
+      (p.x * cam.k + cam.x < 0 ||
+        p.x * cam.k + cam.x > w ||
+        p.y * cam.k + cam.y < 0 ||
+        p.y * cam.k + cam.y > h)
+    )
+      continue;
     const fs = fontSize(id);
     const label = {
       x: p.x,
@@ -775,15 +786,18 @@ export function GraphMap({
       h: fs * 1.24 + 3 / cam.k,
     };
     if (
-      (neighborhood.strong.has(id) || id === hover) &&
+      (quiet || neighborhood.strong.has(id) || id === hover) &&
       (showLabels || id === hover || id === current)
     ) {
-      const gap = radius(id) + 6 / cam.k;
-      const weak = (key: string) => !neighborhood.strong.has(key);
+      const gap = radius(id) + 6 / cam.k + (quiet && id === "apollo" ? 10 : 0);
+      const weak = (key: string) => !quiet && !neighborhood.strong.has(key);
       // Try cardinal positions first, then diagonals for dense answers.
       // A faded neighbor should never suppress a selected entity's label.
       const neighbors = graph.edges.flatMap((e) => {
-        if (!neighborhood.links.has(e.id)) return [];
+        if (
+          quiet ? !overviewLinks.includes(e.id) : !neighborhood.links.has(e.id)
+        )
+          return [];
         if (e.source === id) return [pos(e.target)];
         if (e.target === id) return [pos(e.source)];
         return [];
@@ -837,12 +851,11 @@ export function GraphMap({
                 (u > 0 && u < 1 && Math.abs(p.y + dy * u - y) < label.h / 2)
               );
             });
-            const collisions = ordered.reduce((cost, other) => {
+            const collisions = circles.reduce((cost, other) => {
               if (other.id === id) return cost;
-              const loc = pos(other.id);
               if (
-                Math.abs(loc.x - x) < label.w / 2 + radius(other.id) &&
-                Math.abs(loc.y - y) < label.h / 2 + radius(other.id)
+                Math.abs(other.x - x) < label.w / 2 + other.r &&
+                Math.abs(other.y - y) < label.h / 2 + other.r
               )
                 return cost + (weak(other.id) ? 1 : 36);
               return cost;
@@ -865,7 +878,7 @@ export function GraphMap({
                 180 * Number(outside) +
                 48 * conflicts +
                 collisions +
-                3 * Number(crosses) +
+                (quiet ? 0.04 : 3) * Number(crosses) +
                 penalty +
                 5 * Number(sourcesUnderLabel),
             };
@@ -879,6 +892,9 @@ export function GraphMap({
         );
         if (fallback.cost < best.cost) best = fallback;
       }
+      // The opening layout reserves a place for every landmark. After a
+      // manual move, omit names that would overlap a control or neighbor.
+      if (quiet && !atHome && best.cost >= 36 && id !== hover) continue;
       taken.push({ ...label, x: best.x, y: best.y });
       labels.add(id);
       labelOffsets.set(id, best.offset);
@@ -925,6 +941,7 @@ export function GraphMap({
         const a = pos(parent),
           p = marker ?? point(s);
         const lit = evidence.has(s.id);
+        if (overview && !lit && sourceSetting !== true) return [];
         return [
           {
             s,
@@ -946,57 +963,68 @@ export function GraphMap({
       <g className="source-layer">
         {plottedSources.map(({ s, p, lit, color, number, opacity }) => {
           if (Boolean(number) !== numbered) return null;
-          const highlighted = number && activeSource === s.id;
+          const read = () => {
+            if (!drag.current?.moving) openSource(s.id);
+          };
+          if (!number) {
+            // A transparent stroke gives each small dot its full hit area
+            // without a second circle and wrapper for every passage.
+            const r =
+              (lit ? (small ? 4.5 : 6) : s.r * unit) / Math.pow(cam.k, 0.53) +
+              (lit ? 0.65 : 0);
+            return (
+              <circle
+                key={s.id}
+                data-source={s.id}
+                className="source-dot"
+                cx={p.x}
+                cy={p.y}
+                r={r}
+                opacity={opacity}
+                fill={color}
+                stroke="transparent"
+                strokeWidth={2 * Math.max(0, Math.max(7, s.r * unit + 4) - r)}
+                onClick={read}
+              >
+                <title>Read passage {s.id}</title>
+              </circle>
+            );
+          }
+          const highlighted = activeSource === s.id;
           return (
             <g
               key={s.id}
               data-source={s.id}
-              data-citation={number || undefined}
+              data-citation={number}
               opacity={opacity}
               className={"source-dot" + (highlighted ? " matched" : "")}
-              onMouseEnter={() => number && markSource(s.id)}
-              onMouseLeave={() => number && markSource("")}
-              onClick={() => {
-                if (!drag.current?.moving) openSource(s.id);
-              }}
+              onMouseEnter={() => markSource(s.id)}
+              onMouseLeave={() => markSource("")}
+              onClick={read}
             >
               <title>
-                {(number ? "Citation " + number + " · " : "") +
-                  "Read passage " +
-                  s.id}
+                Citation {number} · Read passage {s.id}
               </title>
+              <circle cx={p.x} cy={p.y} r={12 / cam.k} fill="transparent" />
               <circle
                 cx={p.x}
                 cy={p.y}
-                r={number ? 12 / cam.k : Math.max(7, s.r * unit + 4)}
-                fill="transparent"
+                r={badgeRadius / cam.k}
+                fill="#fff"
+                stroke="#151515"
+                strokeWidth={1.15 / cam.k}
               />
-              <circle
-                cx={p.x}
-                cy={p.y}
-                r={
-                  number
-                    ? badgeRadius / cam.k
-                    : (lit ? (small ? 4.5 : 6) : s.r * unit) /
-                      Math.pow(cam.k, 0.53)
-                }
-                fill={number ? "#fff" : color}
-                stroke={number ? "#151515" : lit ? "#fff" : "none"}
-                strokeWidth={number ? 1.15 / cam.k : 1.3}
-              />
-              {number > 0 && (
-                <text
-                  x={p.x}
-                  y={p.y + (small ? 3.25 : 4) / cam.k}
-                  fill="#0b0b0b"
-                  textAnchor="middle"
-                  fontSize={(small ? 9 : 11) / cam.k}
-                  fontWeight={650}
-                  pointerEvents="none"
-                >
-                  {number}
-                </text>
-              )}
+              <text
+                x={p.x}
+                y={p.y + (small ? 3.25 : 4) / cam.k}
+                fill="#0b0b0b"
+                textAnchor="middle"
+                fontSize={(small ? 9 : 11) / cam.k}
+                fontWeight={650}
+                pointerEvents="none"
+              >
+                {number}
+              </text>
             </g>
           );
         })}
@@ -1007,22 +1035,13 @@ export function GraphMap({
     <div
       ref={box}
       className={"graph-stage" + (full ? " wide-map" : "")}
+      data-density={overview ? "highlights" : "all"}
+      data-overview={quiet || undefined}
       role={full ? "dialog" : "region"}
       aria-modal={full || undefined}
       aria-label="Interactive knowledge graph"
     >
-      <svg className="stars" width="100%" height="100%" aria-hidden="true">
-        {stars.map((s, i) => (
-          <circle
-            key={i}
-            cx={s.x + "%"}
-            cy={s.y + "%"}
-            r={s.r}
-            fill="#ddd"
-            opacity={s.opacity}
-          />
-        ))}
-      </svg>
+      <Starfield />
       <svg
         ref={svg}
         className="map"
@@ -1049,214 +1068,271 @@ export function GraphMap({
         role="group"
         aria-label="Apollo 13 knowledge graph"
       >
-        <defs>
-          <filter id="monochrome" colorInterpolationFilters="sRGB">
-            <feColorMatrix type="saturate" values="0" />
-          </filter>
-          {["apollo", ...Object.keys(portraits)].map((id) => (
-            <clipPath id={"clip-" + id} key={id}>
-              <circle r={radius(id) - 1.4} />
-            </clipPath>
-          ))}
-        </defs>
-        <g
-          transform={
-            "translate(" + cam.x + " " + cam.y + ") scale(" + cam.k + ")"
-          }
-        >
-          {groups ? (
-            <CommunityPlot
-              point={point}
-              unit={groupUnit}
-              compact={compact}
-              zoom={cam.k}
-              focus={focus}
-              pick={(id) => {
-                if (!drag.current?.moving) {
-                  select({ kind: "group", id });
-                  expand(false);
-                }
-              }}
-            />
-          ) : (
-            <>
-              <g className="link-layer">
-                {graph.edges.map((e, i) => {
-                  if (!isVisible(e.source) || !isVisible(e.target)) return null;
-                  const a = pos(e.source),
-                    b = pos(e.target);
-                  const on = neighborhood.links.has(e.id);
-                  const long = Math.hypot(a.x - b.x, a.y - b.y) > w * 0.37;
-                  const opacity = active
-                    ? on
-                      ? 1
-                      : 0.055
-                    : (long ? 0.1 : 0.22) + e.weight * 0.009;
-                  const d = lineBetween(
-                    a,
-                    b,
-                    ((i % 5) - 2) * 0.054 + (i % 2 ? 0.052 : -0.052),
-                  );
-                  return (
-                    <g
-                      key={e.id}
-                      className="edge"
-                      onClick={() => {
-                        if (!drag.current?.moving) {
-                          select({ kind: "edge", id: e.id });
-                          expand(false);
+        {measured && (
+          <g
+            ref={layer}
+            transform={
+              "translate(" + cam.x + " " + cam.y + ") scale(" + cam.k + ")"
+            }
+          >
+            {groups ? (
+              <CommunityPlot
+                point={point}
+                unit={groupUnit}
+                compact={compact}
+                zoom={cam.k}
+                focus={focus}
+                pick={(id) => {
+                  if (!drag.current?.moving) {
+                    select({ kind: "group", id });
+                    expand(false);
+                  }
+                }}
+              />
+            ) : (
+              <>
+                <g className="link-layer">
+                  {graph.edges.map((e, i) => {
+                    if (!isVisible(e.source) || !isVisible(e.target))
+                      return null;
+                    const on = neighborhood.links.has(e.id);
+                    const index = overviewLinks.indexOf(e.id);
+                    if (overview && index < 0 && !(pinned && on)) return null;
+                    const reverse =
+                      index >= 0 &&
+                      (e.target === "apollo" ||
+                        e.target === "accident" ||
+                        e.target === "moon");
+                    const a = pos(reverse ? e.target : e.source),
+                      b = pos(reverse ? e.source : e.target);
+                    const long = Math.hypot(a.x - b.x, a.y - b.y) > w * 0.37;
+                    const opacity = active
+                      ? on
+                        ? 1
+                        : quiet
+                          ? 0.2
+                          : 0.055
+                      : overview
+                        ? 0.5
+                        : (long ? 0.1 : 0.22) + e.weight * 0.009;
+                    const d = lineBetween(
+                      a,
+                      b,
+                      ((i % 5) - 2) * 0.054 + (i % 2 ? 0.052 : -0.052),
+                    );
+                    return (
+                      <g
+                        key={e.id}
+                        className="edge"
+                        data-edge={e.id}
+                        style={
+                          {
+                            "--lag":
+                              (index >= 0
+                                ? 90 + index * 39
+                                : 70 + (i % 17) * 17) + "ms",
+                          } as CSSProperties
                         }
-                      }}
-                    >
-                      <title>
-                        {nodes[e.source].name +
-                          " · " +
-                          e.relation +
-                          " · " +
-                          nodes[e.target].name}
-                      </title>
-                      <path
-                        d={d}
-                        stroke="transparent"
-                        strokeWidth={8 / cam.k}
-                        fill="none"
-                      />
-                      <path
-                        className="edge-line"
-                        d={d}
-                        stroke={on ? "#fff" : "#bababa"}
-                        opacity={opacity}
-                        strokeWidth={
-                          (on ? 2.45 : long ? 0.87 : 1.05) /
-                          Math.pow(cam.k, 0.4)
-                        }
-                        fill="none"
-                        pointerEvents="none"
-                      />
-                    </g>
-                  );
-                })}
-              </g>
-              <g
-                className="source-links"
-                pointerEvents="none"
-                fill="none"
-                strokeWidth=".84"
-              >
-                {plottedSources.map(({ s, d, color, number, opacity }) => (
-                  <path
-                    key={s.id}
-                    d={d}
-                    stroke={color}
-                    opacity={opacity * (number ? 0.78 : 0.38)}
-                    strokeDasharray={number ? "4 3" : undefined}
-                  />
-                ))}
-              </g>
-              {drawSources(false)}
-              {ordered
-                .slice()
-                .reverse()
-                .map((node) => {
-                  const { id, type, name } = node;
-                  const p = pos(id),
-                    r = radius(id);
-                  const chosen =
-                    current === id || hover === id || pathNodes.includes(id);
-                  const opacity =
-                    !active || neighborhood.strong.has(id)
-                      ? 1
-                      : neighborhood.dim.has(id)
-                        ? 0.55
-                        : 0.25;
-
-                  return (
-                    <g
-                      key={id}
-                      transform={"translate(" + p.x + " " + p.y + ")"}
-                      opacity={opacity}
-                      className="map-node"
-                      data-kind={type}
-                      role="button"
-                      tabIndex={keyboardTarget === id ? 0 : -1}
-                      aria-label={"Explore " + name}
-                      aria-description={
-                        categories[type].name +
-                        ". Use arrow keys to navigate, Home to return to the center and Enter to inspect this entity."
-                      }
-                      onFocus={(e) => {
-                        if (e.currentTarget.matches(":focus-visible"))
-                          setHover(id);
-                      }}
-                      onBlur={() => setHover("")}
-                      data-node={id}
-                      onKeyDown={(e) => {
-                        if (e.key.startsWith("Arrow") || e.key === "Home") {
-                          e.preventDefault();
-                          moveFocus(id, e.key);
-                        }
-                        if (e.key === "Enter" || e.key === " ") {
-                          e.preventDefault();
-                          chooseNode(id);
-                          expand(false);
-                        }
-                      }}
-                      onPointerMove={(e) => {
-                        if (
-                          e.pointerType === "mouse" &&
-                          !e.buttons &&
-                          hover !== id
-                        )
-                          setHover(id);
-                      }}
-                      onPointerLeave={() => setHover("")}
-                      onClick={() => {
-                        if (!drag.current?.moving) {
-                          chooseNode(id);
-                          setHover("");
-                          expand(false);
-                        }
-                      }}
-                    >
-                      <title>
-                        {name + " · " + node.degree + " connections"}
-                      </title>
-                      <circle
-                        r={Math.max(r + 5, small ? 11 : 12)}
-                        fill="transparent"
-                      />
-                      <g className="node-glyph" pointerEvents="none">
-                        {chosen && (
-                          <circle
-                            r={r + 7}
-                            fill="none"
+                        onClick={() => {
+                          if (!drag.current?.moving) {
+                            select({ kind: "edge", id: e.id });
+                            expand(false);
+                          }
+                        }}
+                      >
+                        <title>
+                          {nodes[e.source].name +
+                            " · " +
+                            e.relation +
+                            " · " +
+                            nodes[e.target].name}
+                        </title>
+                        <path
+                          d={d}
+                          stroke="transparent"
+                          strokeWidth={8 / cam.k}
+                          fill="none"
+                        />
+                        <path
+                          className="edge-line"
+                          pathLength={1}
+                          d={d}
+                          stroke={on ? "#fff" : "#bababa"}
+                          opacity={opacity}
+                          strokeWidth={
+                            (on ? 2.45 : long ? 0.87 : 1.05) /
+                            Math.pow(cam.k, 0.4)
+                          }
+                          fill="none"
+                          pointerEvents="none"
+                        />
+                        {(pinned ? on : overview) && (
+                          <path
+                            className="link-light"
+                            pathLength={1}
+                            d={d}
                             stroke="white"
-                            strokeWidth={1.4}
-                            strokeDasharray="3 3"
+                            strokeWidth={2 / cam.k}
+                            fill="none"
+                            pointerEvents="none"
                           />
                         )}
-                        <DotIcon node={node} r={r} />
                       </g>
-                      {labels.has(id) && (
-                        <text
-                          className={
-                            "graph-label" +
-                            (id === "apollo" ? " root-label" : "")
+                    );
+                  })}
+                </g>
+                <g
+                  className="source-links"
+                  pointerEvents="none"
+                  fill="none"
+                  strokeWidth=".84"
+                >
+                  {plottedSources.map(({ s, d, color, number, opacity }) => (
+                    <path
+                      key={s.id}
+                      d={d}
+                      stroke={color}
+                      opacity={opacity * (number ? 0.78 : 0.38)}
+                      strokeDasharray={number ? "4 3" : undefined}
+                    />
+                  ))}
+                </g>
+                {drawSources(false)}
+                {ordered
+                  .slice()
+                  .reverse()
+                  .map((node) => {
+                    const { id, type, name } = node;
+                    const p = pos(id),
+                      r = radius(id);
+                    const chosen =
+                      current === id || hover === id || pathNodes.includes(id);
+                    const opacity =
+                      !active || neighborhood.strong.has(id)
+                        ? 1
+                        : quiet || neighborhood.dim.has(id)
+                          ? 0.55
+                          : 0.25;
+
+                    return (
+                      <g
+                        key={id}
+                        transform={"translate(" + p.x + " " + p.y + ")"}
+                        opacity={opacity}
+                        className="map-node"
+                        style={
+                          {
+                            "--lag":
+                              (id === "apollo"
+                                ? 0
+                                : pinned
+                                  ? 100
+                                  : Math.min(
+                                      710,
+                                      100 +
+                                        Math.hypot(
+                                          positions[id][0] - 496,
+                                          positions[id][1] - 330,
+                                        ) *
+                                          1.12,
+                                    )) + "ms",
+                          } as CSSProperties
+                        }
+                        data-kind={type}
+                        role="button"
+                        tabIndex={keyboardTarget === id ? 0 : -1}
+                        aria-label={"Explore " + name}
+                        aria-description={
+                          categories[type].name +
+                          ". Use arrow keys to navigate, Home to return to the center and Enter to inspect this entity."
+                        }
+                        onFocus={(e) => {
+                          if (e.currentTarget.matches(":focus-visible"))
+                            setHover(id);
+                        }}
+                        onBlur={() => setHover("")}
+                        data-node={id}
+                        onKeyDown={(e) => {
+                          if (e.key.startsWith("Arrow") || e.key === "Home") {
+                            e.preventDefault();
+                            moveFocus(id, e.key);
                           }
-                          fontSize={fontSize(id)}
-                          x={labelOffsets.get(id)?.x ?? 0}
-                          y={labelOffsets.get(id)?.y ?? labelY(id)}
-                        >
-                          {name}
-                        </text>
-                      )}
-                    </g>
-                  );
-                })}
-              {drawSources(true)}
-            </>
-          )}
-        </g>
+                          if (e.key === "Enter" || e.key === " ") {
+                            e.preventDefault();
+                            chooseNode(id);
+                            expand(false);
+                          }
+                        }}
+                        onPointerMove={(e) => {
+                          if (
+                            e.pointerType === "mouse" &&
+                            !e.buttons &&
+                            hover !== id
+                          )
+                            setHover(id);
+                        }}
+                        onPointerLeave={() => setHover("")}
+                        onClick={() => {
+                          if (!drag.current?.moving) {
+                            chooseNode(id);
+                            setHover("");
+                            expand(false);
+                          }
+                        }}
+                      >
+                        <title>
+                          {name + " · " + node.degree + " connections"}
+                        </title>
+                        <circle
+                          r={
+                            quiet && id === "apollo"
+                              ? r + 13
+                              : Math.max(r + 5, small ? 11 : 12)
+                          }
+                          fill="transparent"
+                        />
+                        <g className="node-glyph" pointerEvents="none">
+                          {chosen && (
+                            <circle
+                              r={r + 7}
+                              fill="none"
+                              stroke="white"
+                              strokeWidth={1.4}
+                              strokeDasharray="3 3"
+                            />
+                          )}
+                          <DotIcon
+                            node={node}
+                            r={r}
+                            large={
+                              positions[id][2] >= 15 ||
+                              (r * cam.k >= 13 &&
+                                (quiet ||
+                                  (pinned && neighborhood.strong.has(id))))
+                            }
+                          />
+                        </g>
+                        {labels.has(id) && (
+                          <text
+                            className={
+                              "graph-label" +
+                              (id === "apollo" ? " root-label" : "")
+                            }
+                            fontSize={fontSize(id)}
+                            x={labelOffsets.get(id)?.x ?? 0}
+                            y={labelOffsets.get(id)?.y ?? labelY(id)}
+                          >
+                            {name}
+                          </text>
+                        )}
+                      </g>
+                    );
+                  })}
+                {drawSources(true)}
+              </>
+            )}
+          </g>
+        )}
       </svg>
       <div className="graph-tools">
         <div className="switches">
@@ -1289,7 +1365,6 @@ export function GraphMap({
           </div>
           <button
             className="control path-switch"
-            data-tour="path"
             aria-label="Find path"
             aria-pressed={paths}
             onClick={() => {
@@ -1390,7 +1465,8 @@ export function GraphMap({
                   onClick={() => {
                     setLabels(true);
                     setTypes(kinds);
-                    setShowSources(true);
+                    setShowSources(null);
+                    setAll(false);
                     setGroups(false);
                   }}
                 >
@@ -1482,6 +1558,19 @@ export function GraphMap({
       </div>
       {!groups ? (
         <div className="legend" aria-label="Entity types">
+          {!paths && (
+            <DensityToggle
+              overview={overview}
+              count={graph.nodes.length}
+              toggle={() => {
+                setAll(!all);
+                setTypes(kinds);
+                setHover("");
+                if (overview) reset();
+                else reframe(framed);
+              }}
+            />
+          )}
           {kinds.map((t) => (
             <button
               key={t}

@@ -37,6 +37,8 @@ html:has(.wide-map) {
   cursor: grabbing;
 }
 .stars {
+  width: 100%;
+  height: 100%;
   pointer-events: none;
 }
 .edge,
@@ -49,6 +51,10 @@ html:has(.wide-map) {
   opacity: 1;
   stroke: var(--emphasis);
   stroke-width: 2px;
+}
+circle.source-dot:hover {
+  fill: var(--emphasis);
+  opacity: 1;
 }
 .source-dot:hover circle:last-of-type,
 .source-dot.matched circle:last-of-type {
@@ -493,6 +499,16 @@ kbd {
     max-height: calc(100dvh - 90px);
   }
 }
+@media (min-width: 540px) and (max-width: 760px) and (max-height: 427px) {
+  /* Keep the opening landmarks in view on a landscape phone. */
+  .workspace:not(:has(.panel-links))
+    .graph-stage[data-overview]:not(.wide-map) {
+    height: max(260px, calc(100dvh - var(--header)));
+  }
+  .graph-stage:not(.wide-map) :is(.filters, .match-list) {
+    max-height: calc(100dvh - var(--header) - 65px);
+  }
+}
 @media (max-width: 380px) {
   .graph-stage {
     --space: 8px;
@@ -509,4 +525,106 @@ kbd {
     gap: 3px;
     font-size: 9.5px;
   }
+}
+
+.legend .density-toggle {
+  font-weight: 580;
+  color: var(--white);
+  border-right: 1px solid var(--line);
+  padding-right: clamp(12px, 1.5vw, 25px);
+}
+.legend .density-toggle:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.density-toggle span {
+  /* Both labels share one footprint so the legend and map stay put. */
+  min-inline-size: 7.9em;
+  text-align: center;
+}
+@media (max-width: 1130px) {
+  /* All five category filters remain available in the filter menu. */
+  .legend:has(.density-toggle) button:not(.density-toggle) {
+    display: none;
+  }
+  .legend .density-toggle {
+    border: 0;
+    padding: 0 6px;
+    min-height: 32px;
+    font-size: 12px;
+  }
+}
+.map .link-light {
+  opacity: 0;
+  stroke-linecap: round;
+  stroke-dasharray: 0.033 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .density-toggle[aria-busy="true"] svg {
+    animation: unfold 0.42s var(--motion-out) both;
+  }
+  @keyframes unfold {
+    from {
+      scale: 1 0.65;
+    }
+  }
+  [data-density="highlights"] .map .edge-line {
+    stroke-dasharray: 1;
+    animation: trace-link 0.73s var(--lag) var(--motion-focus) backwards;
+  }
+  /* The expanded network fades in together. Reserve the drawn line
+     effect for the smaller set of highlighted connections. */
+  [data-density="all"] .link-layer {
+    animation: starlight 0.52s var(--motion-out) backwards;
+  }
+  .map .link-light {
+    animation: link-glint 0.73s var(--lag) var(--motion-focus) backwards;
+  }
+  .map .node-glyph {
+    animation: map-grow 0.63s var(--lag) var(--motion-out) backwards;
+  }
+  .map .cluster,
+  .map .source-layer,
+  .map .source-links {
+    animation: starlight 0.44s 0.14s ease backwards;
+  }
+  .map .source-dot[data-citation] {
+    animation: starlight 0.35s 0.3s ease backwards;
+  }
+  .map-node .graph-label {
+    animation: starlight 0.44s calc(var(--lag) + 60ms) ease backwards;
+  }
+  .map-node:is(:hover, :focus-visible) .node-glyph,
+  .map-node:is(:hover, :focus-visible) .graph-label {
+    animation-delay: 0s;
+  }
+  .map-node:focus-visible *,
+  .source-dot.matched {
+    animation: none !important;
+  }
+  @keyframes map-grow {
+    from {
+      opacity: 0;
+      transform: scale(0.62);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .map-node {
+    transition:
+      opacity 0.2s ease,
+      transform 0.55s var(--motion-focus);
+  }
+  .edge path {
+    transition:
+      opacity 0.2s ease,
+      d 0.55s var(--motion-focus);
+  }
+}
+
+/* The patch has a large outer ring. Keep its hit area circular so a
+   side label cannot capture nearby names on short landscape screens. */
+[data-overview] .map-node:not([data-node="apollo"]) {
+  pointer-events: bounding-box;
 }

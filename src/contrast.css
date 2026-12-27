@@ -8,8 +8,13 @@
   .craft-label {
     background: Canvas;
   }
+  @media (prefers-color-scheme: light) {
+    .brand img {
+      filter: invert(1);
+    }
+  }
   @media (min-width: 981px) and (min-aspect-ratio: 9/10) {
-    .orbit-art img {
+    .orbit-photo {
       mask-image: radial-gradient(
         ellipse 75% 59% at 92% 52%,
         black 58%,
@@ -77,6 +82,7 @@
   .connection-figure .relation-labels text,
   .flight-diagram text,
   .map .cluster > :is(text, circle),
+  .map circle.source-dot,
   .map .source-dot circle:last-of-type {
     fill: CanvasText;
   }

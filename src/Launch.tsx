@@ -10,13 +10,14 @@ import {
   Radio,
 } from "lucide-react";
 import { Brand, Header, type Screen } from "./Navigation";
-import { EntityShape } from "./EntityMark";
+import { EntityShape, RepairMark } from "./EntityMark";
 import { Modal } from "./ui";
 import { microsoft, sources } from "./model";
 import film from "../docs/flightpath.mp4?url";
 import captions from "../docs/flightpath.vtt?url";
 import transcript from "../docs/flightpath.vtt?raw";
 import orbit from "./lunar-orbit.webp";
+import preview from "./lunar-orbit.webp?w=240&quality=60&inline&format=webp";
 import smallerOrbits from "./lunar-orbit.webp?w=640;960&format=webp&quality=84&as=srcset";
 
 const modules = {
@@ -36,18 +37,27 @@ type Module = keyof typeof modules;
 
 function Spacecraft() {
   const [detail, show] = useState<Module>();
+  const [loaded, setLoaded] = useState(false);
   return (
     <>
       <div className="orbit-art">
-        <img
-          src={orbit}
-          srcSet={smallerOrbits + ", " + orbit + " 1536w"}
-          sizes="(max-width: 559px) 127vw, (max-width: 1100px) and (max-height: 560px) 68vw, (max-width: 760px) min(127vw, 95vh), (max-width: 1100px) and (max-aspect-ratio: 9/10) 95vh, 77vw"
-          width="1536"
-          height="1024"
-          fetchPriority="high"
-          alt="Illustration of the docked Apollo 13 spacecraft above the Moon."
-        />
+        <div
+          className="orbit-photo"
+          style={{ backgroundImage: "url(" + preview + ")" }}
+        >
+          <img
+            src={orbit}
+            data-ready={loaded || undefined}
+            onLoad={() => setLoaded(true)}
+            onError={() => setLoaded(false)}
+            srcSet={smallerOrbits + ", " + orbit + " 1536w"}
+            sizes="(max-width: 559px) 127vw, (max-width: 1100px) and (max-height: 560px) 68vw, (max-width: 760px) min(127vw, 95vh), (max-width: 1100px) and (max-aspect-ratio: 9/10) 95vh, 77vw"
+            width="1536"
+            height="1024"
+            fetchPriority="high"
+            alt="Illustration of the docked Apollo 13 spacecraft above the Moon."
+          />
+        </div>
         <svg
           className="leaders"
           viewBox="0 0 1536 1024"
@@ -55,7 +65,8 @@ function Spacecraft() {
           stroke="white"
           aria-hidden="true"
         >
-          <path d="M985 281 864 107H752M1204 363l-112 191h-111" />
+          <path pathLength={1} d="M985 281 864 107H752" />
+          <path pathLength={1} d="M1204 363l-112 191h-111" />
           {[
             [985, 281],
             [1204, 363],
@@ -249,7 +260,9 @@ type IntroProps = {
   step: Step;
   home: () => void;
   change: (n: Step) => void;
-  enter: (guided?: boolean) => void;
+  enter: (guided: boolean) => void;
+  skip: () => void;
+  guided: boolean;
 };
 
 /** A small, labelled subgraph from the reviewed mission index. */
@@ -285,6 +298,8 @@ function ConnectionFigure() {
           ))}
         </g>
         <path
+          className="intro-route"
+          pathLength={1}
           d="M79 164 246 204 399 89"
           stroke="currentColor"
           strokeWidth="1.5"
@@ -298,35 +313,21 @@ function ConnectionFigure() {
         </g>
         {(
           [
-            [79, 164, "Gray tape", "system"],
-            [246, 204, "The mailbox", "event"],
-            [399, 89, "Carbon dioxide", "system"],
+            [79, 164, "Gray tape", "system", "tape"],
+            [246, 204, "The mailbox", "event", "mailbox"],
+            [399, 89, "Carbon dioxide", "system", "co2"],
           ] as const
-        ).map(([x, y, label, type]) => (
-          <g key={label} transform={"translate(" + x + " " + y + ")"}>
+        ).map(([x, y, label, type, id]) => (
+          <g
+            className="intro-node"
+            key={label}
+            transform={"translate(" + x + " " + y + ")"}
+          >
             <EntityShape type={type} r={38} large />
+            <RepairMark id={id} />
             <text y={70}>{label}</text>
           </g>
         ))}
-        <g
-          stroke="currentColor"
-          strokeWidth={1.8}
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        >
-          <g transform="translate(79 163)">
-            <ellipse rx={16} ry={9} cy={-5} />
-            <ellipse rx={7} ry={3.5} cy={-5} />
-            <path d="M-16-5V6c0 12 32 12 32 0V-5M4 4l14 7v-9l-5-2" />
-          </g>
-          <path d="m246 186-16 9v18l16 9 16-9v-18zM230 195l16 9 16-9M246 204v18M238 190.5l16 9v8" />
-          <g transform="translate(399 89)">
-            <circle r="8" />
-            <circle cx={-17} r={6} />
-            <circle cx={17} r={6} />
-            <path d="M-11 0h3m16 0h3" />
-          </g>
-        </g>
       </svg>
     </figure>
   );
@@ -385,12 +386,19 @@ function CitationFigure() {
   );
 }
 
-export function Introduction({ step, home, change, enter }: IntroProps) {
+export function Introduction({
+  step,
+  home,
+  change,
+  enter,
+  guided,
+  skip,
+}: IntroProps) {
   return (
     <div className="launch-page">
       <header className="intro-header">
         <Brand home={home} />
-        <button className="skip-intro" onClick={() => enter()}>
+        <button className="skip-intro" onClick={skip}>
           Skip intro <ArrowRight size={16} />
         </button>
       </header>
@@ -438,8 +446,9 @@ export function Introduction({ step, home, change, enter }: IntroProps) {
             <>
               <h1>Follow the evidence</h1>
               <p>
-                Ask a question, then select a shape to explore it, a line to
-                trace a connection or a number to read the source.
+                {guided ? "Start with a guided search. " : "Ask a question. "}
+                Pick a shape to explore it, a line to follow a link or a number
+                to read the source.
               </p>
             </>
           )}
@@ -471,12 +480,12 @@ export function Introduction({ step, home, change, enter }: IntroProps) {
             </button>
           ) : (
             <>
-              <button className="launch-cta" onClick={() => enter()}>
+              <button className="launch-cta" onClick={() => enter(guided)}>
                 Open Explorer
                 <ArrowRight size={18} />
               </button>
-              <button className="tour-link" onClick={() => enter(true)}>
-                Start guided tour
+              <button className="tour-link" onClick={() => enter(!guided)}>
+                {guided ? "Explore on my own" : "Start guided tour"}
               </button>
             </>
           )}
