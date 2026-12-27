@@ -119,7 +119,12 @@ export type Answer = {
   };
 };
 export type Investigation = { question: string; mode: Mode };
-export const github = "https://github.com/yzyydev/ms-graph-rag-demo";
+// Vite's Node-side layout calculation also imports this module before env exists.
+export const hosted = import.meta.env?.MODE === "hosted";
+// Only people running their own checkout can follow private repository links.
+export const github = hosted
+  ? ""
+  : "https://github.com/yzyydev/ms-graph-rag-demo";
 export const microsoft = "https://github.com/microsoft/graphrag";
 export const sources = {
   A: {
@@ -229,6 +234,7 @@ export async function fetchJSON<T>(
   options?: RequestInit,
 ): Promise<T> {
   const response = await fetch(url, options);
+  if (hosted && response.status === 401) location.reload();
   if (!response.ok)
     throw new Error(
       "The data service did not respond (" + response.status + ").",

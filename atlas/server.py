@@ -78,27 +78,46 @@ class BoundedJSON:
         return await self.app(scope, replay, send)
 
 
-@asynccontextmanager
-async def lifespan(app):
+def load_index(state, stack):
     from atlas.radio import RadioIndex
     from atlas.search import Search
     from atlas.study import load_studies
 
-    state = app.state
     state.search = Search()
     state.radio = RadioIndex(state.search)
+    folder = Path(stack.enter_context(TemporaryDirectory(prefix="flightpath-")))
+    state.model = (
+        stack.enter_context(llama.serve(folder / "llama.log")) if state.use_model else None
+    )
+    state.studies = load_studies(folder, state.search.archive.encoder, state.model)
+    stack.callback(state.studies.clear)
+
+
+@asynccontextmanager
+async def lifespan(app):
+    state = app.state
     state.limit = asyncio.Semaphore(3)
     state.generation = asyncio.Lock()
     with ExitStack() as stack:
-        folder = Path(stack.enter_context(TemporaryDirectory(prefix="flightpath-")))
-        state.model = (
-            stack.enter_context(llama.serve(folder / "llama.log")) if state.use_model else None
-        )
-        state.studies = load_studies(folder, state.search.archive.encoder, state.model)
+        # A private deployment can serve the sign-in page immediately and start
+        # loading the index once, in parallel with the signed-in visitor's tour.
+        loading = None
+
+        def warm():
+            nonlocal loading
+            if loading is None:
+                loading = asyncio.create_task(asyncio.to_thread(load_index, state, stack))
+            return loading
+
+        if getattr(state, "private", False):
+            state.warm = warm
+        else:
+            load_index(state, stack)
         try:
             yield
         finally:
-            state.studies.clear()
+            if loading is not None:
+                await loading
             state.model = None
 
 

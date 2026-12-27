@@ -186,7 +186,7 @@ ffmpeg -ss 14 -i docs/flightpath.mp4 -t 49 -map 0:v:0 -vf crop=1600:900:0:0 \
 
 - The React app needs the Python API for search. Static file hosting alone supports only the prebuilt data views. The Vite plugin forwards requests to a loopback process. The production FastAPI service serves same-origin assets and limits simultaneous query execution to three.
 - During the Vite build, `vite-imagetools` produces 640 and 960 pixel versions of the 1,536 pixel spacecraft illustration. A small inline preview stays visible until the chosen image arrives. The [portrait crops](../src/portraits.ts) come from the original [NASA photographs and insignia](../src/photos). The Explorer requests the patch alongside the graph. The three crew images load as their nodes appear. Icons remain usable when downloads fail.
-- The production server marks fingerprinted `assets/` URLs immutable for a year. Stable URLs such as the HTML and mission JSON revalidate on each visit. Keep those policies and byte-range requests for the movie intact at any reverse proxy.
+- The local production build marks fingerprinted `assets/` URLs immutable for a year. Stable URLs such as the HTML and mission JSON revalidate on each visit. The private deployment below overrides these policies with `private, no-store`. Preserve byte-range requests for the movie at any reverse proxy.
 - The server sends no question to a hosted model. Local storage holds up to 20 successful searches and a separate `flightpath-introduction-v1` preference after someone completes or skips the introduction. Clear searches from **Question history**. The server may retain a bounded in-memory embedding cache until restart. Exported JSON contains the question. Treat it accordingly.
 - Compose binds to `127.0.0.1`. For public access, put the default service behind an HTTPS reverse proxy with request limits per client. Allow for the four requests made by a single **Compare methods** action. For a private client review, add sign-in at the proxy. The app has no user accounts. Keep the optional Qwen3 server on loopback.
 - Check `/api/health` after deployment. From a fresh browser, verify the path from **Start exploring** to a numbered source. Confirm that a shared device can clear its question history and that the video can seek without a full reload.
@@ -196,3 +196,20 @@ ffmpeg -ss 14 -i docs/flightpath.mp4 -t 49 -map 0:v:0 -vf crop=1600:900:0:0 \
 docker build --secret id=ca-bundle,src=/etc/ssl/certs/ca-certificates.crt --tag flightpath-graphrag:local .
 docker compose up --no-build
 ```
+
+## Password-protected Vercel deployment
+
+The [Vercel configuration](../vercel.json) routes the entire origin to the `private` Docker stage. [The hosted entrypoint](../atlas/hosted.py) checks the session before serving the app, videos, files or API. Keep the project’s Vercel Authentication settings in place for generated deployment URLs. The production domain uses the demo password. Use the private stage behind HTTPS only.
+
+1. Use the repository root as the project root and let `vercel.json` configure the container. Set `PORT` to `3000` in the project settings.
+2. Generate a random shared password in a password manager. Use 24 or more random URL-safe characters. Set `FLIGHTPATH_PASSWORD` as a production **Secret**. Give preview builds a separate secret. Keep both out of Git, Docker build arguments, URLs and any `VITE_` variable. Missing settings, passwords under 20 or over 128 characters and surrounding whitespace keep the site locked.
+3. Run `npm run verify` and build the private image with `docker build --target private -t flightpath-graphrag:private .`. Deploy the tested revision. The first sign-in starts the local search index in the background. API requests wait for it. The hosted version includes the saved Qwen3 experiments and both searchable indexes. Live text generation stays on the loopback installation.
+4. Open the production domain in a clean browser. Test an incorrect password, sign in, follow **Start exploring** to a numbered source, then sign out. At narrow widths, **Sign out** is in the menu. Run the check below with Node.js 24 and the password supplied on standard input from a private file outside the repository. Substitute your own HTTPS origin without a trailing slash.
+
+```sh
+node scripts/check-hosted.mjs https://your-project.vercel.app < /path/to/private-password
+```
+
+The check verifies anonymous denials, cookie flags, protected media seeking, all four GraphRAG searches, radio, both indexes, input handling and sign-out. It sends fixed Apollo 13 questions and does not print credentials.
+
+Sessions expire after 12 hours. The cookie is host-only, Secure, HttpOnly and SameSite=Lax. Sign-out deletes the browser’s session cookie and asks it to clear local site data. To revoke access for everyone on the production URL, replace the secret and redeploy. Existing immutable deployments retain the settings from their build, so keep old URLs covered by Vercel Authentication. This is shared access for a private review. It does not provide per-client accounts or revocation.

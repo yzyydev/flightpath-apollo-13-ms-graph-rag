@@ -78,6 +78,10 @@ The normal setup runs both live searches and shows the saved model answers. For 
 
 The model can misread units, invent details or give a wrong answer even when it retrieves the right passage. Model drafts never modify the reviewed graph.
 
+## Private hosting
+
+[Vercel setup and verification](docs/implementation.md#password-protected-vercel-deployment) covers the protected container, password rotation and a live HTTPS smoke test. The browser, media and full Python search API use one origin. The local Compose and Vite commands above stay on loopback and do not require a password.
+
 ## Verify and rebuild
 
 For a complete local check, have Chromium available and run `npm run verify`. This checks formatting, Python and data tests, all 120 evaluation searches, the production build and the Playwright suite on port 4173. The browser tests exercise the main interactions, check accessibility with axe and verify the answers to every suggested Explorer and Timeline question. To run individual stages, use the commands below.

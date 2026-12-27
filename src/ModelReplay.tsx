@@ -650,14 +650,16 @@ export function ModelReplay() {
             {local.model} · MiniLM · LanceDB
           </span>
           <div>
-            <a
-              className="text-button"
-              href={github + "/blob/main/docs/model-methods.md"}
-              target="_blank"
-              rel="noreferrer"
-            >
-              Run locally <ArrowUpRight size={14} />
-            </a>
+            {github && (
+              <a
+                className="text-button"
+                href={github + "/blob/main/docs/model-methods.md"}
+                target="_blank"
+                rel="noreferrer"
+              >
+                Run locally <ArrowUpRight size={14} />
+              </a>
+            )}
             <a className="text-button" href="/model-methods.json" download>
               <Download size={15} /> Model calls
             </a>

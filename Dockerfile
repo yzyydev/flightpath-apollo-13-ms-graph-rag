@@ -1,4 +1,4 @@
-FROM node:24-bookworm-slim AS ui
+FROM node:24-bookworm-slim AS frontend
 WORKDIR /app
 COPY package.json package-lock.json ./
 # Optional for networks with a private CA. The bundle never enters an image layer.
@@ -9,7 +9,12 @@ COPY index.html tsconfig.json vite.config.ts ./
 COPY src/ src/
 COPY public/ public/
 COPY docs/flightpath.mp4 docs/flightpath.vtt docs/
+
+FROM frontend AS ui
 RUN npm run build
+
+FROM frontend AS hosted-ui
+RUN npm run build -- --mode hosted
 
 FROM python:3.12-slim-bookworm AS dependencies
 ENV UV_PYTHON_DOWNLOADS=never UV_LINK_MODE=copy UV_NO_CACHE=1
@@ -23,21 +28,29 @@ RUN --mount=type=secret,id=ca-bundle \
     if [ -f /run/secrets/ca-bundle ]; then export SSL_CERT_FILE=/run/secrets/ca-bundle; fi && \
     .venv/bin/python -m atlas.embeddings
 
-FROM python:3.12-slim-bookworm
+FROM python:3.12-slim-bookworm AS runtime
 ENV PATH="/app/.venv/bin:$PATH" PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 \
     LITELLM_LOCAL_MODEL_COST_MAP=True HOME=/home/flightpath
 WORKDIR /app
 RUN useradd --create-home --uid 10001 flightpath
 COPY atlas/ atlas/
 COPY data/ data/
-COPY --from=ui /app/dist dist/
-COPY --from=ui /app/public/graph.json /app/public/archive.json /app/public/standard-indexes.zip public/
+COPY --from=frontend /app/public/graph.json /app/public/archive.json /app/public/standard-indexes.zip public/
 # Some checkouts use a private umask. Keep runtime code root-owned but readable.
-RUN chmod -R a+rX atlas data public dist
+RUN chmod -R a+rX atlas data public
 COPY --from=dependencies /app/artifacts/minilm artifacts/minilm/
 COPY --from=dependencies /app/.venv .venv/
 USER flightpath
 EXPOSE 3000
+
+# Only the protected ASGI entrypoint serves this target. No public static route.
+FROM runtime AS private
+COPY --from=hosted-ui --chown=flightpath:flightpath /app/dist dist/
+ENV OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 RAYON_NUM_THREADS=1
+CMD ["python", "-m", "atlas.hosted"]
+
+FROM runtime AS local
+COPY --from=ui --chown=flightpath:flightpath /app/dist dist/
 HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 \
     CMD ["python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:3000/api/health',timeout=5).read()"]
 CMD ["python", "-m", "atlas.server", "--host", "0.0.0.0"]

@@ -446,14 +446,16 @@ function Runs({
           </p>
         </details>
         <div className="event-actions">
-          <a
-            className="text-button"
-            href={github + "/blob/main/docs/standard.md"}
-            target="_blank"
-            rel="noreferrer"
-          >
-            Run the model locally <ArrowUpRight size={15} />
-          </a>
+          {github && (
+            <a
+              className="text-button"
+              href={github + "/blob/main/docs/standard.md"}
+              target="_blank"
+              rel="noreferrer"
+            >
+              Run the model locally <ArrowUpRight size={15} />
+            </a>
+          )}
           <a className="text-button" href="/model-study.json" download>
             <ArrowDownToLine size={15} />
             Results (JSON)

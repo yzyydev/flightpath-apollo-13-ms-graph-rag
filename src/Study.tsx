@@ -356,7 +356,7 @@ export function Study({
                     ? "Check both answers against the sources. A passage in the context does not guarantee a correct answer."
                     : "Choose a run to see what Qwen3 writes from those records. Check its answer against the passages."
                   : "These live searches stop after retrieval. "}
-                {!languageModel && (
+                {!languageModel && github && (
                   <a
                     href={
                       github +
