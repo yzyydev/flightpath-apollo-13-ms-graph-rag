@@ -85,6 +85,8 @@ The model can misread units, invent details or give a wrong answer even when it 
 
 ## Verify and rebuild
 
+[Read the browser checks and search timings](docs/validation.md) or inspect the [interaction checklist](docs/interaction-checks.csv).
+
 For a complete local check, have Chromium available and run `npm run verify`. This checks formatting, Python and data tests, all 120 evaluation searches, the production build and the Playwright suite on port 4173. The browser tests exercise the main interactions, check accessibility with axe and verify the answers to every suggested Explorer and Timeline question. To run individual stages, use the commands below.
 
 ```sh

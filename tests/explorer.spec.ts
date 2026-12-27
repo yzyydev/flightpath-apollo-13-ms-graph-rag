@@ -1,6 +1,7 @@
 import { test, expect, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { events } from "../src/events";
+import { methodQuestions, suggestions } from "../src/questions";
 import {
   framePoints,
   home,
@@ -1407,81 +1408,178 @@ test("a scope limit explains a misleading match and opens the full archive on th
 
 // The reviewed links stay anchored when labels have to move. These questions
 // leave very little room between selected entities, passage numbers and tools.
-test("answer labels stay clear of cited passages, selected entities and map controls", async ({
-  page,
-}) => {
-  test.setTimeout(100000);
-  await page.goto("/#explorer");
-  await page.mouse.move(1, 1);
-  await page.evaluate(() => document.fonts.ready);
-  for (const q of [
-    tape,
-    "How did the crew get home?",
-    "How did oxygen loss affect power?",
-    "What happened during launch?",
-  ]) {
-    await ask(page, q);
-    await expect(
-      page.locator(".source-dot[data-citation]").first(),
-    ).toBeVisible();
-    for (const [width, height] of [
-      [320, 568],
-      [360, 720],
-      [375, 667],
-      [390, 844],
-      [414, 896],
-      [844, 390],
-      [1920, 1080],
-    ]) {
-      await page.setViewportSize({ width, height });
-      // ResizeObserver measures the map and its controls before reframing.
-      await page.evaluate(async () => {
-        for (let i = 0; i < 4; i++) await new Promise(requestAnimationFrame);
-      });
-      const overlaps = await page.locator(".graph-stage").evaluate((stage) => {
-        const targets = Array.from(
-          stage.querySelectorAll('.map-node[opacity="1"]'),
-        );
-        const boxes = Array.from(
-          stage.querySelectorAll(
-            ".map-actions,.legend,.graph-tools,.source-dot[data-citation] circle:last-of-type",
-          ),
-        );
-        const area = stage.getBoundingClientRect();
-        const errors: string[] = [];
-        for (const node of targets) {
-          const label = node.querySelector("text")!;
-          const a = label.getBoundingClientRect();
-          if (
-            a.left < area.left - 1 ||
-            a.right > area.right + 1 ||
-            a.top < area.top ||
-            a.bottom > area.bottom
-          )
-            errors.push(label.textContent + " clipped");
-          for (const el of [
-            ...boxes,
-            ...targets
-              .filter((other) => other !== node)
-              .map((n) => n.querySelector(".node-glyph >:first-child")!),
-          ]) {
-            const b = el.getBoundingClientRect();
-            if (
-              Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 &&
-              Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1
-            )
-              errors.push(
-                label.textContent +
-                  " overlaps " +
-                  (el.closest("[data-node]")?.getAttribute("data-node") ??
-                    el.tagName),
+const full = process.env.FLIGHTPATH_LAYOUT_AUDIT === "1";
+for (const mode of full ? ["local", "global", "drift"] : ["local"]) {
+  test(
+    mode +
+      " answer labels stay clear of links, passages, selected entities and map controls",
+    async ({ page }) => {
+      test.setTimeout(full ? 360000 : 100000);
+      await page.goto("/#explorer");
+      await page.mouse.move(1, 1);
+      await page.evaluate(() => document.fonts.ready);
+      if (mode !== "local") {
+        await page.locator(".mode-trigger").click();
+        await page
+          .locator(".mode-list button")
+          .filter({ hasText: new RegExp(mode + " search", "i") })
+          .click();
+      }
+      const prompts = full
+        ? new Set([
+            ...suggestions.map(({ q }) => q),
+            ...Object.values(methodQuestions),
+            ...events.map(({ question }) => question),
+          ])
+        : [
+            tape,
+            "What was venting into space?",
+            "How did the crew get home?",
+            "How did oxygen loss affect power?",
+            "What happened during launch?",
+          ];
+      for (const q of prompts) {
+        const [response] = await Promise.all([
+          page.waitForResponse((r) => r.url().endsWith("/api/ask")),
+          ask(page, q),
+        ]);
+        const result: Answer = await response.json();
+        expect(result.question).toBe(q);
+        expect(result.mode).toBe(mode);
+        const edgeIds = result.blocks.map((b) => b.edge).filter(Boolean);
+        const curves = page.locator('.edge-line[stroke="#fff"][opacity="1"]');
+        await expect(curves).toHaveCount(new Set(edgeIds).size);
+        // Some searches return only a quotation or explicitly abstain.
+        if (!edgeIds.length && mode !== "local") continue;
+        if (edgeIds.length)
+          await expect(
+            page.locator(".source-dot[data-citation]").first(),
+          ).toBeVisible();
+        for (const [width, height] of [
+          [320, 568],
+          [360, 720],
+          [375, 667],
+          [390, 844],
+          [414, 896],
+          [844, 390],
+          ...(full
+            ? [
+                [610, 960],
+                [1180, 720],
+                [1440, 900],
+              ]
+            : []),
+          [1344, 1100],
+          [1920, 1080],
+        ]) {
+          await page.setViewportSize({ width, height });
+          // ResizeObserver measures the map and its controls before reframing.
+          await page.evaluate(async () => {
+            for (let i = 0; i < 4; i++)
+              await new Promise(requestAnimationFrame);
+          });
+          const overlaps = await page.locator(".graph-stage").evaluate(
+            (stage, endpoints) => {
+              const targets = Array.from(
+                stage.querySelectorAll('.map-node[opacity="1"]'),
               );
-          }
-          boxes.push(label);
+              const boxes = Array.from(
+                stage.querySelectorAll(
+                  ".map-actions,.legend,.graph-tools,.source-dot[data-citation] circle:last-of-type",
+                ),
+              );
+              const area = stage.getBoundingClientRect();
+              const errors: string[] = [];
+              for (const node of targets) {
+                const label = node.querySelector("text")!;
+                const a = label.getBoundingClientRect();
+                if (
+                  a.left < area.left - 1 ||
+                  a.right > area.right + 1 ||
+                  a.top < area.top ||
+                  a.bottom > area.bottom
+                )
+                  errors.push(label.textContent + " clipped");
+                for (const el of [
+                  ...boxes,
+                  ...targets
+                    .filter((other) => other !== node)
+                    .map((n) => n.querySelector(".node-glyph >:first-child")!),
+                ]) {
+                  const b = el.getBoundingClientRect();
+                  if (
+                    Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 &&
+                    Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1
+                  )
+                    errors.push(
+                      label.textContent +
+                        " overlaps " +
+                        (el.closest("[data-node]")?.getAttribute("data-node") ??
+                          el.tagName),
+                    );
+                }
+                boxes.push(label);
+              }
+              // Use the browser's SVG geometry, independently of the layout code.
+              // The labels of unrelated nodes can sit across a long bent link.
+              const curves = Array.from(
+                stage.querySelectorAll<SVGPathElement>(
+                  '.edge-line[stroke="#fff"][opacity="1"]',
+                ),
+              );
+              for (const curve of curves) {
+                const id = curve
+                  .closest("[data-edge]")!
+                  .getAttribute("data-edge")!;
+                const length = curve.getTotalLength(),
+                  matrix = curve.getScreenCTM()!;
+                const samples = Math.ceil((length * matrix.a) / 2);
+                const points = Array.from({ length: samples + 1 }, (_, i) =>
+                  curve
+                    .getPointAtLength((length * i) / samples)
+                    .matrixTransform(matrix),
+                );
+                for (const node of targets) {
+                  const key = node.getAttribute("data-node")!;
+                  const label = node
+                    .querySelector("text")!
+                    .getBoundingClientRect();
+                  if (
+                    points.some(
+                      (p) =>
+                        p.x > label.left &&
+                        p.x < label.right &&
+                        p.y > label.top &&
+                        p.y < label.bottom,
+                    )
+                  )
+                    errors.push(id + " crosses label " + key);
+                  if (endpoints[id].includes(key)) continue;
+                  const glyph = node
+                    .querySelector(".node-glyph >:first-child")!
+                    .getBoundingClientRect();
+                  if (
+                    points.some(
+                      (p) =>
+                        Math.hypot(
+                          p.x - glyph.x - glyph.width / 2,
+                          p.y - glyph.y - glyph.height / 2,
+                        ) <
+                        Math.min(glyph.width, glyph.height) * 0.46,
+                    )
+                  )
+                    errors.push(id + " crosses node " + key);
+                }
+              }
+              return errors;
+            },
+            Object.fromEntries(
+              graph.edges.map((e) => [e.id, [e.source, e.target]]),
+            ),
+          );
+          expect(overlaps, q + " at " + width + " × " + height).toEqual([]);
         }
-        return errors;
-      });
-      expect(overlaps, q + " at " + width + " × " + height).toEqual([]);
-    }
-  }
-});
+      }
+    },
+  );
+}

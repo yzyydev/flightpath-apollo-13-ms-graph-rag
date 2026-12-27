@@ -7,11 +7,19 @@ function button(page: Page, name: string) {
 
 async function start(page: Page, guided = false) {
   await page.clock.install();
+  // The archive has its own real network transfer and deadline. Do not
+  // advance its clock 23 seconds while testing an unrelated search timeout.
+  const archive = page.waitForEvent(
+    "requestfinished",
+    (request) => new URL(request.url()).pathname === "/archive.json",
+  );
   await page.goto("/#intro/3");
   await button(page, guided ? "Open Explorer" : "Skip intro").click();
   await expect(
     button(page, guided ? "Ask the graph" : tourQuestion),
   ).toBeVisible();
+  await archive;
+  await expect(button(page, "Retry archive")).toHaveCount(0);
 }
 
 // Simulate a connection that has accepted a request and returned headers,
@@ -105,6 +113,37 @@ test("a stuck tour request times out, retries and keeps its answer in Explorer",
   await expect(button(page, "Inspect a link")).toBeVisible();
   await button(page, "Exit tour").click();
   await expect(page.locator(".answers")).toContainText("7.5");
+});
+
+test("a search timeout and a missing archive can be retried independently", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await interruptBody(page, "/api/ask");
+  await page.route(
+    "**/archive.json",
+    (route) => route.abort("connectionreset"),
+    { times: 1 },
+  );
+  await page.clock.install();
+  await page.goto("/#intro/3");
+  await button(page, "Open Explorer").click();
+  await expect(button(page, "Retry archive")).toBeVisible();
+  await button(page, "Ask the graph").click();
+  await stalled(page);
+  await page.clock.fastForward(20000);
+  await aborted(page);
+  await expect(page.getByRole("alert")).toHaveCount(2);
+  await button(page, "Retry").click();
+  await expect(button(page, "Inspect a link")).toBeVisible();
+  await expect(page.getByRole("alert")).toContainText(
+    "Source archive unavailable",
+  );
+  await button(page, "Retry archive").click();
+  await button(page, "Inspect a link").click();
+  await button(page, "See the report").click();
+  await expect(page.locator(".reader mark")).toContainText("7.5");
+  await expect(page.getByRole("alert")).toHaveCount(0);
 });
 
 test("a slow mode can be replaced without corrupting the visible result", async ({

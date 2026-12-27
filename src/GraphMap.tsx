@@ -46,6 +46,8 @@ import {
   overviewLinks,
   overviewPositions,
   lineBetween,
+  linkBend,
+  routeLink,
   positions,
   positionCitations,
   type sourcePoints,
@@ -660,8 +662,16 @@ export function GraphMap({
       window.removeEventListener("pointerdown", onClick);
     };
   }, [popup, full, select]);
+  // A fixed character width can displace a short, narrow name onto another
+  // link on a phone. Measure at a constant size without reading SVG layout.
+  const textWidth = useMemo(() => {
+    const ctx = document.createElement("canvas").getContext("2d");
+    if (ctx) ctx.font = "510 100px Inter, Arial, sans-serif";
+    return (text: string) =>
+      ctx ? ctx.measureText(text).width / 100 : text.length * 0.56;
+  }, []);
   const labels = new Set<string>();
-  const labelOffsets = new Map<string, Point>();
+  const labelOffsets = new Map<string, Point & { rows?: string[] }>();
   const markers =
     measured && showSources && citationIds.length
       ? positionCitations(
@@ -764,6 +774,42 @@ export function GraphMap({
     ...pos(id),
     r: radius(id) + (quiet && id === "apollo" ? 13 : 0),
   }));
+  const routed = new Map<string, ReturnType<typeof routeLink>>();
+  if (measured && framedNodes.length) {
+    graph.edges.forEach((edge, index) => {
+      if (
+        !neighborhood.links.has(edge.id) ||
+        !isVisible(edge.source) ||
+        !isVisible(edge.target)
+      )
+        return;
+      const avoid = circles
+        .filter(
+          (n) =>
+            n.id !== edge.source &&
+            n.id !== edge.target &&
+            (overview || neighborhood.strong.has(n.id)),
+        )
+        .map((n) => {
+          const size = 2 * (n.r + 4 / cam.k);
+          return {
+            ...n,
+            w: size,
+            h: size,
+            weight: neighborhood.strong.has(n.id) ? 100 : 1,
+          };
+        });
+      const badges = taken.map((box) => ({ ...box, weight: 20 }));
+      routed.set(
+        edge.id,
+        routeLink(pos(edge.source), pos(edge.target), index, [
+          ...avoid,
+          ...badges,
+        ]),
+      );
+    });
+  }
+  const highlights = [...routed.values()];
   for (const node of ordered) {
     const { id, name } = node;
     const p = pos(id);
@@ -793,32 +839,46 @@ export function GraphMap({
       const weak = (key: string) => !quiet && !neighborhood.strong.has(key);
       // Try cardinal positions first, then diagonals for dense answers.
       // A faded neighbor should never suppress a selected entity's label.
-      const neighbors = graph.edges.flatMap((e) => {
-        if (
-          quiet ? !overviewLinks.includes(e.id) : !neighborhood.links.has(e.id)
-        )
-          return [];
-        if (e.source === id) return [pos(e.target)];
-        if (e.target === id) return [pos(e.source)];
-        return [];
-      });
+      const neighbors = highlights.length
+        ? []
+        : graph.edges.flatMap((e) => {
+            if (
+              quiet
+                ? !overviewLinks.includes(e.id)
+                : !neighborhood.links.has(e.id)
+            )
+              return [];
+            if (e.source === id) return [pos(e.target)];
+            if (e.target === id) return [pos(e.source)];
+            return [];
+          });
       // Some long names cannot fit beside the node or directly above it.
       // Slide those to the left or right while keeping one end near the node.
-      const options = (shifts: number[], distances: number[]) =>
+      const options = (
+        shifts: number[],
+        distances: number[],
+        label: Area,
+        rows?: string[],
+      ) =>
         [
           { x: gap + label.w / 2, y: fs * 0.32, penalty: 0.25 },
           { x: -gap - label.w / 2, y: fs * 0.32, penalty: 0.25 },
           ...distances.flatMap((distance) =>
             shifts.flatMap((fraction) => {
-              const extra = distance * fs;
+              const extra = (distance + (rows ? 0.56 : 0)) * fs;
               const shift = fraction * label.w;
               const within = clamp(
                 shift,
                 (4 - cam.x) / cam.k + label.w / 2 - p.x,
                 (w - 4 - cam.x) / cam.k - label.w / 2 - p.x,
               );
-              const x = Math.abs(within - shift) <= fs ? within : shift;
-              const penalty = distance * 5 + Math.abs(fraction) * 6;
+              const x =
+                highlights.length || Math.abs(within - shift) <= fs
+                  ? within
+                  : shift;
+              const penalty =
+                distance * (highlights.length ? 2.4 : 5) +
+                Math.abs(fraction) * 6;
               return [
                 { x, y: labelY(id) + extra, penalty },
                 { x, y: -gap - fs * 0.1 - extra, penalty: penalty + 0.1 },
@@ -839,18 +899,22 @@ export function GraphMap({
             const conflicts = taken.filter((other) =>
               overlaps(area, other),
             ).length;
-            // Prefer a label beside the highlighted strokes. The straight line
-            // between a pair of centers approximates the direction at the node.
-            const crosses = neighbors.some((end) => {
-              const dx = end.x - p.x,
-                dy = end.y - p.y;
-              const t = dy ? (y - p.y) / dy : -1;
-              const u = dx ? (x - p.x) / dx : -1;
-              return (
-                (t > 0 && t < 1 && Math.abs(p.x + dx * t - x) < label.w / 2) ||
-                (u > 0 && u < 1 && Math.abs(p.y + dy * u - y) < label.h / 2)
-              );
-            });
+            // All highlighted links matter, including curves between two other
+            // landmarks. Keep the lighter direction test for the full map.
+            const crosses =
+              highlights.some((link) => link.intersects(area)) ||
+              neighbors.some((end) => {
+                const dx = end.x - p.x,
+                  dy = end.y - p.y;
+                const t = dy ? (y - p.y) / dy : -1;
+                const u = dx ? (x - p.x) / dx : -1;
+                return (
+                  (t > 0 &&
+                    t < 1 &&
+                    Math.abs(p.x + dx * t - x) < label.w / 2) ||
+                  (u > 0 && u < 1 && Math.abs(p.y + dy * u - y) < label.h / 2)
+                );
+              });
             const collisions = circles.reduce((cost, other) => {
               if (other.id === id) return cost;
               if (
@@ -871,31 +935,61 @@ export function GraphMap({
                 );
               });
             return {
-              offset,
-              x,
-              y,
+              offset: { ...offset, rows },
+              area,
               cost:
                 180 * Number(outside) +
                 48 * conflicts +
                 collisions +
-                (quiet ? 0.04 : 3) * Number(crosses) +
+                (highlights.length ? 18 : quiet ? 0.04 : 3) * Number(crosses) +
                 penalty +
                 5 * Number(sourcesUnderLabel),
             };
           })
           .sort((a, b) => a.cost - b.cost)[0];
-      let best = options([0, -0.4, 0.4], [0, 1]);
-      if (best.cost >= 36) {
-        const fallback = options(
-          [0, -0.25, 0.25, -0.46, 0.46],
-          [0, 0.5, 1, 2, 3],
-        );
+      let best = options([0, -0.4, 0.4], [0, 1], label);
+      if (best.cost >= (highlights.length ? 18 : 36)) {
+        const place = (box: Area, rows?: string[]) =>
+          options(
+            [
+              0, -0.2, 0.2, -0.34, 0.34, -0.46, 0.46, -0.55, 0.55, -0.65, 0.65,
+              -0.75, 0.75,
+            ],
+            [0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5],
+            box,
+            rows,
+          );
+        const fallback = highlights.length
+          ? place(label)
+          : options([0, -0.25, 0.25, -0.46, 0.46], [0, 0.5, 1, 2, 3], label);
         if (fallback.cost < best.cost) best = fallback;
+        // Only pay for font metrics when the conservative box doesn't fit.
+        if (highlights.length && best.cost >= 18) {
+          const measured = place({
+            ...label,
+            w: textWidth(name) * fs + 4 / cam.k,
+          });
+          if (measured.cost < best.cost) best = measured;
+        }
+        // A two-line name is easier to match than one several symbols away.
+        if (highlights.length && best.cost >= 18 && name.includes(" ")) {
+          const words = name.split(" ");
+          const rows = [words[0], words.slice(1).join(" ")];
+          const wrapped = place(
+            {
+              ...label,
+              w: Math.max(...rows.map(textWidth)) * fs + 5 / cam.k,
+              h: label.h + fs * 1.12,
+            },
+            rows,
+          );
+          if (wrapped.cost + 2 < best.cost) best = wrapped;
+        }
       }
       // The opening layout reserves a place for every landmark. After a
       // manual move, omit names that would overlap a control or neighbor.
       if (quiet && !atHome && best.cost >= 36 && id !== hover) continue;
-      taken.push({ ...label, x: best.x, y: best.y });
+      taken.push(best.area);
       labels.add(id);
       labelOffsets.set(id, best.offset);
       continue;
@@ -1115,11 +1209,8 @@ export function GraphMap({
                       : overview
                         ? 0.5
                         : (long ? 0.1 : 0.22) + e.weight * 0.009;
-                    const d = lineBetween(
-                      a,
-                      b,
-                      ((i % 5) - 2) * 0.054 + (i % 2 ? 0.052 : -0.052),
-                    );
+                    const d =
+                      routed.get(e.id)?.d ?? lineBetween(a, b, linkBend(i));
                     return (
                       <g
                         key={e.id}
@@ -1205,6 +1296,10 @@ export function GraphMap({
                       r = radius(id);
                     const chosen =
                       current === id || hover === id || pathNodes.includes(id);
+                    const offset = labelOffsets.get(id);
+                    const fs = fontSize(id);
+                    const y = (offset?.y ?? labelY(id)) - fs * 0.32;
+                    const extra = offset?.rows ? 0.56 : 0;
                     const opacity =
                       !active || neighborhood.strong.has(id)
                         ? 1
@@ -1287,6 +1382,20 @@ export function GraphMap({
                           }
                           fill="transparent"
                         />
+                        {/* A displaced name can be closer to another landmark
+                            on a phone. Keep its anchor unambiguous. */}
+                        {offset &&
+                          highlights.length > 0 &&
+                          Math.abs(y) > r + fs * (2 + extra) && (
+                            <line
+                              x2={offset.x}
+                              y2={y - Math.sign(y) * fs * (0.85 + extra)}
+                              stroke="#939393"
+                              strokeWidth="1"
+                              vectorEffect="non-scaling-stroke"
+                              pointerEvents="none"
+                            />
+                          )}
                         <g className="node-glyph" pointerEvents="none">
                           {chosen && (
                             <circle
@@ -1314,11 +1423,21 @@ export function GraphMap({
                               "graph-label" +
                               (id === "apollo" ? " root-label" : "")
                             }
-                            fontSize={fontSize(id)}
-                            x={labelOffsets.get(id)?.x ?? 0}
-                            y={labelOffsets.get(id)?.y ?? labelY(id)}
+                            fontSize={fs}
+                            x={offset?.x ?? 0}
+                            y={offset?.y ?? labelY(id)}
                           >
-                            {name}
+                            {offset?.rows
+                              ? offset.rows.map((row, i) => (
+                                  <tspan
+                                    key={i}
+                                    x={offset.x}
+                                    dy={i ? fs * 1.12 : -fs * 0.56}
+                                  >
+                                    {i ? " " + row : row}
+                                  </tspan>
+                                ))
+                              : name}
                           </text>
                         )}
                       </g>

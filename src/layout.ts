@@ -179,6 +179,78 @@ export function lineBetween(a: Point, b: Point, bend: number) {
   return "M" + a.x + " " + a.y + "Q" + x + " " + y + " " + b.x + " " + b.y;
 }
 
+// The path bends perpendicular to the chord. Use that same geometry for the
+// stroke, its click target and label placement. Only route the few links in an
+// answer or selected path. Layout stays independent of DOM/SVG measurements.
+type Box = Point & { w: number; h: number };
+
+function curvedLink(a: Point, b: Point, bend: number) {
+  const dx = b.x - a.x,
+    dy = b.y - a.y;
+  // Split the quadratic into short segments. For n segments the maximum
+  // deviation is |bend| * chord length / (2 * n²), below the label padding.
+  const n = Math.max(
+    1,
+    Math.ceil(Math.sqrt(2 * Math.abs(bend) * Math.hypot(dx, dy))),
+  );
+  const samples = Array.from({ length: n + 1 }, (_, i) => {
+    const t = i / n,
+      s = 2 * t * (1 - t) * bend;
+    return { x: a.x + dx * t + dy * s, y: a.y + dy * t - dx * s };
+  });
+  function intersects({ x, y, w, h }: Box) {
+    for (let i = 1; i < samples.length; i++) {
+      const p = samples[i - 1],
+        q = samples[i];
+      const u = q.x - p.x,
+        v = q.y - p.y;
+      // Test the rectangle axes and the segment normal (separating axes).
+      if (
+        Math.abs(p.x + q.x - 2 * x) <= w + Math.abs(u) &&
+        Math.abs(p.y + q.y - 2 * y) <= h + Math.abs(v) &&
+        2 * Math.abs((p.x - x) * v - (p.y - y) * u) <=
+          w * Math.abs(v) + h * Math.abs(u)
+      )
+        return true;
+    }
+    return false;
+  }
+  return { d: lineBetween(a, b, bend), intersects };
+}
+
+export function linkBend(index: number) {
+  return ((index % 5) - 2) * 0.054 + (index % 2 ? 0.052 : -0.052);
+}
+
+export function routeLink(
+  a: Point,
+  b: Point,
+  index: number,
+  obstacles: (Box & { weight: number })[],
+) {
+  // Avoid implying an extra relationship by running through a third node.
+  // Prefer the original arc, then shallow detours in either direction.
+  let best = curvedLink(a, b, linkBend(index));
+  const cost = (curve: typeof best) =>
+    obstacles.reduce(
+      (n, box) => n + (curve.intersects(box) ? box.weight : 0),
+      0,
+    );
+  let score = cost(best);
+  for (const bend of [
+    0, 0.1, -0.1, 0.2, -0.2, 0.33, -0.33, 0.48, -0.48, 0.66, -0.66,
+  ]) {
+    if (!score) break;
+    const curve = curvedLink(a, b, bend);
+    const next = cost(curve);
+    if (next < score) {
+      best = curve;
+      score = next;
+    }
+  }
+  return best;
+}
+
 function randomStream(seed: number) {
   return () => {
     seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
