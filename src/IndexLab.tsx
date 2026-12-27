@@ -213,8 +213,9 @@ function Pairs({
                     y
                   }
                   fill="none"
-                  stroke={j ? "var(--orange)" : "var(--blue)"}
-                  opacity={lit ? 1 : 0.4}
+                  stroke={j ? "var(--action)" : "var(--ink)"}
+                  strokeDasharray={j ? "6 3" : undefined}
+                  opacity={lit ? 1 : 0.5}
                   vectorEffect="non-scaling-stroke"
                   strokeWidth={(lit ? 1.35 : 0.5) + Math.log1p(weight) * 0.75}
                 />

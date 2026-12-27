@@ -17,18 +17,18 @@ const font = await readFile(
 // Keep the pointer and captions outside the app, including while dialogs are open.
 const wrapper = `<!doctype html><meta charset=utf-8><style>
 @font-face{font-family:Inter;src:url(data:font/woff2;base64,${font}) format("woff2");font-weight:100 900}
-body{margin:0;color:#f9fbfe;background:#111720;font-family:Inter,sans-serif}
+body{margin:0;color:#fafafa;background:#000000;font-family:Inter,sans-serif}
 iframe{width:1600px;height:900px;display:block;border:0}
-footer{height:107px;border-top:1px solid #48505c;display:grid;grid-template-columns:296px auto;align-items:center;padding:0 36px;background:linear-gradient(112deg,#1d2732,#121820)}
-#chapter{color:#ff915d;font:600 17px/1.5 Inter;letter-spacing:1.6px;text-transform:uppercase}
-#title{font:500 25px/1.32 Inter;letter-spacing:-.4px;text-wrap:balance;padding-left:34px;border-left:1px solid #47515c}
+footer{height:107px;border-top:1px solid #333333;display:grid;grid-template-columns:296px auto;align-items:center;padding:0 36px;background:#0d0d0d}
+#chapter{color:#d0d0d0;font:600 17px/1.5 Inter;letter-spacing:1.6px;text-transform:uppercase}
+#title{font:500 25px/1.32 Inter;letter-spacing:-.4px;text-wrap:balance;padding-left:34px;border-left:1px solid #444444}
 #pointer{position:absolute;left:0;top:0;pointer-events:none;filter:drop-shadow(0 1px 3px #000b);transform:translate(-80px,-80px)}
 </style>
 <iframe title="Flightpath" src="/"></iframe>
 <footer><span id="chapter"></span><span id="title"></span></footer>
 <svg id="pointer" width="70" height="70" viewBox="-35 -35 70 70">
-<circle id="circle" r="13" fill="#ff854d38" stroke="#ff904e" stroke-width="2.3" opacity="0"/>
-<path d="M0 0 L2 27 L8 20 L14 32 L20 29 L14 17 L24 17 Z" fill="white" stroke="#171617" stroke-width="2" stroke-linejoin="round"/>
+<circle id="circle" r="13" fill="#ffffff22" stroke="#ffffff" stroke-width="2.3" opacity="0"/>
+<path d="M0 0 L2 27 L8 20 L14 32 L20 29 L14 17 L24 17 Z" fill="white" stroke="#090909" stroke-width="2" stroke-linejoin="round"/>
 </svg>`;
 const browser = await chromium.launch({
   executablePath:
@@ -143,18 +143,44 @@ try {
     r.fulfill({ contentType: "text/html", body: wrapper }),
   );
   await page.goto(base + "/recording");
-  await ready(".map-node");
+  await ready(".launch");
   await app.locator("body").evaluate(() => document.fonts.ready);
-  const evidence = "01   /   The rescue",
-    compare = "02   /   Four searches",
-    phrases = "03   /   Indexing",
-    study = "04   /   Model audit",
-    replay = "05   /   Search replay";
+  const introduction = "01   /   Flightpath",
+    evidence = "02   /   The rescue",
+    compare = "03   /   Four searches",
+    phrases = "04   /   Indexing",
+    study = "05   /   Model audit",
+    replay = "06   /   Search replay";
   const cite = (id) =>
     app
       .locator(".answers")
       .getByRole("button", { name: new RegExp("^Open source " + id + " ") })
       .last();
+  await scene(
+    introduction,
+    "Explore the Apollo 13 rescue through the records NASA left behind.",
+    4,
+    button("Start exploring"),
+  );
+  await scene(
+    introduction,
+    "Microsoft GraphRAG can follow links across documents to find related evidence.",
+    5,
+    button("Next"),
+  );
+  await scene(
+    introduction,
+    "Flightpath connects radio traffic with the accident investigation.",
+    4,
+    button("Next"),
+  );
+  await scene(
+    introduction,
+    "In the Explorer, each numbered citation opens a record you can check.",
+    4,
+    button("Open Explorer"),
+  );
+  await ready(".map-node");
   await scene(
     evidence,
     "Three astronauts had to breathe in a lander built for two. How could a roll of tape help?",
@@ -221,7 +247,7 @@ try {
     6,
   );
   await escape();
-  await button("Index lab").click();
+  await app.getByRole("link", { name: "Index lab", exact: true }).click();
   await ready(".lab-plot");
   await scene(
     phrases,
@@ -302,6 +328,10 @@ console.log(
   frames / fps,
   "seconds.",
 );
+await writeFile(
+  out + "/flightpath.vtt",
+  "WEBVTT\n\n" + captions.join("\n\n") + "\n",
+);
 if (!check) {
   const metadata = [
     ";FFMETADATA1",
@@ -316,10 +346,6 @@ if (!check) {
       "title=" + c.name,
     );
   await writeFile(out + "/chapters.ffmeta", metadata.join("\n") + "\n");
-  await writeFile(
-    out + "/flightpath.vtt",
-    "WEBVTT\n\n" + captions.join("\n\n") + "\n",
-  );
   await writeFile(
     out + "/frames.ffconcat",
     ["ffconcat version 1.0", ...formats, formats.at(-2)].join("\n") + "\n",

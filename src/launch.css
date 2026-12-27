@@ -1,0 +1,877 @@
+/* Mission overview */
+.launch-page {
+  display: flex;
+  flex-direction: column;
+  flex: 1 0 auto;
+  background: #000;
+  min-height: 100svh;
+}
+.launch {
+  isolation: isolate;
+  position: relative;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  padding: clamp(54px, 8vh, 126px) 7.1vw;
+}
+.launch-copy {
+  width: min(37vw, 645px);
+  position: relative;
+  animation: arrive 0.4s ease-out;
+}
+.mission-date,
+.progress,
+.mission-stats dt,
+.craft-label {
+  font: 500 12px/1.5 var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.13em;
+}
+.mission-date {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  color: var(--ink);
+  font-size: clamp(12px, 0.98vw, 16px);
+}
+.mission-date::before {
+  content: "";
+  width: 38px;
+  height: 1px;
+  background: currentColor;
+}
+.launch h1 {
+  font-size: clamp(70px, 8.15vw, 154px);
+  letter-spacing: -0.058em;
+  font-weight: 580;
+  line-height: 1;
+  margin: clamp(14px, 1.66vw, 34px) 0 clamp(20px, 2vw, 40px) -0.053em;
+  color: #fff;
+  white-space: nowrap;
+}
+.launch-copy > p {
+  font-size: clamp(17px, 1.41vw, 26px);
+  line-height: 1.55;
+  letter-spacing: -0.022em;
+  max-width: 23em;
+  text-wrap: pretty;
+  color: #bdbdbd;
+}
+.launch-copy strong {
+  font-weight: 500;
+  color: var(--white);
+  white-space: nowrap;
+}
+.launch-actions,
+.lesson-actions {
+  display: flex;
+  align-items: center;
+  gap: clamp(24px, 2.1vw, 48px);
+  margin-top: clamp(30px, 4.6vh, 60px);
+}
+.launch-cta {
+  height: clamp(52px, 3.8vw, 66px);
+  padding: 0 clamp(20px, 1.86vw, 32px);
+  background: var(--action);
+  border-radius: 5px;
+  color: #080808;
+  font-size: clamp(15px, 1.06vw, 18px);
+  font-weight: 610;
+  letter-spacing: -0.018em;
+  gap: clamp(18px, 1.6vw, 32px);
+  white-space: nowrap;
+}
+.launch-cta svg {
+  transition: transform 0.16s;
+}
+.launch-cta:enabled:hover,
+.sample-citation:enabled:hover {
+  background: #e2e2e2;
+  color: #000;
+}
+.launch-cta:enabled:hover svg {
+  transform: translateX(3px);
+}
+.launch-cta:active {
+  background: #ccc;
+}
+.watch-film {
+  font-size: clamp(14px, 1.06vw, 18px);
+  gap: 10px;
+  min-height: 48px;
+  white-space: nowrap;
+  letter-spacing: -0.016em;
+  color: var(--emphasis);
+}
+.watch-film span {
+  font: 500 0.84em/1.5 var(--mono);
+  color: var(--subtle);
+}
+.watch-film:hover span {
+  color: var(--white);
+}
+.mission-stats {
+  display: flex;
+  width: fit-content;
+  margin: clamp(54px, 9vh, 132px) 0 0;
+  padding-top: clamp(22px, 3.5vh, 42px);
+  border-top: 1px solid #ffffff36;
+}
+.mission-stats div {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 5px;
+}
+.mission-stats div + div {
+  padding-left: clamp(28px, 2.6vw, 56px);
+  margin-left: clamp(28px, 2.6vw, 56px);
+  border-left: 1px solid #ffffff36;
+}
+.mission-stats dd {
+  margin: 0;
+  font-size: clamp(24px, 2vw, 38px);
+  line-height: 1.16;
+  font-weight: 520;
+  letter-spacing: -0.045em;
+}
+.mission-stats dt {
+  font-size: clamp(11px, 0.82vw, 15px);
+  letter-spacing: 0.105em;
+  color: var(--muted);
+}
+.orbit-art {
+  position: absolute;
+  right: 0;
+  width: 77%;
+  aspect-ratio: 3/2;
+  top: 50%;
+  transform: translateY(-42%);
+  pointer-events: none;
+}
+.orbit-art img,
+.leaders {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.orbit-art img {
+  filter: grayscale(1);
+  mask-image:
+    linear-gradient(to right, transparent 5%, black 36%),
+    linear-gradient(
+      to bottom,
+      transparent,
+      black 10%,
+      black 84%,
+      transparent 100%
+    );
+  mask-composite: intersect;
+}
+.leaders {
+  stroke-width: 1.2;
+  stroke-linecap: round;
+}
+.leaders path {
+  stroke-opacity: 0.55;
+}
+.craft-label {
+  position: absolute;
+  transform: translate(-50%, -100%);
+  color: var(--ink);
+  text-shadow: 0 1px 5px #000;
+  font-size: clamp(10.5px, 0.8vw, 16px);
+  letter-spacing: 0.11em;
+  min-height: 44px;
+  padding: 11px 6px 6px;
+  gap: 4px;
+  pointer-events: auto;
+}
+.craft-label svg {
+  transition: transform 0.2s;
+}
+.craft-label:hover svg {
+  transform: rotate(90deg);
+}
+.label-odyssey {
+  top: 10.45%;
+  left: 52.55%;
+}
+.label-aquarius {
+  top: 54.1%;
+  left: 67.5%;
+}
+.orbit-art:has(button:is(:hover, :focus-visible)) .leaders path {
+  stroke-opacity: 1;
+}
+dialog.craft-info {
+  width: min(440px, 93vw);
+}
+.craft-info p {
+  margin-top: 12px;
+  font-size: 16px;
+}
+.craft-info .note {
+  font-size: 12px;
+}
+.craft-info a {
+  margin-top: 10px;
+}
+dialog.watch {
+  width: min(1190px, 94vw, max(300px, calc((92dvh - 130px) * 1.5873)));
+}
+.film-frame {
+  overflow: auto;
+  background: black;
+}
+.watch video {
+  width: 100%;
+  aspect-ratio: 100/63;
+  display: block;
+}
+.watch .source-link {
+  margin: 4px 24px;
+}
+.watch .source-link[aria-expanded="true"] svg {
+  transform: rotate(90deg);
+}
+.film-frame > p {
+  padding: 18px 24px;
+}
+#transcript {
+  padding: 0 clamp(16px, 2.4vw, 36px) 25px;
+  margin: 0;
+  list-style: none;
+  font-size: 14px;
+}
+#transcript li {
+  display: flex;
+  align-items: baseline;
+  gap: 20px;
+  padding: 9px 0;
+  border-top: 1px solid var(--border);
+}
+#transcript button,
+#transcript span {
+  flex: none;
+  font: 500 13px var(--mono);
+  color: var(--white);
+  min-height: 36px;
+}
+#transcript button {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+@keyframes arrive {
+  from {
+    opacity: 0.06;
+    transform: translateY(7px);
+  }
+}
+
+/* The guided introduction */
+.skip-intro,
+.lesson-back,
+.tour-link,
+.source-link {
+  min-height: 44px;
+  font-weight: 510;
+  color: var(--ink);
+  gap: 9px;
+  font-size: 14px;
+}
+.source-link,
+.tour-link {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: underline;
+  text-underline-offset: 5px;
+  text-decoration-color: var(--control-line);
+  text-decoration-thickness: 1px;
+}
+.source-link:hover,
+.tour-link:hover {
+  text-decoration-color: currentColor;
+}
+.onboarding {
+  width: min(86%, 1350px);
+  margin: auto;
+  padding-block: clamp(48px, 8vh, 100px);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  column-gap: clamp(40px, 7vw, 145px);
+  grid-template-areas: "copy visual" "actions visual";
+}
+.intro-copy {
+  grid-area: copy;
+  animation: arrive 0.25s ease-out;
+}
+.progress {
+  display: flex;
+  align-items: center;
+  color: var(--muted);
+  gap: 16px;
+  margin-bottom: clamp(24px, 4.1vh, 52px);
+}
+.bars {
+  display: flex;
+  gap: 6px;
+}
+.bars i {
+  height: 2px;
+  width: 34px;
+  background: var(--line);
+}
+.bars i.filled {
+  background: var(--white);
+}
+.intro-copy h1 {
+  font-size: clamp(48px, 4.75vw, 84px);
+  line-height: 1.02;
+  font-weight: 550;
+  letter-spacing: -0.05em;
+  text-wrap: balance;
+  margin-left: -0.04em;
+  margin-bottom: clamp(20px, 3vh, 38px);
+}
+.intro-copy p {
+  font-size: clamp(17px, 1.28vw, 22px);
+  color: #c5c5c5;
+  line-height: 1.65;
+  letter-spacing: -0.012em;
+  text-wrap: pretty;
+  max-width: 47ch;
+}
+.intro-copy p + p {
+  margin-top: 12px;
+}
+.intro-copy a {
+  margin-top: 15px;
+}
+.lesson-actions {
+  grid-area: actions;
+  align-self: start;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+.lesson-back {
+  padding-right: 7px;
+}
+.lesson-visual {
+  grid-area: visual;
+  animation: arrive 0.34s ease-out;
+}
+.lesson-visual figure {
+  margin: 0;
+}
+.connection-figure {
+  color: var(--white);
+  background: radial-gradient(closest-side, #151515, #0000);
+}
+.connection-figure svg {
+  width: 100%;
+  display: block;
+}
+.connection-figure text {
+  fill: currentColor;
+  text-anchor: middle;
+  font-size: 15px;
+  font-weight: 550;
+  paint-order: stroke;
+  stroke: #000;
+  stroke-width: 0.26em;
+  stroke-linejoin: round;
+}
+.connection-figure .context-links {
+  color: #393939;
+}
+.connection-figure .relation-labels text {
+  fill: #bbb;
+  font: 500 15px var(--mono);
+}
+.record-figure {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--curve);
+  padding: clamp(23px, 3vw, 54px);
+  margin: 0;
+}
+.record-figure > .micro,
+.sample-answer .micro {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--ink);
+  font-size: 12px;
+}
+.record-figure time {
+  margin-left: auto;
+}
+.record-figure blockquote {
+  font-size: clamp(19px, 1.6vw, 27px);
+  font-weight: 420;
+  letter-spacing: -0.025em;
+  line-height: 1.65;
+  color: var(--ink);
+  margin: 26px 0;
+}
+.record-figure strong {
+  color: #fff;
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+.record-figure .row {
+  border-top: 1px solid var(--border);
+  padding-top: 18px;
+  font-weight: 550;
+}
+.sample-answer h2 {
+  margin: 22px 0 14px;
+  font-weight: 560;
+}
+.sample-answer p {
+  font-size: clamp(16px, 1.23vw, 21px);
+  letter-spacing: -0.014em;
+}
+.sample-citation {
+  height: 26px;
+  min-width: 26px;
+  padding: 0 6px;
+  background: #fff;
+  color: #0a0a0a;
+  border-radius: 50%;
+  font: 500 13px var(--mono);
+  vertical-align: 2px;
+}
+.sample-answer .source-link {
+  margin-top: 12px;
+}
+#sample-report {
+  padding-top: 20px;
+  margin-top: 14px;
+  border-top: 1px solid var(--line);
+}
+#sample-report blockquote {
+  font-size: 16px;
+  line-height: 1.55;
+  margin: 10px 0 0;
+}
+@media (min-width: 981px) and (max-height: 720px) {
+  .launch {
+    padding-block: 42px;
+  }
+  .mission-stats {
+    margin-top: 42px;
+    padding-top: 22px;
+  }
+  .launch h1 {
+    font-size: min(8vw, 15vh);
+  }
+  .launch-actions {
+    margin-top: 26px;
+  }
+}
+@media (max-width: 1150px) {
+  .launch {
+    padding-inline: 6vw;
+  }
+  .launch-copy {
+    width: 39vw;
+  }
+  .launch-actions,
+  .lesson-actions {
+    gap: 20px;
+  }
+  .launch-cta {
+    padding-inline: 21px;
+    gap: 15px;
+  }
+  .mission-stats div + div {
+    padding-left: 26px;
+    margin-left: 26px;
+  }
+  .onboarding {
+    width: 90%;
+    column-gap: 5vw;
+  }
+  .lesson-actions {
+    column-gap: 14px;
+  }
+}
+@media (max-width: 980px) {
+  .launch {
+    padding-inline: 5vw;
+  }
+  .launch-copy {
+    width: 42vw;
+  }
+  .launch h1 {
+    font-size: 8.7vw;
+  }
+  .launch-cta {
+    font-size: 14px;
+    padding-inline: 18px;
+    gap: 12px;
+  }
+  .watch-film {
+    font-size: 14px;
+    gap: 7px;
+  }
+  .watch-film span {
+    display: none;
+  }
+  .mission-stats div + div {
+    padding-left: 23px;
+    margin-left: 23px;
+  }
+  .orbit-art {
+    width: 75%;
+  }
+  .intro-copy h1 {
+    font-size: 44px;
+  }
+  .intro-copy p {
+    font-size: 16px;
+  }
+  .lesson-actions {
+    gap: 12px;
+  }
+  .lesson-actions .tour-link {
+    width: 100%;
+    justify-content: start;
+  }
+  .record-figure {
+    padding: 21px;
+  }
+}
+@media (max-width: 980px), (max-width: 1100px) and (max-aspect-ratio: 9/10) {
+  .leaders,
+  .craft-label span {
+    display: none;
+  }
+  .craft-label {
+    transform: translate(-50%, -50%);
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    gap: 0;
+  }
+  .craft-label svg {
+    border-radius: 50%;
+    background: #070707ce;
+    border: 1px solid #fff;
+    width: 23px;
+    height: 23px;
+    padding: 4px;
+  }
+  .label-odyssey {
+    left: 64.13%;
+    top: 27.44%;
+  }
+  .label-aquarius {
+    left: 78.39%;
+    top: 35.45%;
+  }
+  .connection-figure text {
+    font-size: 20px;
+  }
+  .connection-figure .relation-labels text {
+    font-size: 17px;
+  }
+}
+@media (max-width: 559px),
+  (max-width: 760px) and (min-height: 561px),
+  (max-width: 1100px) and (max-aspect-ratio: 9/10) {
+  .launch {
+    flex-direction: column;
+    justify-content: center;
+    align-items: stretch;
+    padding: 0 6vw max(38px, env(safe-area-inset-bottom));
+  }
+  .orbit-art {
+    position: relative;
+    order: -1;
+    top: auto;
+    width: min(127vw, 95vh);
+    transform: none;
+    align-self: flex-end;
+    margin: -3vw -5vw max(-25vw, -19vh) 0;
+  }
+  .orbit-art img {
+    mask-image: linear-gradient(
+      180deg,
+      transparent 0%,
+      black 8%,
+      black 46%,
+      transparent 74%
+    );
+  }
+  .launch-copy {
+    width: 100%;
+    max-width: 620px;
+    margin-inline: auto;
+  }
+  .launch h1 {
+    font-size: clamp(58px, 16vw, 100px);
+    margin: 11px 0 16px -0.045em;
+  }
+  .mission-date {
+    font-size: 11px;
+    gap: 11px;
+  }
+  .mission-date::before {
+    width: 28px;
+  }
+  .launch-copy > p {
+    font-size: clamp(16px, 3.95vw, 21px);
+    line-height: 1.55;
+    max-width: 32em;
+  }
+  .launch-actions {
+    margin-top: 26px;
+    gap: 26px;
+  }
+  .launch-cta {
+    height: 50px;
+    gap: 16px;
+    font-size: 15px;
+  }
+  .watch-film {
+    font-size: 15px;
+    gap: 9px;
+  }
+  .watch-film span {
+    display: block;
+  }
+  .mission-stats {
+    width: min(100%, 420px);
+    justify-content: space-between;
+    margin-top: clamp(34px, 6vh, 55px);
+    padding-top: 23px;
+  }
+  .mission-stats div + div {
+    padding-left: clamp(24px, 7.5vw, 47px);
+    margin-left: 0;
+  }
+  .mission-stats dd {
+    font-size: 25px;
+  }
+  .mission-stats dt {
+    font-size: 11px;
+  }
+  .onboarding {
+    width: min(88%, 570px);
+    grid-template-columns: 100%;
+    grid-template-areas: "copy" "visual" "actions";
+    padding-block: 38px;
+    row-gap: 26px;
+  }
+  .intro-copy h1 {
+    font-size: clamp(39px, 8.5vw, 58px);
+    margin-bottom: 16px;
+    text-wrap: pretty;
+  }
+  .intro-copy p {
+    font-size: 16px;
+    line-height: 1.55;
+  }
+  .intro-copy a {
+    margin-top: 6px;
+  }
+  .progress {
+    margin-bottom: 20px;
+  }
+  .lesson-visual .connection-figure {
+    max-width: 440px;
+    margin-inline: auto;
+  }
+  .record-figure blockquote {
+    font-size: 17px;
+    margin: 17px 0;
+  }
+  .record-figure > .micro,
+  .sample-answer .micro {
+    font-size: 11px;
+  }
+  .lesson-actions {
+    margin-top: 0;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .lesson-actions .tour-link {
+    justify-content: end;
+  }
+  .sample-answer h2 {
+    font-size: 21px;
+    margin: 17px 0 12px;
+  }
+  .sample-answer p,
+  #sample-report blockquote {
+    font-size: 15px;
+  }
+}
+/* Keep the start action next to the spacecraft on landscape phones. */
+@media (min-width: 560px) and (max-width: 1100px) and (max-height: 560px) {
+  .launch {
+    padding: 23px 4vw 28px;
+  }
+  .launch-copy {
+    width: max(47vw, 275px);
+  }
+  .launch h1 {
+    font-size: min(8.7vw, 16.8vh);
+    margin-block: 9px 14px;
+  }
+  .launch-copy > p {
+    font-size: 15px;
+    line-height: 1.48;
+    max-width: 24em;
+  }
+  .orbit-art {
+    width: 68%;
+  }
+  .launch-actions {
+    gap: 14px;
+    margin-top: 18px;
+  }
+  .launch-cta {
+    height: 45px;
+    padding-inline: 14px;
+    font-size: 14px;
+    gap: 9px;
+  }
+  .watch-film {
+    font-size: 13px;
+  }
+  .watch-film span {
+    display: none;
+  }
+  .mission-stats {
+    margin-top: 27px;
+    padding-top: 15px;
+  }
+  .mission-stats div + div {
+    padding-left: 17px;
+    margin-left: 17px;
+  }
+  .mission-stats dt {
+    font-size: 10px;
+  }
+  .mission-stats dd {
+    font-size: 22px;
+  }
+  .onboarding {
+    padding-block: 24px;
+    column-gap: 4vw;
+    grid-template-columns: 1fr 1fr;
+  }
+  .intro-copy h1 {
+    font-size: clamp(32px, 4.5vw, 42px);
+    margin-bottom: 15px;
+  }
+  .progress {
+    margin-bottom: 16px;
+  }
+  .intro-copy p {
+    font-size: 15px;
+    line-height: 1.48;
+  }
+  .intro-copy a {
+    margin-top: 0;
+  }
+  .record-figure {
+    padding: 15px;
+  }
+  .record-figure > .micro {
+    font-size: 10px;
+    gap: 6px;
+  }
+  .record-figure blockquote {
+    margin: 14px 0;
+    font-size: 16px;
+    line-height: 1.5;
+  }
+  .sample-answer h2 {
+    font-size: 19px;
+    margin: 12px 0 8px;
+  }
+  .sample-answer p {
+    font-size: 14px;
+  }
+  .lesson-actions {
+    margin-top: 12px;
+    gap: 5px 12px;
+  }
+}
+@media (max-width: 470px) {
+  .watch-film span {
+    display: none;
+  }
+  .launch-actions {
+    gap: 22px;
+  }
+  .mission-stats div + div {
+    padding-left: 6.4vw;
+  }
+  .watch-film {
+    font-size: 14px;
+  }
+  .dialog-title .icon {
+    width: 40px;
+    height: 40px;
+  }
+}
+@media (max-width: 390px) {
+  .launch-actions {
+    gap: 17px;
+  }
+  .launch-cta {
+    font-size: 14px;
+    gap: 11px;
+    padding-inline: 15px;
+  }
+  .watch-film {
+    gap: 6px;
+    font-size: 13px;
+  }
+  .mission-stats dt {
+    letter-spacing: 0.07em;
+    font-size: 10px;
+  }
+  .mission-stats div + div {
+    padding-left: 5vw;
+  }
+  .record-figure {
+    padding: 16px;
+  }
+  .record-figure > .micro,
+  .sample-answer .micro {
+    gap: 6px;
+    letter-spacing: 0.05em;
+  }
+}
+@media (max-width: 350px) {
+  .launch {
+    padding-inline: 5vw;
+  }
+  .launch-actions {
+    gap: 13px;
+  }
+  .launch-cta {
+    padding-inline: 12px;
+  }
+  .watch-film svg {
+    width: 19px;
+  }
+  .intro-copy h1 {
+    font-size: 35px;
+  }
+  .lesson-actions .launch-cta {
+    font-size: 14px;
+  }
+  .skip-intro {
+    font-size: 13px;
+  }
+}

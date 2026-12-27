@@ -3,6 +3,7 @@ import { existsSync } from "node:fs";
 import { createServer } from "node:net";
 import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
+import { imagetools } from "vite-imagetools";
 
 // The production server serves dist/ itself. Dev and preview use a private
 // loopback port and the same API with no separate terminal or CORS settings.
@@ -98,7 +99,7 @@ function nativeApi(): Plugin {
 }
 
 export default defineConfig({
-  plugins: [react(), nativeApi()],
+  plugins: [react(), imagetools(), nativeApi()],
   server: {
     watch: {
       ignored: ["**/.venv/**", "**/artifacts/**", "**/test-results/**"],

@@ -11,8 +11,8 @@
 }
 .recorded {
   padding: var(--gutter);
-  background: linear-gradient(130deg, #171d27, #101319 62%);
-  border-color: #333b48;
+  background: linear-gradient(130deg, var(--raised), var(--panel) 62%);
+  border-color: #353535;
 }
 .replay-title {
   margin-bottom: 13px;
@@ -31,7 +31,7 @@
   flex-wrap: wrap;
 }
 .replay-title .micro {
-  color: var(--mint);
+  color: var(--white);
 }
 .model-replay .text-button {
   font-size: 12.5px;
@@ -50,19 +50,19 @@
 .method-selector button {
   align-items: stretch;
   flex-direction: column;
-  border-radius: 12px;
+  border-radius: 9px;
   border: 1px solid var(--border);
-  background: #1b2029;
+  background: var(--soft);
   padding: 16px 18px;
   gap: 9px;
   text-align: left;
 }
 .method-selector button:hover {
-  border-color: #727d8f;
+  border-color: var(--subtle);
 }
 .method-selector button[aria-pressed="true"] {
-  background: #2b1d1b;
-  border-color: #c25e39;
+  background: var(--soft);
+  border-color: #b9b9b9;
 }
 .method-selector button strong {
   display: flex;
@@ -75,7 +75,7 @@
 }
 .method-selector button[aria-pressed="true"] svg,
 .method-selector button[aria-pressed="true"] strong {
-  color: var(--orange-soft);
+  color: var(--emphasis);
 }
 .method-selector small {
   font-size: 12px;
@@ -84,18 +84,18 @@
 .token-scale {
   display: block;
   position: relative;
-  background: #353c48;
+  background: var(--line);
   height: 5px;
   border-radius: 4px;
 }
 .token-scale > span {
   position: absolute;
   inset: 0 auto 0 0;
-  background: #91b8e3;
+  background: var(--ink);
   border-radius: inherit;
 }
 .method-selector button[aria-pressed="true"] .token-scale span {
-  background: var(--orange);
+  background: var(--action);
 }
 .replay-panes {
   display: grid;
@@ -117,7 +117,7 @@
 .model-replay .method-answer .micro,
 .recorded-grid .micro,
 .variant-answer .micro {
-  color: var(--orange-soft);
+  color: var(--emphasis);
 }
 .method-answer > p,
 .variant-answer > div > p {
@@ -133,11 +133,11 @@
 .replay-caption {
   margin-top: 18px;
   padding: 14px 16px;
-  background: #0b0f16;
-  border-radius: 10px;
+  background: var(--bg);
+  border-radius: 7px;
 }
 .replay-caption strong {
-  color: var(--mint);
+  color: var(--white);
   font-size: 13px;
 }
 .replay-caption p {
@@ -165,7 +165,7 @@
   margin: 0 0 12px;
 }
 .call-path button {
-  border-radius: 7px;
+  border-radius: 4px;
   font-size: 12px;
   padding: 7px 10px;
   background: var(--raised);
@@ -176,9 +176,9 @@
   background: var(--hover);
 }
 .call-path button[aria-pressed="true"] {
-  background: #1b304a;
-  border-color: #4872a0;
-  color: #a6d0ff;
+  background: var(--border);
+  border-color: var(--control-line);
+  color: var(--emphasis);
 }
 .call-viewer q {
   display: block;
@@ -192,7 +192,7 @@
 }
 .call-tables span {
   font: 500 11px/1.5 var(--mono);
-  background: #212730;
+  background: var(--hover);
   color: var(--ink);
   border-radius: 5px;
   padding: 4px 8px;
@@ -232,7 +232,7 @@
   background: var(--raised);
   border: 1px solid var(--border);
   padding: 19px 21px;
-  border-radius: 12px;
+  border-radius: 9px;
 }
 .recorded-grid .method-answer > p {
   font-size: 14px;
@@ -245,16 +245,16 @@
 }
 .replay-messages .micro {
   margin: 18px 0 8px;
-  color: var(--orange-soft);
+  color: var(--emphasis);
 }
 .replay-messages pre {
   margin: 0;
   padding: 16px;
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: 7px;
   font: 500 12px/1.72 var(--mono);
   color: var(--ink);
-  background: #0b0f15;
+  background: var(--bg);
   max-height: 270px;
   overflow: auto;
   white-space: pre-wrap;
@@ -266,7 +266,7 @@
 }
 .variant-picker .micro,
 .readback .micro {
-  color: var(--mint);
+  color: var(--white);
 }
 .variant-picker label {
   display: flex;
@@ -287,13 +287,13 @@
   appearance: none;
   height: 24px;
   width: 44px;
-  border-radius: 12px;
+  border-radius: 9px;
   padding: 3px;
-  background: #454e59;
+  background: #4d4d4d;
   flex: none;
 }
 .variant-picker input[type="checkbox"]:checked {
-  background: var(--mint);
+  background: var(--white);
 }
 .variant-picker input[type="checkbox"]::before {
   content: "";
@@ -305,7 +305,7 @@
 }
 .variant-picker input[type="checkbox"]:checked::before {
   margin-left: auto;
-  background: #082a23;
+  background: var(--soft);
 }
 .variant-answer .button {
   margin-top: 16px;
@@ -313,7 +313,7 @@
 }
 .readback {
   margin: 20px 0 13px;
-  border-left: 2px solid #358c7b;
+  border-left: 2px solid #b9b9b9;
   padding: 1px 18px;
 }
 .readback p {
@@ -334,9 +334,9 @@
 .live-method input,
 .live-method select {
   border: 1px solid var(--line);
-  border-radius: 9px;
+  border-radius: 6px;
   padding: 10px 12px;
-  background: #0b0e14;
+  background: var(--bg);
   color: var(--ink);
 }
 .live-method input {
@@ -344,7 +344,7 @@
   min-width: min(100%, 365px);
 }
 .live-method input:focus-visible {
-  outline: 2px solid var(--orange-soft);
+  outline: 2px solid var(--emphasis);
   outline-offset: 3px;
 }
 .live-method select {

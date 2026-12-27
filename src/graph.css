@@ -1,6 +1,6 @@
 .graph-stage {
-  --control: #141820e8;
-  --ctl-line: #303641;
+  --control: #161616e8;
+  --ctl-line: var(--border);
   --tool-gap: 10px;
   --tool-height: 39px;
   --space: clamp(17px, 1.8vw, 32px);
@@ -9,11 +9,7 @@
   position: relative;
   overflow: hidden;
   isolation: isolate;
-  background:
-    radial-gradient(ellipse at 24% 26%, #18538812, transparent 35%),
-    radial-gradient(ellipse at 75% 33%, #51327613, transparent 36%),
-    radial-gradient(ellipse at 32% 67%, #0d7d6b0d, transparent 40%),
-    radial-gradient(ellipse at 68% 74%, #cd81110a, transparent 37%), #080b11;
+  background: #070707;
 }
 .graph-stage.wide-map {
   position: fixed;
@@ -21,6 +17,9 @@
   z-index: 20;
   min-height: 0;
   height: 100dvh;
+}
+html:has(.wide-map) {
+  overflow: hidden;
 }
 .map,
 .stars {
@@ -48,7 +47,7 @@
 }
 .edge:hover .edge-line {
   opacity: 1;
-  stroke: #dbe8ff;
+  stroke: var(--emphasis);
   stroke-width: 2px;
 }
 .source-dot:hover circle:last-of-type,
@@ -58,20 +57,19 @@
   vector-effect: non-scaling-stroke;
 }
 .source-dot.matched circle:last-of-type {
-  fill: #ff955d;
-  filter: drop-shadow(0 0 4px #ff7b42);
+  fill: #111;
 }
 .source-dot.matched text {
-  fill: #21130e;
+  fill: #fff;
 }
 .graph-label {
-  fill: #e2e7f2;
-  stroke: #0a0d14;
-  stroke-width: 4;
+  fill: var(--emphasis);
+  stroke: var(--bg);
+  /* The label font shrinks inside the zoom transform. Scale its halo too. */
+  stroke-width: 0.26em;
   stroke-linejoin: round;
   paint-order: stroke fill;
   text-anchor: middle;
-  letter-spacing: -0.012em;
   font-weight: 510;
 }
 .root-label {
@@ -83,6 +81,10 @@
 .cluster:focus-visible {
   outline: none;
 }
+.map-node:hover,
+.map-node:focus-visible {
+  opacity: 1;
+}
 .map-node:focus-visible > circle,
 .cluster:focus-visible > circle:first-child,
 .cluster:hover > circle:first-child {
@@ -93,8 +95,11 @@
 .cluster:hover .graph-label {
   fill: white;
 }
+.node-glyph {
+  color: #c3c3c3;
+}
 .map-node:hover .node-glyph {
-  filter: drop-shadow(0 0 6px var(--tone));
+  color: #fff;
 }
 .map-node,
 .edge-line,
@@ -133,10 +138,10 @@
 .legend {
   border: 1px solid var(--ctl-line);
   background: var(--control);
-  border-radius: 10px;
+  border-radius: 7px;
   box-shadow: 0 2px 6px #0001;
   backdrop-filter: blur(12px);
-  color: #c6cdd9;
+  color: var(--ink);
 }
 .control,
 .segmented,
@@ -159,26 +164,26 @@
 }
 .segmented button {
   height: 100%;
-  border-radius: 7px;
+  border-radius: 4px;
   color: var(--muted);
 }
 .segmented button[aria-pressed="true"] {
-  background: #2c323d;
+  background: var(--border);
   box-shadow:
     0 1px 3px #0004,
     inset 0 1px 0 #ffffff0f;
-  color: #f6f7fa;
+  color: var(--white);
 }
 .control[aria-pressed="true"],
 .control[aria-expanded="true"] {
-  border-color: #b26548;
-  color: var(--orange-soft);
+  border-color: #b9b9b9;
+  color: var(--emphasis);
 }
 .control:hover,
 .map-actions > button:hover,
 .map-actions > div button:hover {
-  background: #242a33;
-  border-color: #424a56;
+  background: var(--hover);
+  border-color: var(--line);
 }
 .control.icon {
   width: var(--tool-height);
@@ -191,7 +196,7 @@
 }
 .node-search.opened,
 .node-search:focus-within {
-  border-color: #586375;
+  border-color: var(--emphasis);
 }
 .node-search input {
   width: 100%;
@@ -215,7 +220,7 @@ kbd {
   text-align: center;
   border-radius: 4px;
   border: 1px solid var(--line);
-  background: #1d2129;
+  background: var(--soft);
 }
 .match-list,
 .filters {
@@ -231,7 +236,7 @@ kbd {
   padding: 9px;
   justify-content: start;
   width: 100%;
-  border-radius: 7px;
+  border-radius: 4px;
 }
 .match-list button small {
   margin-left: auto;
@@ -253,7 +258,7 @@ kbd {
   font-size: 13px;
   cursor: pointer;
   padding: 7px 3px;
-  color: #d6dbe4;
+  color: var(--ink);
 }
 .filters input {
   margin: 0 0 0 auto;
@@ -279,7 +284,7 @@ kbd {
   overflow: hidden;
 }
 .map-actions button {
-  color: #ced5e0;
+  color: var(--ink);
   width: 38px;
   height: 38px;
 }
@@ -315,7 +320,7 @@ kbd {
   font-size: 12px;
   font-weight: 480;
   letter-spacing: -0.004em;
-  color: #c5ccda;
+  color: var(--ink);
   white-space: nowrap;
 }
 .legend button {
@@ -325,12 +330,12 @@ kbd {
   color: var(--subtle);
   text-decoration: line-through;
 }
-.legend button[aria-pressed="false"] i {
+.legend button[aria-pressed="false"] .entity-mark {
   opacity: 0.25;
 }
-.legend .dot {
-  width: 8px;
-  height: 8px;
+.legend .entity-mark {
+  width: 12px;
+  height: 12px;
 }
 .group-legend {
   height: 40px;
@@ -394,7 +399,7 @@ kbd {
     right: calc(var(--tool-height) + 7px);
     top: 0;
     width: 230px;
-    background: #171c24;
+    background: var(--raised);
   }
   .map-actions button {
     width: 32px;
@@ -413,9 +418,9 @@ kbd {
   .legend button {
     font-size: 10px;
   }
-  .legend .dot {
-    width: 6px;
-    height: 6px;
+  .legend .entity-mark {
+    width: 10px;
+    height: 10px;
   }
 }
 @media (max-width: 760px) {
@@ -427,6 +432,11 @@ kbd {
   }
   .graph-stage.wide-map {
     height: 100dvh;
+  }
+  /* Vertical swipes scroll the page on an embedded map. Expand it to
+     take over both pan axes. Two-finger graph zoom remains available. */
+  .graph-stage:not(.wide-map) .map {
+    touch-action: pan-y;
   }
   .segmented button,
   .control {

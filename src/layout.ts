@@ -111,15 +111,6 @@ export const groupCenters: Point[] = [
   { x: 174, y: 474 },
   { x: 501, y: 546 },
 ];
-export const groupColors = [
-  "#5fa7ff",
-  "#4edbb9",
-  "#ae8bfd",
-  "#fb784a",
-  "#f2c56b",
-  "#e783b3",
-  "#79c6f4",
-];
 
 export function pathBetween(edges: Edge[], start: string, end: string): Edge[] {
   const queue: [string, Edge[]][] = [[start, []]];

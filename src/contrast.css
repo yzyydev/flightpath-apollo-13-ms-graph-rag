@@ -1,0 +1,113 @@
+/* In Windows High Contrast, browsers can remap an SVG's text but leave
+   its strokes unchanged. Use the user's foreground and canvas together. */
+@media (forced-colors: active) {
+  :root {
+    --entity-fill: Canvas;
+  }
+  .launch-copy,
+  .craft-label {
+    background: Canvas;
+  }
+  @media (min-width: 981px) and (min-aspect-ratio: 9/10) {
+    .orbit-art img {
+      mask-image: radial-gradient(
+        ellipse 75% 59% at 92% 52%,
+        black 58%,
+        transparent 90%
+      );
+    }
+  }
+  .primary,
+  .launch-cta,
+  .sample-citation,
+  .craft-label,
+  .send,
+  .citation {
+    border: 1px solid ButtonText;
+  }
+  .bars i {
+    border: 1px solid CanvasText;
+    opacity: 0.4;
+  }
+  .bars i.filled {
+    border-color: CanvasText;
+    background: CanvasText;
+    opacity: 1;
+    forced-color-adjust: none;
+  }
+  [aria-current],
+  button[aria-pressed="true"] {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+  :is(button, input, textarea, select, a):focus-visible {
+    outline: 2px solid Highlight;
+  }
+  button .lucide,
+  a .lucide {
+    color: inherit !important;
+  }
+  /* Use the system range control in place of the custom event ticks. */
+  .time-scrub .slider .ticks,
+  .stars {
+    display: none;
+  }
+  .time-scrub .slider input {
+    opacity: 1;
+  }
+  .map,
+  .entity-mark,
+  .connection-figure svg,
+  .flight-diagram,
+  .chart svg,
+  .sample-row svg,
+  .pair-plot > svg {
+    forced-color-adjust: none;
+    color: CanvasText;
+  }
+  .connection-figure .context-links {
+    color: CanvasText;
+    opacity: 0.4;
+  }
+  .connection-figure text,
+  .map .graph-label {
+    fill: CanvasText;
+    stroke: Canvas;
+  }
+  .connection-figure .relation-labels text,
+  .flight-diagram text,
+  .map .cluster > :is(text, circle),
+  .map .source-dot circle:last-of-type {
+    fill: CanvasText;
+  }
+  .map .node-glyph,
+  .map .node-glyph svg {
+    color: CanvasText;
+  }
+  .map .node-glyph > circle,
+  .map .node-glyph svg,
+  .map .map-node:focus-visible > circle,
+  .map .edge-line,
+  .map .source-links path,
+  .map .cluster > path,
+  .map .cluster > circle:first-child,
+  .flight-diagram > path,
+  .chart svg path,
+  .sample-row svg path,
+  .pair-plot > svg path {
+    stroke: CanvasText;
+  }
+  .map .cluster > circle:not(:first-child),
+  .map .source-dot circle:last-of-type {
+    stroke: Canvas;
+  }
+  .map .source-dot text {
+    fill: Canvas;
+  }
+  .map .source-dot.matched circle:last-of-type {
+    fill: Highlight;
+  }
+  .map .source-dot.matched text {
+    fill: HighlightText;
+  }
+}

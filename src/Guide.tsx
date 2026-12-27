@@ -1,3 +1,4 @@
+import { EntityMark } from "./EntityMark";
 import { useState } from "react";
 import {
   ArrowDownToLine,
@@ -12,10 +13,10 @@ import {
   Network,
   Orbit,
   Quote,
+  RotateCcw,
   Sparkles,
 } from "lucide-react";
 import {
-  categories,
   github,
   microsoft,
   modeKeys,
@@ -77,7 +78,8 @@ const lessons: Record<Mode, { question: string; detail: string }> = {
 const ductTape = "How did duct tape save lives?";
 
 function Example({ step }: { step: number }) {
-  const { units, nodes, edges, graph, select, ask, compare } = useMission();
+  const { units, nodes, edges, graph, select, ask, compare, retryArchive } =
+    useMission();
   const group = graph.groups.find(
     (g) => !g.level && g.nodes.includes("mailbox"),
   )!;
@@ -93,7 +95,10 @@ function Example({ step }: { step: number }) {
         </div>
         <p>
           <Marked
-            s={units.A5934?.rows?.[0][2] ?? "Loading call…"}
+            s={
+              units.A5934?.rows?.[0][2] ??
+              (retryArchive ? "Call unavailable." : "Loading call…")
+            }
             term="gray tape"
           />
         </p>
@@ -108,10 +113,7 @@ function Example({ step }: { step: number }) {
           return (
             <button key={key} onClick={() => select({ kind: "edge", id: key })}>
               <span>
-                <i
-                  className="dot"
-                  style={{ background: categories[nodes[e.source].type].color }}
-                />
+                <EntityMark type={nodes[e.source].type} />
                 {nodes[e.source].name}
               </span>
               <small>
@@ -119,10 +121,7 @@ function Example({ step }: { step: number }) {
                 <ArrowRight size={14} />
               </small>
               <span>
-                <i
-                  className="dot"
-                  style={{ background: categories[node.type].color }}
-                />
+                <EntityMark type={node.type} />
                 {node.name}
               </span>
             </button>
@@ -141,10 +140,7 @@ function Example({ step }: { step: number }) {
         <div className="chips">
           {group.nodes.map((k) => (
             <button key={k} onClick={() => select({ kind: "node", id: k })}>
-              <i
-                className="dot"
-                style={{ background: categories[nodes[k].type].color }}
-              />
+              <EntityMark type={nodes[k].type} />
               {nodes[k].name}
             </button>
           ))}
@@ -177,7 +173,7 @@ function Example({ step }: { step: number }) {
   );
 }
 
-export function Guide() {
+export function Guide({ intro }: { intro: () => void }) {
   const { graph, ask, compare, go } = useMission();
   const [step, choose] = useState(0);
   const stats = [
@@ -207,6 +203,9 @@ export function Guide() {
               </div>
             ))}
           </div>
+          <button className="text-button replay-intro" onClick={intro}>
+            <RotateCcw size={15} /> Replay introduction
+          </button>
         </div>
         <section className="lesson">
           <h2>Follow a roll of tape</h2>
@@ -345,15 +344,15 @@ export function Guide() {
               <ChevronDown size={17} />
             </summary>
             <p>
-              The colored circles represent people, spacecraft, systems, events
-              and places. The largest icons mark landmarks. The small dots
-              attached by thin lines open cited sources. Each shared passage
-              appears once, near one of its entities. When an answer follows a
-              link, the bronze numbers match its citations. Use “Fit graph” to
-              see the whole network or “Focus selection” to zoom back in. The
-              layout is hand-positioned. A line represents a documented
-              relationship. A shortest path can run either way along a link and
-              does not prove causation.
+              Circles represent people, squares spacecraft, hexagons systems,
+              diamonds events and triangles places. The largest icons mark
+              landmarks. The small dots attached by thin lines open cited
+              sources. Each shared passage appears once, near one of its
+              entities. When an answer follows a link, the numbered markers
+              match its citations. Use “Fit graph” to see the whole network or
+              “Focus selection” to zoom back in. The layout is hand-positioned.
+              A line represents a documented relationship. A shortest path can
+              run either way along a link and does not prove causation.
             </p>
           </details>
           <details>
@@ -365,10 +364,11 @@ export function Guide() {
               The evidence comes from NASA’s air-to-ground transcript, a partial
               independent transcription of the flight director loop, and
               chapters 3–5 of the Review Board report. NASA supplied the
-              photographs. The lunar banner is an AI illustration. The flight
-              diagram shows an approximate route. The telemetry chart uses an
-              educational reconstruction. These visuals are excluded from
-              search. This project has no affiliation with NASA or Microsoft.
+              photographs. The lunar scene on the overview is an AI
+              illustration. The flight diagram shows an approximate route. The
+              telemetry chart uses an educational reconstruction. These visuals
+              are excluded from search. This project has no affiliation with
+              NASA or Microsoft.
             </p>
           </details>
           <details>

@@ -15,6 +15,14 @@ import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import type { ModelTrace } from "../src/ModelReplay";
 
+// These tests exercise the workspace from a returning visitor's perspective.
+// Cold visits, including arrivals via deep links, are covered in onboarding.spec.ts.
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() =>
+    localStorage.setItem("flightpath-introduction-v1", "seen"),
+  );
+});
+
 const graph: Graph = JSON.parse(readFileSync("public/graph.json", "utf8"));
 const archive: Passage[] = JSON.parse(
   readFileSync("public/archive.json", "utf8"),
@@ -130,10 +138,10 @@ test("all 4,225 path selections form valid shortest undirected paths", () => {
 
 test.describe("interactive explorer", () => {
   test.beforeEach(async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/#explorer");
     await expect(page.locator(".map-node")).toHaveCount(graph.nodes.length);
   });
-  test("landing page, keyboard traversal, legend, zoom, fit and search", async ({
+  test("Explorer, keyboard traversal, legend, zoom, fit and search", async ({
     page,
   }) => {
     await expect(page.locator(".edge")).toHaveCount(graph.edges.length);
@@ -201,6 +209,17 @@ test.describe("interactive explorer", () => {
     await page.keyboard.press("Escape");
     await ask(page, "How did the crew get home?");
     await expect(markers).toHaveCount(10);
+    // The pointer can land on an unrelated entity as the new answer is
+    // framed. Keep the route home highlighted even when exploring elsewhere.
+    const selected = page.locator('.map-node[opacity="1"] text');
+    const burn = page.locator('[data-node="burn"]');
+    await burn.locator(":scope > circle").hover();
+    await expect(burn.locator("text")).toHaveText("PC+2 burn");
+    await expect(selected).toHaveCount(7);
+    await expect(page.locator('[data-node="landing"]')).toHaveAttribute(
+      "opacity",
+      "1",
+    );
     for (const width of [1440, 390, 320]) {
       await page.setViewportSize({ width, height: 820 });
       await page.mouse.move(1, 1);
@@ -223,7 +242,7 @@ test.describe("interactive explorer", () => {
           ),
         )
         .toEqual([]);
-      await expect(page.locator('.map-node[opacity="1"] text')).toHaveCount(7);
+      await expect(selected).toHaveCount(7);
     }
     await button(page, "New question").click();
     await expect(markers).toHaveCount(0);
@@ -411,7 +430,7 @@ test("walkthrough connects a real graph edge to a passage", async ({
 
 test("core views pass automated accessibility checks", async ({ page }) => {
   test.setTimeout(120000);
-  await page.goto("/");
+  await page.goto("/#explorer");
   await expect(page.locator(".map-node")).toHaveCount(65);
   await audit(page);
   await button(page, tape).click();
@@ -437,7 +456,7 @@ test.describe("touchscreen", () => {
   test("phone layout exposes controls, communities, answers and sources", async ({
     page,
   }) => {
-    await page.goto("/");
+    await page.goto("/#explorer");
     await button(page, "Communities").tap();
     await expect(page.locator(".cluster")).toHaveCount(7);
     const overflow = async () =>
@@ -468,7 +487,7 @@ test.describe("touchscreen", () => {
 test("the inspector exports real retrieved IDs and navigates to their evidence", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/#explorer");
   await ask(page, tape);
   await button(page, "How this answer was found").click();
   await button(page, "Inspect search records").click();
@@ -638,7 +657,7 @@ test("Model audit checks a report against its source and follows evidence into l
 test("a missing radio quote can be checked in the complete transcript", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/#explorer");
   await ask(page, "Who said “let’s everybody keep cool”?");
   await page.locator(".answers .citation").click();
   await expect(page.locator(".reader mark")).toContainText(
@@ -1065,7 +1084,7 @@ test("Search replay reconstructs all four Local prompts byte for byte on a phone
 test("a scope limit explains a misleading match and opens the full archive on that term", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/#explorer");
   await ask(page, "How much did the mission cost?");
   const answer = page.locator(".answers");
   await expect(answer).toContainText("No supporting evidence");
@@ -1075,7 +1094,7 @@ test("a scope limit explains a misleading match and opens the full archive on th
   await button(page, "Search Sources for “cost”").click();
   await expect(page.getByLabel("Search passages")).toHaveValue("cost");
   await expect(page.locator(".result-table mark").first()).toHaveText(/cost/i);
-  await button(page, "Explorer").click();
+  await page.getByRole("link", { name: "Explorer", exact: true }).click();
   await ask(page, "Tell me about the crew");
   for (const name of ["Jim Lovell", "Jack Swigert", "Fred Haise"])
     await expect(answer).toContainText(name);
@@ -1084,4 +1103,85 @@ test("a scope limit explains a misleading match and opens the full archive on th
     .first()
     .click();
   await expect(page.locator(".reader")).toContainText("Lovell");
+});
+
+// The reviewed links stay anchored when labels have to move. These questions
+// leave very little room between selected entities, passage numbers and tools.
+test("answer labels stay clear of cited passages, selected entities and map controls", async ({
+  page,
+}) => {
+  test.setTimeout(100000);
+  await page.goto("/#explorer");
+  await page.mouse.move(1, 1);
+  await page.evaluate(() => document.fonts.ready);
+  for (const q of [
+    tape,
+    "How did the crew get home?",
+    "How did oxygen loss affect power?",
+    "What happened during launch?",
+  ]) {
+    await ask(page, q);
+    await expect(
+      page.locator(".source-dot[data-citation]").first(),
+    ).toBeVisible();
+    for (const [width, height] of [
+      [320, 568],
+      [360, 720],
+      [375, 667],
+      [390, 844],
+      [414, 896],
+      [844, 390],
+      [1920, 1080],
+    ]) {
+      await page.setViewportSize({ width, height });
+      // ResizeObserver measures the map and its controls before reframing.
+      await page.evaluate(async () => {
+        for (let i = 0; i < 4; i++) await new Promise(requestAnimationFrame);
+      });
+      const overlaps = await page.locator(".graph-stage").evaluate((stage) => {
+        const targets = Array.from(
+          stage.querySelectorAll('.map-node[opacity="1"]'),
+        );
+        const boxes = Array.from(
+          stage.querySelectorAll(
+            ".map-actions,.legend,.graph-tools,.source-dot[data-citation] circle:last-of-type",
+          ),
+        );
+        const area = stage.getBoundingClientRect();
+        const errors: string[] = [];
+        for (const node of targets) {
+          const label = node.querySelector("text")!;
+          const a = label.getBoundingClientRect();
+          if (
+            a.left < area.left - 1 ||
+            a.right > area.right + 1 ||
+            a.top < area.top ||
+            a.bottom > area.bottom
+          )
+            errors.push(label.textContent + " clipped");
+          for (const el of [
+            ...boxes,
+            ...targets
+              .filter((other) => other !== node)
+              .map((n) => n.querySelector(".node-glyph >:first-child")!),
+          ]) {
+            const b = el.getBoundingClientRect();
+            if (
+              Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 &&
+              Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1
+            )
+              errors.push(
+                label.textContent +
+                  " overlaps " +
+                  (el.closest("[data-node]")?.getAttribute("data-node") ??
+                    el.tagName),
+              );
+          }
+          boxes.push(label);
+        }
+        return errors;
+      });
+      expect(overlaps, q + " at " + width + " × " + height).toEqual([]);
+    }
+  }
 });

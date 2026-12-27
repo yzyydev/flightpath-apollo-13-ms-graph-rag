@@ -46,7 +46,7 @@ const options = ["oxygen", "below", "2 mm Hg", "carriages"];
 const problems = [options[0], options[3]];
 
 function FactCheck({ run }: { run: Generated }) {
-  const { units } = useMission();
+  const { units, retryArchive } = useMission();
   const [selected, update] = useState<string[]>([]);
   const [reveal, show] = useState(false);
   const report = run.reports.find((r) =>
@@ -112,7 +112,10 @@ function FactCheck({ run }: { run: Generated }) {
           <div className="micro">
             NASA Review Board <Citation uid="B7367" />
           </div>
-          <p>{source ?? "Loading the source…"}</p>
+          <p>
+            {source ??
+              (retryArchive ? "Source unavailable." : "Loading the source…")}
+          </p>
         </div>
       </div>
       {reveal ? (
@@ -151,7 +154,7 @@ function FactCheck({ run }: { run: Generated }) {
 }
 
 function Runs({ runs }: { runs: AuditData }) {
-  const { units, ask, openSource } = useMission();
+  const { units, ask, openSource, retryArchive } = useMission();
   const [uid, choose] = useState("A5995");
   const [raw, showRaw] = useState(false);
   const [kind, select] = useState<"query" | "lookup" | "live">("query");
@@ -311,7 +314,11 @@ function Runs({ runs }: { runs: AuditData }) {
                 <FileText size={14} />
                 {p?.section ?? "Air to ground"} <Citation uid={uid} />
               </div>
-              <p>{p?.text ?? p?.rows?.[0][2] ?? "Loading passage…"}</p>
+              <p>
+                {p?.text ??
+                  p?.rows?.[0][2] ??
+                  (retryArchive ? "Passage unavailable." : "Loading passage…")}
+              </p>
               {p?.rows && <small>First transmission · {p.rows[0][0]}</small>}
             </div>
             <div className="row diff-controls">

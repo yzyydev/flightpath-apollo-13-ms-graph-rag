@@ -1,10 +1,10 @@
+import { EntityMark } from "./EntityMark";
 import { useState } from "react";
 import {
   ArrowDownUp,
   ArrowRight,
   ArrowUpRight,
   ChevronRight,
-  CircleDot,
   Network,
   Route,
   Sparkles,
@@ -21,7 +21,7 @@ function EntityLink({ id }: { id: string }) {
       className="entity-link"
       onClick={() => select({ kind: "node", id })}
     >
-      <i className="dot" style={{ background: categories[node.type].color }} />
+      <EntityMark type={node.type} />
       {node.name}
       <ArrowUpRight size={14} />
     </button>
@@ -133,8 +133,8 @@ export function Inspector({
   return (
     <div className="rail-body detail-body node-info">
       {header}
-      <div className="eyebrow" style={{ color: cat.color }}>
-        <CircleDot size={15} />
+      <div className="eyebrow">
+        <EntityMark type={n.type} />
         {cat.name} · Entity
       </div>
       <h2>{n.name}</h2>
@@ -170,10 +170,7 @@ export function Inspector({
           return (
             <div key={e.id}>
               <button onClick={() => select({ kind: "edge", id: e.id })}>
-                <i
-                  className="dot"
-                  style={{ background: categories[next.type].color }}
-                />
+                <EntityMark type={next.type} />
                 <div>
                   <strong>{next.name}</strong>
                   <small>

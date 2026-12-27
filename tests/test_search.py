@@ -228,6 +228,8 @@ def test_reports_without_requested_words_are_insufficient(web):
     [
         ("What happened?", {"R68", "R67"}),
         ("Tell me about the crew", {"R1"}),
+        ("Who flew on Apollo 13?", {"R1"}),
+        ("Who flew?", {"R1"}),
         ("Did they make it?", {"R141"}),
         ("Compare the two spacecraft", {"R39", "R40", "R136"}),
         ("Compare the LM and CM", {"R39", "R40"}),

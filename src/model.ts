@@ -8,11 +8,11 @@ import {
 } from "lucide-react";
 
 export const categories = {
-  people: { name: "People", color: "#66acff" },
-  craft: { name: "Spacecraft", color: "#42d6b1" },
-  system: { name: "Systems", color: "#b48aff" },
-  event: { name: "Events", color: "#ff794a" },
-  place: { name: "Places", color: "#f6c463" },
+  people: { name: "People" },
+  craft: { name: "Spacecraft" },
+  system: { name: "Systems" },
+  event: { name: "Events" },
+  place: { name: "Places" },
 } as const;
 export type Category = keyof typeof categories;
 export const kinds = Object.keys(categories) as Category[];
@@ -208,6 +208,7 @@ export type Data = {
   edges: Record<string, Edge>;
   units: Record<string, Passage>;
   archive: Passage[];
+  retryArchive?: () => void;
   openSource: (ref: string, term?: string) => void;
   activeSource: string;
   markSource: (ref: string) => void;

@@ -271,7 +271,7 @@ export function RadioSearch({
   initialTime: number;
   close: () => void;
 }) {
-  const { archive, ask } = useMission();
+  const { archive, ask, retryArchive } = useMission();
   const [at, setAt] = useState(initialTime);
   const [channel, setChannel] = useState("both");
   const [text, search] = useState<string>(() => {
@@ -415,20 +415,22 @@ export function RadioSearch({
                 </small>
               </h3>
               <p className="note" role="status">
-                {!all.length
-                  ? "Loading transcript…"
-                  : known.length > 3
-                    ? "Showing the latest three matches."
-                    : gap > 0 && gap <= 90
-                      ? "The last two matches are " +
-                        gap +
-                        (gap === 1 ? " second" : " seconds") +
-                        " apart."
-                      : known.length
-                        ? "Matching lines, newest first."
-                        : next
-                          ? "No match by " + clock(at) + "."
-                          : "Try fewer words or both channels."}
+                {retryArchive
+                  ? "Transcript unavailable."
+                  : !all.length
+                    ? "Loading transcript…"
+                    : known.length > 3
+                      ? "Showing the latest three matches."
+                      : gap > 0 && gap <= 90
+                        ? "The last two matches are " +
+                          gap +
+                          (gap === 1 ? " second" : " seconds") +
+                          " apart."
+                        : known.length
+                          ? "Matching lines, newest first."
+                          : next
+                            ? "No match by " + clock(at) + "."
+                            : "Try fewer words or both channels."}
               </p>
               {newest.map((m) => (
                 <ShortCall key={m.key} call={m} term={term} />
@@ -438,11 +440,19 @@ export function RadioSearch({
               ) : (
                 <div className="radio-empty">
                   <Radio size={29} strokeWidth={1.4} />
-                  <p>
-                    {next
-                      ? "Choose Next mention to jump to the first matching call."
-                      : "No matching call so far."}
-                  </p>
+                  {retryArchive ? (
+                    <button className="button secondary" onClick={retryArchive}>
+                      Retry archive
+                    </button>
+                  ) : (
+                    <p>
+                      {!all.length
+                        ? "Fetching radio calls…"
+                        : next
+                          ? "Choose Next mention to jump to the first matching call."
+                          : "No matching call so far."}
+                    </p>
+                  )}
                 </div>
               )}
             </section>

@@ -2,22 +2,30 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta
-      name="viewport"
-      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
-    />
-    <meta name="theme-color" content="#090c12" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#000000" />
+    <meta name="color-scheme" content="dark" />
     <meta
       name="description"
       content="Follow the evidence behind the Apollo 13 rescue. Ask Microsoft GraphRAG, explore linked events and verify each answer against NASA's records."
     />
-    <title>Flightpath · Apollo 13 GraphRAG Explorer</title>
+    <title>Apollo 13 · Flightpath — Microsoft GraphRAG</title>
     <link rel="icon" type="image/svg+xml" href="/mark.svg" />
-    <link rel="preload" href="/lunar-orbit.webp" as="image" />
-    <link rel="preload" href="/graph.json" as="fetch" crossorigin />
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <noscript>
+        <h1>Apollo 13 · Flightpath</h1>
+        <p>
+          Enable JavaScript to explore Apollo 13 with Microsoft GraphRAG, or
+          <a
+            href="https://github.com/yzyydev/ms-graph-rag-demo/blob/main/docs/walkthrough.md"
+          >
+            read the illustrated walkthrough</a
+          >.
+        </p>
+      </noscript>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

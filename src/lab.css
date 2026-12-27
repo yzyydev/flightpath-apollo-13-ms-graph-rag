@@ -21,15 +21,15 @@
   align-items: center;
   gap: 10px;
   padding: 0 6px 0 14px;
-  background: #151921;
+  background: var(--raised);
   color: var(--muted);
   height: 42px;
   width: 300px;
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: 7px;
 }
 .phrase-finder:focus-within {
-  border-color: var(--orange);
+  border-color: var(--action);
 }
 .phrase-finder input {
   flex: auto;
@@ -50,7 +50,7 @@
   color: var(--ink);
   font-size: 13px;
   justify-content: space-between;
-  border-radius: 8px;
+  border-radius: 5px;
   overflow-wrap: anywhere;
 }
 .phrase-list p {
@@ -63,9 +63,9 @@
   background: var(--panel);
 }
 .lab-tools .chips button[aria-pressed="true"] {
-  border-color: #ae5d40;
-  background: var(--warm);
-  color: var(--orange-soft);
+  border-color: var(--control-line);
+  background: var(--selected);
+  color: var(--emphasis);
 }
 .lab-layout {
   display: grid;
@@ -91,8 +91,8 @@
   border-color: var(--line);
 }
 .lab-plot .control[aria-pressed="true"] {
-  color: var(--orange-soft);
-  border-color: #c2775d;
+  color: var(--emphasis);
+  border-color: #b9b9b9;
 }
 .lab-plot > p {
   font-size: 13px;
@@ -101,10 +101,10 @@
 }
 .scale-labels {
   justify-content: space-between;
-  color: var(--blue);
+  color: var(--ink);
 }
 .scale-labels > div:last-child {
-  color: var(--orange-soft);
+  color: var(--emphasis);
   text-align: right;
 }
 .scale-labels b {
@@ -144,15 +144,15 @@
 }
 .plot-origin.left {
   left: 7%;
-  color: var(--blue);
-  background: #192c49;
-  box-shadow: 0 0 25px #5faaff39;
+  color: var(--ink);
+  background: var(--border);
+  box-shadow: 0 0 25px #ababab39;
 }
 .plot-origin.right {
   left: 93%;
-  color: var(--orange);
-  background: #48291f;
-  box-shadow: 0 0 25px #ff895639;
+  color: var(--action);
+  background: var(--border);
+  box-shadow: 0 0 25px #ababab39;
 }
 .pair-plot button {
   display: grid;
@@ -166,26 +166,26 @@
   line-height: 1.2;
   font-size: 13px;
   color: var(--ink);
-  background: #191d25;
+  background: var(--raised);
   border: 1px solid var(--border);
-  border-radius: 9px;
+  border-radius: 6px;
   padding: 6px;
   overflow-wrap: anywhere;
 }
 .pair-plot button b {
   font: 500 12px var(--mono);
-  color: var(--blue);
+  color: var(--ink);
 }
 .pair-plot button b:last-child {
-  color: var(--orange-soft);
+  color: var(--emphasis);
 }
 .pair-plot button:hover {
-  border-color: #566070;
+  border-color: var(--control-line);
 }
 .pair-plot button[aria-pressed="true"] {
-  background: #2b3441;
+  background: var(--border);
   color: #fff;
-  border-color: #707c8f;
+  border-color: var(--subtle);
   box-shadow: var(--shadow);
 }
 .plot-footer {
@@ -204,7 +204,7 @@
   color: var(--subtle);
 }
 .pair-name .icon {
-  background: #202734;
+  background: var(--hover);
 }
 .pair-detail .tab-buttons button {
   flex: 1;
@@ -224,15 +224,15 @@
 .call-sample {
   margin-bottom: 13px;
   padding: 15px;
-  border: 1px solid #252b35;
-  border-radius: 10px;
-  background: #0e1118;
+  border: 1px solid var(--hover);
+  border-radius: 7px;
+  background: var(--panel);
   animation: open 0.18s;
   max-height: 258px;
   overflow: auto;
 }
 .call-sample .micro {
-  color: var(--blue);
+  color: var(--ink);
   letter-spacing: 0.03em;
 }
 .call-sample p {
@@ -277,7 +277,7 @@
 .lab-notes table {
   border-spacing: 0;
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: 7px;
   font-size: 13px;
   flex: none;
   width: 36%;
@@ -302,22 +302,12 @@
   font-family: var(--mono);
 }
 .lab-notes td:nth-child(2) {
-  color: var(--blue);
+  color: var(--ink);
 }
 .lab-notes td:last-child {
-  color: var(--orange-soft);
+  color: var(--emphasis);
 }
 @media (max-width: 1100px) {
-  .topbar {
-    gap: 25px;
-  }
-  .topbar nav {
-    gap: 16px;
-  }
-  .topbar nav button {
-    font-size: 13px;
-    gap: 6px;
-  }
   .lab-layout {
     grid-template-columns: 1.25fr 1fr;
     gap: 13px;
@@ -339,24 +329,6 @@
   .lab-notes th,
   .lab-notes td {
     padding: 9px 10px;
-  }
-}
-@media (min-width: 761px) and (max-width: 975px) {
-  .topbar nav button svg {
-    display: none;
-  }
-  .repo-link,
-  .header-divider {
-    display: none;
-  }
-  .topbar {
-    gap: 15px;
-  }
-  .topbar nav {
-    gap: 10px;
-  }
-  .topbar nav button {
-    font-size: 12px;
   }
 }
 @media (max-width: 930px) {
@@ -384,9 +356,6 @@
   }
 }
 @media (max-width: 760px) {
-  .topbar {
-    gap: 8px;
-  }
   .phrase-finder {
     width: 100%;
   }
@@ -453,14 +422,14 @@
   color: var(--subtle);
   width: 100%;
   padding: 0 6px 0 12px;
-  border-radius: 8px;
+  border-radius: 5px;
   border: 1px solid var(--border);
   height: 34px;
-  background: #0e1118;
+  background: var(--panel);
   margin-bottom: 16px;
 }
 .neighbor-field:focus-within {
-  border-color: var(--blue);
+  border-color: var(--ink);
 }
 .neighbor-field input {
   flex: 1;
@@ -499,15 +468,15 @@
   flex-wrap: wrap;
 }
 .lab-caption .tab-buttons {
-  background: #10141c;
-  border-color: #353b46;
+  background: var(--panel);
+  border-color: #353535;
 }
 .lab-caption .tab-buttons button {
   padding-inline: 16px;
   min-height: 34px;
 }
 .lab-caption button[aria-pressed="true"] svg {
-  color: var(--orange);
+  color: var(--action);
 }
 .model-audit section + section {
   margin-top: 42px;
@@ -529,11 +498,11 @@
 }
 .model-audit .fact-check {
   padding: 27px 30px;
-  background: linear-gradient(115deg, #161b25, #10141b 75%);
-  border-color: #333b48;
+  background: linear-gradient(115deg, var(--raised), var(--panel) 75%);
+  border-color: #353535;
 }
 .fact-check header .micro {
-  color: var(--mint);
+  color: var(--white);
   margin-bottom: 12px;
 }
 .fact-check header p,
@@ -553,10 +522,10 @@
   margin: 23px 0;
 }
 .fact-rows > div {
-  border: 1px solid #2a303c;
+  border: 1px solid var(--border);
   padding: 23px;
-  border-radius: 12px;
-  background: #0c1016;
+  border-radius: 9px;
+  background: var(--panel);
 }
 .fact-rows .micro {
   display: flex;
@@ -566,10 +535,10 @@
   margin-bottom: 12px;
 }
 .generated-quote .micro {
-  color: var(--orange-soft);
+  color: var(--emphasis);
 }
 .record-quote .micro {
-  color: var(--blue);
+  color: var(--ink);
 }
 .generated-quote p {
   font-size: clamp(16px, 1.3vw, 20px);
@@ -581,32 +550,32 @@
   line-height: 1.4;
   padding: 2px 6px;
   border-radius: 5px;
-  border: 1px dashed #717b8b;
-  background: #242a33;
+  border: 1px dashed var(--subtle);
+  background: var(--hover);
   color: #fff;
   display: inline;
   margin: 1px 0;
 }
 .generated-quote p button[aria-pressed="true"] {
-  border: 1px solid var(--orange);
-  background: #5b2b1d;
-  color: #fff5ee;
+  border: 1px solid var(--action);
+  background: var(--border);
+  color: var(--white);
 }
 .generated-quote p button:hover {
-  border-color: var(--orange-soft);
+  border-color: var(--emphasis);
 }
 .generated-quote p button:disabled {
   opacity: 1;
   cursor: default;
 }
 .generated-quote p button.wrong-word {
-  border: 1px solid var(--orange);
-  background: #5b2b1d;
+  border: 1px solid var(--action);
+  background: var(--border);
   text-decoration: line-through;
 }
 .generated-quote p button.right-word {
-  border: 1px solid var(--mint);
-  background: #0e3930;
+  border: 1px solid var(--white);
+  background: var(--border);
 }
 .record-quote p {
   font-size: 15px;
@@ -634,7 +603,7 @@
   max-width: 93ch;
 }
 .audit-feedback strong {
-  color: var(--mint);
+  color: var(--white);
 }
 .audit-feedback .button,
 .audit-insight .button {
@@ -649,8 +618,8 @@
   font-size: 20px;
 }
 .run-cards .lookup-answer mark {
-  color: #b6fff1;
-  background: #18433e;
+  color: #fff;
+  background: var(--line);
 }
 .audit-recipe .run-refs {
   margin-top: 8px;
@@ -667,7 +636,7 @@
   flex: 1;
 }
 .run-cards article .unverified {
-  color: var(--orange-soft);
+  color: var(--emphasis);
 }
 .run-refs,
 .run-metrics {
@@ -702,13 +671,13 @@
 }
 .audit-insight {
   margin-top: 16px;
-  border: 1px solid #283f3a;
-  border-radius: 14px;
-  background: #0e1a1b;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--raised);
   padding: 22px 24px;
 }
 .audit-insight h3 {
-  color: var(--mint);
+  color: var(--white);
 }
 .model-records .chips {
   margin: 22px 0 14px;
@@ -717,14 +686,14 @@
   font-family: var(--mono);
 }
 .model-records .chips button[aria-pressed="true"] {
-  background: #1b324c;
-  border-color: #5097e4;
-  color: #dfefff;
+  background: var(--border);
+  border-color: #b9b9b9;
+  color: var(--emphasis);
 }
 .diff-source {
   padding: 22px 25px;
   border-bottom: 1px solid var(--border);
-  background: #111926;
+  background: var(--raised);
   border-radius: 15px 15px 0 0;
 }
 .diff-source p {
@@ -736,7 +705,7 @@
   align-items: center;
   flex-wrap: wrap;
   gap: 9px;
-  color: var(--blue);
+  color: var(--ink);
 }
 .diff-controls {
   padding: 18px 25px;
@@ -769,7 +738,7 @@
   font-size: 12.5px;
 }
 .context-status.included {
-  color: var(--mint);
+  color: var(--white);
 }
 .proposal,
 .diff-grid .no-links {
@@ -781,7 +750,7 @@
 .proposal > div {
   font: 500 12.5px/1.6 var(--mono);
   letter-spacing: 0.01em;
-  color: var(--blue);
+  color: var(--ink);
 }
 .proposal > div svg {
   margin: 0 8px;
@@ -832,7 +801,7 @@
   columns: 2;
   list-style-type: decimal-leading-zero;
   overflow-wrap: anywhere;
-  color: var(--blue);
+  color: var(--ink);
   font: 500 13px/1.95 var(--mono);
 }
 .audit-recipe .event-actions {
@@ -918,9 +887,9 @@
 .study-form select {
   display: block;
   line-height: 1;
-  background: #0c0f15;
+  background: var(--panel);
   width: 100%;
-  border-radius: 9px;
+  border-radius: 6px;
   border: 1px solid var(--line);
   padding: 0 12px;
   font-size: 14px;
@@ -939,7 +908,7 @@
   min-height: 42px;
 }
 .study-form textarea:focus {
-  border-color: var(--orange-soft);
+  border-color: var(--emphasis);
 }
 .model-audit .study-form p,
 .study-caption {
@@ -969,7 +938,7 @@
   cursor: pointer;
 }
 .model-audit .new-settings {
-  color: var(--orange-soft);
+  color: var(--emphasis);
   margin-bottom: 12px;
   font-size: 13px;
 }
@@ -982,7 +951,7 @@
   gap: 8px;
 }
 .live-results .micro svg {
-  color: var(--blue);
+  color: var(--ink);
 }
 .retrieved-entities {
   display: flex;
@@ -993,8 +962,8 @@
 }
 .retrieved-entities span {
   font: 500 11.5px/1.5 var(--mono);
-  color: #c0dcff;
-  background: #172639;
+  color: var(--emphasis);
+  background: var(--soft);
   border-radius: 6px;
   padding: 4px 8px;
   overflow-wrap: anywhere;
@@ -1012,7 +981,7 @@
   font-size: 12px;
 }
 .audit-insight a {
-  color: var(--mint);
+  color: var(--white);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
@@ -1046,10 +1015,10 @@
 }
 .study-context pre {
   padding: 18px;
-  background: #090c12;
+  background: var(--bg);
   border: 1px solid var(--border);
-  border-radius: 9px;
-  color: #ccdcf3;
+  border-radius: 6px;
+  color: var(--emphasis);
   font: 500 12px/1.7 var(--mono);
   margin: 20px 0 0;
   white-space: pre-wrap;

@@ -24,7 +24,7 @@
   margin: 15px 0;
 }
 .radio-tags button {
-  border-radius: 20px;
+  border-radius: 10px;
   padding: 6px 12px;
   font-size: 12px;
   color: var(--ink);
@@ -34,9 +34,9 @@
 }
 .radio-tags button[aria-pressed="true"],
 .radio-tags button:hover {
-  border-color: #90523a;
-  color: var(--orange-soft);
-  background: var(--warm);
+  border-color: #5d5d5d;
+  color: var(--emphasis);
+  background: var(--selected);
 }
 .radio-tools,
 .radio-field,
@@ -54,9 +54,9 @@
 .radio-tools select {
   min-height: 40px;
   border: 1px solid var(--line);
-  border-radius: 9px;
+  border-radius: 6px;
   padding: 4px 8px 4px 13px;
-  background: #0b0f16;
+  background: var(--bg);
 }
 .radio-field {
   flex: 1;
@@ -76,14 +76,14 @@
 .radio-field:focus-within,
 .radio-tools select:focus-visible,
 .radio-slider input:focus-visible {
-  outline: 2px solid var(--orange-soft);
+  outline: 2px solid var(--emphasis);
   outline-offset: 2px;
 }
 .radio-clock {
   padding: 11px 17px 13px;
-  background: linear-gradient(100deg, #191f2a, #11161e);
+  background: linear-gradient(100deg, var(--soft), var(--panel));
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: 9px;
   margin: 16px 0 11px;
   gap: 19px;
 }
@@ -95,17 +95,17 @@
 .radio-clock label input {
   display: block;
   width: 9.3ch;
-  border-bottom: 1px dashed #714633;
+  border-bottom: 1px dashed #4d4d4d;
   font: 500 24px/1.26 var(--mono);
-  color: var(--orange-soft);
+  color: var(--emphasis);
 }
 .radio-clock label input:focus {
-  outline: 2px solid var(--orange-soft);
+  outline: 2px solid var(--emphasis);
   outline-offset: 3px;
 }
 .radio-search #stamp-hint {
   font-size: 13px;
-  color: var(--orange-soft);
+  color: var(--emphasis);
   margin-bottom: 12px;
 }
 .radio-clock .text-button {
@@ -120,7 +120,7 @@
 .radio-slider input {
   flex: 1;
   margin: 0;
-  accent-color: var(--orange);
+  accent-color: var(--action);
   cursor: pointer;
   height: 32px;
 }
@@ -165,17 +165,17 @@
 }
 .radio-call,
 .radio-hit {
-  background: #151922;
+  background: var(--raised);
   border: 1px solid var(--border);
-  border-radius: 11px;
+  border-radius: 8px;
   margin-bottom: 8px;
 }
 .radio-call {
   padding: 13px 15px;
 }
 .radio-call:first-of-type {
-  background: #151e29;
-  border-color: #2a4564;
+  background: var(--raised);
+  border-color: var(--line);
 }
 .call-info {
   flex-wrap: wrap;
@@ -199,7 +199,7 @@
   font-size: 13.5px;
   line-height: 1.55;
   margin-top: 9px;
-  color: #e7eaf0;
+  color: var(--emphasis);
 }
 .radio-hit summary {
   cursor: pointer;
@@ -215,7 +215,7 @@
 }
 .radio-score {
   font: 500 12px var(--mono);
-  color: var(--mint);
+  color: var(--white);
 }
 .radio-preview {
   margin-top: 7px;
@@ -251,16 +251,16 @@
   font-size: 11.5px;
 }
 .radio-empty {
-  background: linear-gradient(160deg, #171d28, #10151c);
+  background: linear-gradient(160deg, var(--raised), var(--panel));
   border: 1px dashed var(--line);
-  border-radius: 12px;
+  border-radius: 9px;
   padding: 42px 12px;
   display: grid;
   gap: 12px;
   justify-items: center;
 }
 .radio-empty svg {
-  color: var(--orange-soft);
+  color: var(--emphasis);
 }
 .radio-empty p {
   max-width: 27ch;

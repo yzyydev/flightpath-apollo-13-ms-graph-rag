@@ -8,6 +8,7 @@ RUN --mount=type=secret,id=ca-bundle \
 COPY index.html tsconfig.json vite.config.ts ./
 COPY src/ src/
 COPY public/ public/
+COPY docs/flightpath.mp4 docs/flightpath.vtt docs/
 RUN npm run build
 
 FROM python:3.12-slim-bookworm AS dependencies

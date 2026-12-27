@@ -313,6 +313,11 @@ class Archive:
                 or "what did" in text
             ):
                 continue
+            if title == "Personnel" and not literal & {"lovell", "swigert", "haise"}:
+                # The lead finding names all three roles. Without this preference
+                # the word "flew" can favor a single pilot from the same passage
+                # and the duplicate-source filter then drops the full roster.
+                boosts[links[0]] += 0.45
             if title in {"Filter design", "Adapter supplies"} and not words.intersection(
                 {"filter", "filters", "mailbox", "adapter", "co2", "canisters", "tape", "scrubber"}
             ):

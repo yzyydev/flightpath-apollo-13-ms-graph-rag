@@ -1,21 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import {
-  ArrowUpRight,
-  BookOpen,
-  CalendarClock,
-  FlaskConical,
-  Library,
-  Network,
-  Play,
-  X,
-  Menu,
-  ArrowRight,
-  ChevronLeft,
-} from "lucide-react";
+import { X, ArrowRight, ChevronLeft, Network, BookOpen } from "lucide-react";
 import {
   Mission,
   fetchJSON,
-  github,
   indexBy,
   modeKeys,
   query,
@@ -27,6 +14,7 @@ import {
   type Passage,
   type View,
 } from "./model";
+import { Header } from "./Navigation";
 import { GraphMap } from "./GraphMap";
 import { pathBetween, through } from "./layout";
 import { Ask } from "./Ask";
@@ -37,14 +25,12 @@ import { Timeline } from "./Timeline";
 import { ArchivePage } from "./ArchivePage";
 import { IndexLab } from "./IndexLab";
 import { Guide } from "./Guide";
+import "./graph.css";
+import "./pages.css";
+import "./radio.css";
+import "./lab.css";
+import "./replay.css";
 
-const destinations = [
-  { id: "explorer", icon: Network, label: "Explorer" },
-  { id: "timeline", icon: CalendarClock, label: "Timeline" },
-  { id: "archive", icon: Library, label: "Sources" },
-  { id: "lab", icon: FlaskConical, label: "Index lab" },
-  { id: "guide", icon: BookOpen, label: "How it works" },
-] as const;
 const historyKey = "flightpath-history-v1";
 function loadHistory(): Investigation[] {
   try {
@@ -59,103 +45,15 @@ function loadHistory(): Investigation[] {
     return [];
   }
 }
-function currentView() {
-  return (
-    destinations.find((p) => p.id === window.location.hash.slice(1))?.id ??
-    "explorer"
-  );
-}
-
-function Header({
-  view,
-  go,
-  tour,
-}: {
-  view: View;
-  go: (view: View) => void;
-  tour: () => void;
-}) {
-  const [open, menu] = useState(false);
-  return (
-    <header className="topbar">
-      <button
-        className="brand"
-        onClick={() => {
-          go("explorer");
-          menu(false);
-        }}
-        aria-label="Flightpath home"
-      >
-        <img src="/mark.svg" width="38" height="38" alt="" />
-        Flightpath
-      </button>
-      <nav aria-label="Main" className={open ? "nav-open" : ""}>
-        {destinations.map(({ icon: Icon, label, id }) => (
-          <button
-            key={id}
-            onClick={() => {
-              go(id);
-              menu(false);
-            }}
-            aria-current={view === id ? "page" : undefined}
-          >
-            <Icon size={16} />
-            {label}
-          </button>
-        ))}
-      </nav>
-      <div className="header-end">
-        <a
-          className="repo-link"
-          href={github}
-          target="_blank"
-          rel="noreferrer"
-          aria-label="View source on GitHub"
-        >
-          <svg
-            viewBox="0 0 16 16"
-            height="19"
-            width="19"
-            fill="currentColor"
-            aria-hidden="true"
-          >
-            <path d="M8 0a8 8 0 0 0-2.53 15.59c.4.07.55-.17.55-.38v-1.49c-2.23.49-2.7-1.07-2.7-1.07-.36-.93-.89-1.17-.89-1.17-.73-.5.06-.49.06-.49.8.06 1.22.83 1.22.83.71 1.22 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.88.31-1.59.82-2.15-.08-.2-.35-1.02.08-2.12 0 0 .67-.21 2.2.82A7.6 7.6 0 0 1 8 3.74c.68 0 1.35.09 1.99.27 1.53-1.04 2.2-.82 2.2-.82.43 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.32c0 .21.15.46.55.38A8 8 0 0 0 8 0Z" />
-          </svg>
-          <ArrowUpRight size={13} />
-        </a>
-        <div className="header-divider" />
-        <button
-          className="tour-button"
-          onClick={() => {
-            menu(false);
-            tour();
-          }}
-        >
-          <Play size={14} fill="currentColor" />
-          Guided tour
-        </button>
-        <button
-          className="menu-toggle icon"
-          aria-label="Menu"
-          aria-expanded={open}
-          onClick={() => menu(!open)}
-        >
-          {open ? <X /> : <Menu />}
-        </button>
-      </div>
-    </header>
-  );
-}
-
 const stops = [
   [
     "Welcome to Flightpath",
-    "Start with a question about Apollo 13. GraphRAG can connect things the crew said in flight with findings NASA published later.",
+    "Start with “How did duct tape save lives?” We’ll use Local search to follow the tape from a radio call to NASA’s accident report.",
     "Ask a question",
   ],
   [
     "Trace a rescue",
-    "The highlighted links explain the improvised carbon dioxide filter. Each numbered citation opens a source passage.",
+    "The bright lines connect the tape to the filter adapter. The numbers on the graph match citations in the answer.",
     "Inspect a link",
   ],
   [
@@ -165,20 +63,74 @@ const stops = [
   ],
   [
     "Compare records",
-    "The Review Board records the effect at hour 93. The crew’s radio transcript gives the instructions for that same workaround nearly three hours earlier.",
+    "The report puts the repair at hour 93. Jack Swigert repeated the instructions at 90:38:31. The two records tell different parts of the story.",
     "View communities",
   ],
   [
     "From details to themes",
-    "Microsoft GraphRAG groups connected entities into communities. The report here collects the links behind one theme. Try Global search for a wider view.",
+    "A community groups closely linked people and events. This one connects a crew change to the filter repair. Try Global search to compare themes.",
     "Start exploring",
   ],
 ];
-export default function App({ graph }: { graph: Graph }) {
+
+/** When the map and its evidence stack, keep both within one tap. */
+function PanelLinks({ label }: { label: string }) {
+  const [mapVisible, mark] = useState(true);
+  const bar = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const graph = bar.current?.parentElement?.querySelector(".graph-stage");
+    if (!graph) return;
+    const visibility = new IntersectionObserver(
+      ([entry]) => mark(entry.intersectionRatio >= 0.38),
+      { threshold: 0.38 },
+    );
+    visibility.observe(graph);
+    return () => visibility.disconnect();
+  }, []);
+  function jump(map: boolean) {
+    const pane = bar.current?.parentElement?.querySelector<HTMLElement>(
+      map ? ".graph-stage" : ".rail",
+    );
+    if (!pane) return;
+    pane.scrollIntoView({ block: "start" });
+    pane.tabIndex = -1;
+    pane.focus({ preventScroll: true });
+  }
+  return (
+    <nav className="panel-links" ref={bar} aria-label="Explorer panels">
+      <button
+        aria-current={mapVisible ? "location" : undefined}
+        onClick={() => jump(true)}
+      >
+        <Network size={15} />
+        View graph
+      </button>
+      <button
+        aria-current={!mapVisible ? "location" : undefined}
+        onClick={() => jump(false)}
+      >
+        <BookOpen size={15} />
+        {label}
+      </button>
+    </nav>
+  );
+}
+
+export default function App({
+  graph,
+  view,
+  navigate,
+  guided,
+}: {
+  graph: Graph;
+  view: View | null;
+  navigate: (view: View | "home" | "intro", startTour?: boolean) => void;
+  guided: boolean;
+}) {
   const [archive, load] = useState<Passage[]>([]);
   const [archiveTerm, setArchiveTerm] = useState("");
   const [missing, fail] = useState(false);
-  const [view, setView] = useState<View>(currentView);
+  const [attempt, retry] = useState(0);
   const [focus, setFocus] = useState<Focus>(null);
   const [stack, setStack] = useState<NonNullable<Focus>[]>([]);
   const [answer, setAnswer] = useState<Answer | null>(null);
@@ -199,6 +151,7 @@ export default function App({ graph }: { graph: Graph }) {
   }
   const [comparison, compare] = useState("");
   const [tour, step] = useState(-1);
+  const tip = useRef<HTMLDivElement>(null);
   const [paths, setPaths] = useState(false);
   const [visit, resetMap] = useState(0);
   const [pair, pick] = useState(["tank2", "entry"]);
@@ -218,21 +171,34 @@ export default function App({ graph }: { graph: Graph }) {
     fetchJSON<{ languageModel: string | null }>("/api/health")
       .then((health) => setModel(health.languageModel))
       .catch(() => setModel(null));
-    fetchJSON<Passage[]>("/archive.json")
-      .then(load)
-      .catch(() => fail(true));
-    const update = () => {
-      setView(currentView());
-      step(-1);
-      openSource("");
-      compare("");
-    };
-    window.addEventListener("hashchange", update);
-    return () => {
-      window.removeEventListener("hashchange", update);
-      request.current?.abort();
-    };
+    return () => request.current?.abort();
   }, []);
+  // Keep the answer, open passage and tour step intact on a network retry.
+  useEffect(() => {
+    const request = new AbortController();
+    fetchJSON<Passage[]>("/archive.json", {
+      signal: request.signal,
+      cache: attempt ? "reload" : "default",
+    })
+      .then((data) => {
+        if (request.signal.aborted) return;
+        if (!Array.isArray(data) || data.length !== graph.units) fail(true);
+        else load(data);
+      })
+      .catch(() => {
+        if (!request.signal.aborted) fail(true);
+      });
+    return () => request.abort();
+  }, [attempt, graph.units]);
+  function retryArchive() {
+    fail(false);
+    retry((n) => n + 1);
+  }
+  useEffect(() => {
+    openSource("");
+    compare("");
+    if (view !== "explorer") step(-1);
+  }, [view]);
   useEffect(() => {
     try {
       localStorage.setItem(historyKey, JSON.stringify(history));
@@ -271,8 +237,7 @@ export default function App({ graph }: { graph: Graph }) {
   }
   function route(v: View) {
     if (v !== view) {
-      window.history.pushState(null, "", "#" + v);
-      setView(v);
+      navigate(v);
     }
     openSource("");
     compare("");
@@ -287,6 +252,7 @@ export default function App({ graph }: { graph: Graph }) {
     step(-1);
   }
   function select(f: Focus) {
+    step(-1);
     route("explorer");
     if (f && focus && f.id === focus.id && focus.kind === f.kind) return;
     if (f && focus) setStack((p) => [...p.slice(-9), focus]);
@@ -298,6 +264,7 @@ export default function App({ graph }: { graph: Graph }) {
     setStack(stack.slice(0, -1));
   }
   function togglePath(key?: string) {
+    step(-1);
     const opening = !!key || !paths;
     clear();
     setPaths(opening);
@@ -310,9 +277,10 @@ export default function App({ graph }: { graph: Graph }) {
       setSelecting(selecting === "start" ? "end" : "start");
     } else select({ kind: "node", id });
   }
-  async function ask(raw: string, method: Mode = mode) {
+  async function ask(raw: string, method: Mode = mode, touring = false) {
     const q = raw.trim();
     if (!q) return;
+    if (!touring) step(-1);
     const controller = new AbortController();
     clear();
     request.current = controller;
@@ -347,7 +315,7 @@ export default function App({ graph }: { graph: Graph }) {
       clear();
       resetMap((v) => v + 1);
     }
-    if (n === 1) void ask("How did duct tape save lives?", "local");
+    if (n === 1) void ask("How did duct tape save lives?", "local", true);
     if (n === 2) {
       setStack([]);
       setFocus({ kind: "edge", id: "R115" });
@@ -361,6 +329,39 @@ export default function App({ graph }: { graph: Graph }) {
       });
     }
   }
+  useEffect(() => {
+    if (guided && view === "explorer") tourTo(0);
+  }, [guided, view]);
+  function endTour() {
+    step(-1);
+    document
+      .querySelector<HTMLElement>(".tour-button")
+      ?.focus({ preventScroll: true });
+  }
+  useEffect(() => {
+    if (tour < 0 || reader || view !== "explorer" || !tip.current) return;
+    const frame = requestAnimationFrame(() => {
+      rail.current?.scrollTo(0, 0);
+      if (window.innerWidth <= 760)
+        rail.current?.scrollIntoView({ block: "start" });
+      tip.current?.focus({ preventScroll: true });
+    });
+    function escape(event: KeyboardEvent) {
+      if (
+        event.key !== "Escape" ||
+        document.querySelector("dialog[open],.popover,.wide-map")
+      )
+        return;
+      event.stopPropagation();
+      endTour();
+    }
+    document.addEventListener("keydown", escape, true);
+    return () => {
+      cancelAnimationFrame(frame);
+      document.removeEventListener("keydown", escape, true);
+    };
+  }, [tour, reader, view]);
+  if (!view) return null;
   const activeTour = tour >= 0 && stops[tour];
   return (
     <Mission.Provider
@@ -370,6 +371,7 @@ export default function App({ graph }: { graph: Graph }) {
         edges,
         units,
         archive,
+        retryArchive: missing ? retryArchive : undefined,
         openSource,
         activeSource,
         markSource,
@@ -380,16 +382,95 @@ export default function App({ graph }: { graph: Graph }) {
         compare,
       }}
     >
-      <Header view={view} go={go} tour={() => tourTo(0)} />
+      <Header
+        view={view}
+        go={(target) => (target === "home" ? navigate(target) : go(target))}
+        tour={() =>
+          view === "explorer" ? tourTo(0) : navigate("explorer", true)
+        }
+      />
       {missing && (
         <div className="service-error" role="alert">
           Source archive unavailable.{" "}
-          <button onClick={() => window.location.reload()}>Reload</button>
+          <button onClick={retryArchive}>Retry archive</button>
         </div>
       )}
       {view === "explorer" ? (
-        <main className="workspace" ref={main}>
+        <main
+          className="workspace"
+          ref={main}
+          data-tour-step={tour >= 0 ? tour + 1 : undefined}
+        >
+          {(focus || question || paths || activeTour) && (
+            <PanelLinks
+              label={
+                focus
+                  ? "View details"
+                  : question
+                    ? "View answer"
+                    : paths
+                      ? "View path"
+                      : "View tour"
+              }
+            />
+          )}
           <aside className="rail" ref={rail} aria-label="Mission explorer">
+            {activeTour && !reader && (
+              <div
+                ref={tip}
+                tabIndex={-1}
+                className="tour-tip"
+                role="region"
+                aria-label="Guided tour"
+                aria-describedby="tour-instruction"
+              >
+                <div className="row">
+                  <span className="micro">
+                    Guided tour · {tour + 1} / {stops.length}
+                  </span>
+                  <button
+                    className="icon"
+                    aria-label="End tour"
+                    onClick={endTour}
+                  >
+                    <X size={16} />
+                  </button>
+                </div>
+                <h2>{activeTour[0]}</h2>
+                <p id="tour-instruction">
+                  {tour === 1 && error
+                    ? "Live search is unavailable. You can still inspect the reviewed connection and read the report."
+                    : activeTour[1]}
+                </p>
+                <div className="row">
+                  <button
+                    className="back-button"
+                    onClick={() => (tour === 0 ? endTour() : tourTo(tour - 1))}
+                  >
+                    {tour > 0 ? (
+                      <>
+                        <ChevronLeft size={14} /> Back
+                      </>
+                    ) : (
+                      "Skip tour"
+                    )}
+                  </button>
+                  <button
+                    className="button primary"
+                    disabled={pending}
+                    onClick={() => {
+                      if (tour === 4) {
+                        tourTo(-1);
+                        endTour();
+                      } else tourTo(tour + 1);
+                    }}
+                  >
+                    {activeTour[2]}
+                    <ArrowRight size={15} />
+                  </button>
+                </div>
+              </div>
+            )}
             {(focus || question || paths) && (
               <h1 className="sr-only">Apollo 13 mission explorer</h1>
             )}
@@ -425,7 +506,10 @@ export default function App({ graph }: { graph: Graph }) {
                   history,
                   pending,
                   error,
-                  clear,
+                  clear: () => {
+                    step(-1);
+                    clear();
+                  },
                 }}
                 clearHistory={() => save([])}
               />
@@ -449,7 +533,7 @@ export default function App({ graph }: { graph: Graph }) {
       ) : view === "lab" ? (
         <IndexLab />
       ) : (
-        <Guide />
+        <Guide intro={() => navigate("intro")} />
       )}
       {comparison && (
         <Compare question={comparison} close={() => compare("")} />
@@ -461,43 +545,6 @@ export default function App({ graph }: { graph: Graph }) {
           change={setReader}
           close={() => openSource("")}
         />
-      )}
-      {activeTour && !reader && (
-        <div className="tour-tip" role="region" aria-label="Guided tour">
-          <div className="row">
-            <span className="micro">
-              Guided tour · {tour + 1} / {stops.length}
-            </span>
-            <button
-              className="icon"
-              aria-label="End tour"
-              onClick={() => step(-1)}
-            >
-              <X size={16} />
-            </button>
-          </div>
-          <h3>{activeTour[0]}</h3>
-          <p>{activeTour[1]}</p>
-          <div className="row">
-            <button className="back-button" onClick={() => tourTo(tour - 1)}>
-              {tour > 0 ? (
-                <>
-                  <ChevronLeft size={14} /> Back
-                </>
-              ) : (
-                "Skip tour"
-              )}
-            </button>
-            <button
-              className="button primary"
-              disabled={pending}
-              onClick={() => tourTo(tour === 4 ? -1 : tour + 1)}
-            >
-              {activeTour[2]}
-              <ArrowRight size={15} />
-            </button>
-          </div>
-        </div>
       )}
     </Mission.Provider>
   );

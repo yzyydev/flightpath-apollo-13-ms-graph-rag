@@ -1,9 +1,10 @@
+import { EntityMark, EntityShape } from "./EntityMark";
 import {
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
-  type CSSProperties,
   type PointerEvent,
   type WheelEvent,
 } from "react";
@@ -53,7 +54,6 @@ import {
   groupCenters,
   framePoints,
   home,
-  groupColors,
   lineBetween,
   positions,
   positionCitations,
@@ -72,6 +72,13 @@ type Props = {
   pathEdges: string[];
   chooseNode: (id: string) => void;
 };
+type Area = Point & { w: number; h: number };
+function overlaps(a: Area, b: Area) {
+  return (
+    Math.abs(a.x - b.x) < (a.w + b.w) / 2 &&
+    Math.abs(a.y - b.y) < (a.h + b.h) / 2
+  );
+}
 const portraits: Record<string, [number, number, number]> = {
   lovell: [601, 389, 267],
   haise: [284, 365, 286],
@@ -111,40 +118,24 @@ function clamp(n: number, min: number, max: number) {
   return Math.min(max, Math.max(min, n));
 }
 
-function DotIcon({ node, r, color }: { node: Node; r: number; color: string }) {
+function DotIcon({ node, r }: { node: Node; r: number }) {
   const Icon = symbols[node.id] ?? CircleDot;
   const portrait = portraits[node.id];
   const badge = node.id === "apollo";
-  const big = r >= 14 || positions[node.id][2] >= 15;
-  const sw = big ? 1.8 : 1.15;
+  const large = positions[node.id][2] >= 15;
+  const iconSize =
+    r * (node.type === "place" ? 0.85 : node.type === "event" ? 0.94 : 1.07);
   return (
     <>
-      <circle
-        r={r + Math.max(3, r * 0.2)}
-        fill={color}
-        opacity={big ? ".09" : ".12"}
-        stroke={big ? color : "none"}
-        strokeWidth=".6"
-      />
-      {big && (
-        <circle
-          r={r + 3}
-          fill="#090d13"
-          stroke={color}
-          strokeOpacity=".27"
-          strokeWidth=".65"
-        />
+      {badge ? (
+        <circle r={r} fill="#090909" stroke="white" strokeWidth={1.5} />
+      ) : (
+        <EntityShape type={node.type} r={r} large={large} />
       )}
-      <circle
-        r={r}
-        fill={big ? "#0e141e" : color}
-        stroke={big ? color : "rgba(255,255,255,.44)"}
-        strokeWidth={sw}
-      />
-      {big && <circle r={r - 0.6} fill={color} fillOpacity=".2" />}
       {badge ? (
         <image
           href="/photos/patch.png"
+          filter="url(#monochrome)"
           x={-r * 1.085}
           y={-r * 1.085}
           width={r * 2.17}
@@ -155,35 +146,36 @@ function DotIcon({ node, r, color }: { node: Node; r: number; color: string }) {
         <g clipPath={"url(#clip-" + node.id + ")"}>
           <image
             href="/photos/crew.jpg"
+            filter="url(#monochrome)"
             x={(-portrait[0] * 2 * r) / portrait[2]}
             y={(-portrait[1] * 2 * r) / portrait[2]}
             width={(2000 * r) / portrait[2]}
             height={(2000 * r) / portrait[2]}
           />
         </g>
-      ) : big ? (
+      ) : large ? (
         <Icon
-          x={-r * 0.56}
-          y={-r * 0.56}
-          size={r * 1.12}
-          color={color}
+          x={-iconSize / 2}
+          y={-iconSize / 2 + (node.type === "place" ? r * 0.18 : 0)}
+          size={iconSize}
+          color="#fff"
           strokeWidth={1.85}
-          fill={node.id === "moon" ? color : "none"}
+          fill={node.id === "moon" ? "currentColor" : "none"}
         />
       ) : null}
       {badge && (
         <>
           <circle
-            r={r + 11}
+            r={r + 7}
             fill="none"
-            stroke={color}
+            stroke="white"
             strokeOpacity=".47"
             strokeWidth="1.1"
           />
           <circle
-            r={r + 17}
+            r={r + 13}
             fill="none"
-            stroke={color}
+            stroke="white"
             strokeOpacity=".24"
             strokeDasharray="2 5"
           />
@@ -224,7 +216,7 @@ function CommunityPlot({
         .filter((g) => g.level === 0)
         .map((g, index) => {
           const center = point(groupCenters[index]);
-          const color = groupColors[index];
+          const color = "#d3d3d3";
           const r = (53 + g.nodes.length * 2) * unit;
           const theta = (i: number) =>
             (i * 2 * Math.PI) / g.nodes.length + index;
@@ -285,7 +277,7 @@ function CommunityPlot({
                     cy={p.y}
                     r={(4 + Math.min(nodes[id].degree * 0.65, 7)) * unit}
                     fill={color}
-                    stroke="#101720"
+                    stroke="#121212"
                     strokeWidth={1.7}
                   >
                     <title>{nodes[id].name}</title>
@@ -351,6 +343,7 @@ export function GraphMap({
   const pointers = useRef(new Map<number, Point>());
   const initialGap = useRef(0);
   const [size, resize] = useState({ w: 1000, h: 800 });
+  const [tools, reserve] = useState<Area[]>([]);
   const [cam, move] = useState<Camera>(home);
   const [hover, setHover] = useState("");
   const [roving, setRoving] = useState("apollo");
@@ -360,9 +353,14 @@ export function GraphMap({
   const [showSources, setShowSources] = useState(true);
   const [showLabels, setLabels] = useState(true);
   const [full, expand] = useState(false);
+  const expandButton = useRef<HTMLButtonElement>(null);
   const [groups, setGroups] = useState(false);
   const sources = useMemo(() => sourcePoints(graph), [graph]);
   const current = focusKey(focus);
+  // A pointer passing over the graph (or a resize moving it underneath the
+  // pointer) must not replace the connections that explain a pinned result.
+  const preview = !focus && !paths && !answer?.blocks.some((b) => b.edge);
+  const subject = preview ? hover : current;
   const results = graph.nodes
     .filter((n) => matching(n, search))
     .sort((a, b) => b.degree - a.degree)
@@ -371,11 +369,10 @@ export function GraphMap({
     const strong = new Set<string>(),
       links = new Set<string>(),
       dim = new Set<string>();
-    if ((hover && nodes[hover]) || current) {
-      const key = hover || current;
-      strong.add(key);
+    if (subject) {
+      strong.add(subject);
       graph.edges.forEach((e) => {
-        if ([e.source, e.target].includes(key)) {
+        if ([e.source, e.target].includes(subject)) {
           strong.add(e.source);
           strong.add(e.target);
           links.add(e.id);
@@ -404,22 +401,11 @@ export function GraphMap({
       answer.trace.nodes.forEach((n) => dim.add(n));
     }
     return { strong, links, dim };
-  }, [
-    hover,
-    current,
-    graph,
-    nodes,
-    edges,
-    focus,
-    paths,
-    pathNodes,
-    pathEdges,
-    answer,
-  ]);
+  }, [subject, graph, edges, focus, paths, pathNodes, pathEdges, answer]);
   const active = neighborhood.strong.size > 0;
   const isVisible = (id: string) => types.includes(nodes[id].type);
   const { w, h } = size;
-  const small = w < 640;
+  const small = w < 640 || h < 450;
   const unit = clamp(Math.sqrt((w * h) / 827000), small ? 0.51 : 0.68, 1.3);
   const top = small ? 47 : 66;
   const bottom = small ? 47 : 62;
@@ -548,9 +534,71 @@ export function GraphMap({
     move({ x: w / 2 - p.x * k, y: h / 2 - p.y * k, k });
     chooseNode(key);
   }
+  useLayoutEffect(() => {
+    if (!full) return;
+    const stage = box.current!;
+    const button = expandButton.current!;
+    const background = document.querySelectorAll<HTMLElement>(
+      "#root > .topbar, #root > .service-error, .workspace > :not(.graph-stage)",
+    );
+    for (const element of background) element.inert = true;
+    button.focus({ preventScroll: true });
+    const cycle = (event: KeyboardEvent) => {
+      if (event.key !== "Tab") return;
+      const items = [
+        ...stage.querySelectorAll<HTMLElement | SVGElement>(
+          'button:enabled,input:enabled,[tabindex="0"]',
+        ),
+      ].filter((el) => el.getClientRects().length);
+      const first = items.at(0),
+        last = items.at(-1);
+      if (!first || !last) return;
+      if (document.activeElement === (event.shiftKey ? first : last)) {
+        event.preventDefault();
+        (event.shiftKey ? last : first).focus();
+      }
+    };
+    stage.addEventListener("keydown", cycle);
+    return () => {
+      stage.removeEventListener("keydown", cycle);
+      for (const element of background) element.inert = false;
+      // React restores the previously focused element during the DOM update.
+      // Return to Expand only after it has finished and the stage is still here.
+      queueMicrotask(() => {
+        if (stage.isConnected && stage.contains(document.activeElement))
+          button.focus({ preventScroll: true });
+      });
+    };
+  }, [full]);
+  useEffect(() => {
+    // Measure the actual toolbar, legend and zoom buttons. Their sizes vary
+    // with fonts, breakpoints, the active selection and full-screen mode.
+    const stage = box.current!;
+    const elements = [
+      ...stage.querySelectorAll(".graph-tools,.map-actions,.legend"),
+    ];
+    const observer = new ResizeObserver(() => {
+      const bounds = stage.getBoundingClientRect();
+      reserve(
+        elements.map((element) => {
+          const { left, top, width, height } = element.getBoundingClientRect();
+          return {
+            x: left - bounds.left + width / 2,
+            y: top - bounds.top + height / 2,
+            w: width + 10,
+            h: height + 10,
+          };
+        }),
+      );
+    });
+    observer.observe(stage);
+    for (const element of elements) observer.observe(element);
+    return () => observer.disconnect();
+  }, [groups]);
   useEffect(() => {
     const observer = new ResizeObserver(([entry]) => {
       resize({ w: entry.contentRect.width, h: entry.contentRect.height });
+      setHover("");
       move(home);
     });
     observer.observe(box.current!);
@@ -594,7 +642,11 @@ export function GraphMap({
       if (e.key === "Escape" && !(e.target instanceof HTMLTextAreaElement)) {
         if (popup) {
           setPopup(null);
-          input.current?.blur();
+          box.current
+            ?.querySelector<HTMLButtonElement>(
+              popup === "search" ? ".search-icon" : ".filter-switch",
+            )
+            ?.focus({ preventScroll: true });
         } else if (full) {
           expand(false);
         } else {
@@ -603,6 +655,9 @@ export function GraphMap({
       }
       if (
         e.key === "/" &&
+        !e.altKey &&
+        !e.ctrlKey &&
+        !e.metaKey &&
         !(
           e.target instanceof HTMLInputElement ||
           e.target instanceof HTMLTextAreaElement
@@ -639,6 +694,12 @@ export function GraphMap({
         )
       : new Map<string, Point & { parent: string }>();
   const diameter = (badgeRadius * 2 + 5) / cam.k;
+  const obstacles = tools.map(({ x, y, w, h }) => ({
+    x: (x - cam.x) / cam.k,
+    y: (y - cam.y) / cam.k,
+    w: w / cam.k,
+    h: h / cam.k,
+  }));
   const taken = [...markers.values()].map(({ x, y }) => ({
     x,
     y,
@@ -646,9 +707,9 @@ export function GraphMap({
     w: diameter,
   }));
   const priority = (n: Node) =>
-    Number(n.id === hover) * 40 +
-    Number(n.id === current) * 25 +
+    Number(n.id === subject) * 25 +
     Number(neighborhood.strong.has(n.id)) * 10 +
+    Number(n.id === hover && !neighborhood.strong.has(n.id)) * 4 +
     (positions[n.id][3] ?? 0);
   const ordered = [...graph.nodes]
     .filter((n) => isVisible(n.id))
@@ -705,67 +766,115 @@ export function GraphMap({
     const label = {
       x: p.x,
       y: p.y + labelY(id) - fs * 0.28,
-      w: name.length * fs * 0.56 + 6,
-      h: fs + 6,
+      // Pad in screen pixels so neighboring labels still fit at high zoom.
+      w: name.length * fs * 0.56 + 5 / cam.k,
+      h: fs * 1.24 + 3 / cam.k,
     };
     if (
-      neighborhood.strong.has(id) &&
+      (neighborhood.strong.has(id) || id === hover) &&
       (showLabels || id === hover || id === current)
     ) {
       const gap = radius(id) + 6 / cam.k;
       const weak = (key: string) => !neighborhood.strong.has(key);
-      // Try four positions for the few labels that explain the current answer.
+      // Try cardinal positions first, then diagonals for dense answers.
       // A faded neighbor should never suppress a selected entity's label.
-      const options = [
-        { x: 0, y: labelY(id) },
-        { x: 0, y: -gap - fs * 0.1 },
-        { x: gap + label.w / 2, y: fs * 0.32 },
-        { x: -gap - label.w / 2, y: fs * 0.32 },
-      ].map((offset) => {
-        const x = p.x + offset.x,
-          y = p.y + offset.y - fs * 0.32;
-        const outside =
-          (x - label.w / 2) * cam.k + cam.x < 3 ||
-          (x + label.w / 2) * cam.k + cam.x > w - 3 ||
-          (y - label.h / 2) * cam.k + cam.y < top ||
-          (y + label.h / 2) * cam.k + cam.y > h - bottom;
-        const conflicts = taken.filter(
-          (other) =>
-            Math.abs(x - other.x) < (label.w + other.w) / 2 &&
-            Math.abs(y - other.y) < (label.h + other.h) / 2,
-        ).length;
-        const collisions = ordered.reduce((cost, other) => {
-          if (other.id === id) return cost;
-          const loc = pos(other.id);
-          if (
-            Math.abs(loc.x - x) < label.w / 2 + radius(other.id) &&
-            Math.abs(loc.y - y) < label.h / 2 + radius(other.id)
-          )
-            return cost + (weak(other.id) ? 1 : 16);
-          return cost;
-        }, 0);
-        const sourcesUnderLabel =
-          showSources &&
-          sources.some((s) => {
-            if (!evidence.has(s.id) || markers.has(s.id)) return false;
-            const dot = point(s);
-            return (
-              Math.abs(dot.x - x) < label.w / 2 + badgeRadius / cam.k &&
-              Math.abs(dot.y - y) < label.h / 2 + badgeRadius / cam.k
-            );
-          });
-        return {
-          offset,
-          x,
-          y,
-          cost:
-            100 * Number(outside) +
-            24 * conflicts +
-            collisions +
-            5 * Number(sourcesUnderLabel),
-        };
+      const neighbors = graph.edges.flatMap((e) => {
+        if (!neighborhood.links.has(e.id)) return [];
+        if (e.source === id) return [pos(e.target)];
+        if (e.target === id) return [pos(e.source)];
+        return [];
       });
-      const best = options.sort((a, b) => a.cost - b.cost)[0];
+      // Some long names cannot fit beside the node or directly above it.
+      // Slide those to the left or right while keeping one end near the node.
+      const options = (shifts: number[], distances: number[]) =>
+        [
+          { x: gap + label.w / 2, y: fs * 0.32, penalty: 0.25 },
+          { x: -gap - label.w / 2, y: fs * 0.32, penalty: 0.25 },
+          ...distances.flatMap((distance) =>
+            shifts.flatMap((fraction) => {
+              const extra = distance * fs;
+              const shift = fraction * label.w;
+              const within = clamp(
+                shift,
+                (4 - cam.x) / cam.k + label.w / 2 - p.x,
+                (w - 4 - cam.x) / cam.k - label.w / 2 - p.x,
+              );
+              const x = Math.abs(within - shift) <= fs ? within : shift;
+              const penalty = distance * 5 + Math.abs(fraction) * 6;
+              return [
+                { x, y: labelY(id) + extra, penalty },
+                { x, y: -gap - fs * 0.1 - extra, penalty: penalty + 0.1 },
+              ];
+            }),
+          ),
+        ]
+          .map(({ penalty, ...offset }) => {
+            const x = p.x + offset.x,
+              y = p.y + offset.y - fs * 0.32;
+            const area = { ...label, x, y };
+            const outside =
+              (x - label.w / 2) * cam.k + cam.x < 3 ||
+              (x + label.w / 2) * cam.k + cam.x > w - 3 ||
+              (y - label.h / 2) * cam.k + cam.y < 3 ||
+              (y + label.h / 2) * cam.k + cam.y > h - 3 ||
+              obstacles.some((frame) => overlaps(frame, area));
+            const conflicts = taken.filter((other) =>
+              overlaps(area, other),
+            ).length;
+            // Prefer a label beside the highlighted strokes. The straight line
+            // between a pair of centers approximates the direction at the node.
+            const crosses = neighbors.some((end) => {
+              const dx = end.x - p.x,
+                dy = end.y - p.y;
+              const t = dy ? (y - p.y) / dy : -1;
+              const u = dx ? (x - p.x) / dx : -1;
+              return (
+                (t > 0 && t < 1 && Math.abs(p.x + dx * t - x) < label.w / 2) ||
+                (u > 0 && u < 1 && Math.abs(p.y + dy * u - y) < label.h / 2)
+              );
+            });
+            const collisions = ordered.reduce((cost, other) => {
+              if (other.id === id) return cost;
+              const loc = pos(other.id);
+              if (
+                Math.abs(loc.x - x) < label.w / 2 + radius(other.id) &&
+                Math.abs(loc.y - y) < label.h / 2 + radius(other.id)
+              )
+                return cost + (weak(other.id) ? 1 : 36);
+              return cost;
+            }, 0);
+            const sourcesUnderLabel =
+              showSources &&
+              sources.some((s) => {
+                if (!evidence.has(s.id) || markers.has(s.id)) return false;
+                const dot = point(s);
+                return (
+                  Math.abs(dot.x - x) < label.w / 2 + badgeRadius / cam.k &&
+                  Math.abs(dot.y - y) < label.h / 2 + badgeRadius / cam.k
+                );
+              });
+            return {
+              offset,
+              x,
+              y,
+              cost:
+                180 * Number(outside) +
+                48 * conflicts +
+                collisions +
+                3 * Number(crosses) +
+                penalty +
+                5 * Number(sourcesUnderLabel),
+            };
+          })
+          .sort((a, b) => a.cost - b.cost)[0];
+      let best = options([0, -0.4, 0.4], [0, 1]);
+      if (best.cost >= 36) {
+        const fallback = options(
+          [0, -0.25, 0.25, -0.46, 0.46],
+          [0, 0.5, 1, 2, 3],
+        );
+        if (fallback.cost < best.cost) best = fallback;
+      }
       taken.push({ ...label, x: best.x, y: best.y });
       labels.add(id);
       labelOffsets.set(id, best.offset);
@@ -786,11 +895,8 @@ export function GraphMap({
         continue;
       if (cam.k < 0.82 && priority(node) < 4) continue;
       if (
-        taken.some(
-          (l) =>
-            Math.abs(label.x - l.x) < (label.w + l.w) / 2 &&
-            Math.abs(label.y - l.y) < (label.h + l.h) / 2,
-        )
+        obstacles.some((frame) => overlaps(frame, label)) ||
+        taken.some((other) => overlaps(other, label))
       )
         continue;
       if (
@@ -821,9 +927,9 @@ export function GraphMap({
             s,
             p,
             lit,
-            color: categories[nodes[parent].type].color,
+            color: lit ? "#fff" : "#aaa",
             number: marker ? citationIds.indexOf(s.id) + 1 : 0,
-            opacity: lit ? 1 : active ? 0.2 : 0.88,
+            opacity: lit ? 1 : active ? 0.12 : cam.k > 1.3 ? 0.8 : 0.51,
             d: lineBetween(a, p, ((i % 3) - 1) * 0.067),
           },
         ];
@@ -871,15 +977,15 @@ export function GraphMap({
                     : (lit ? (small ? 4.5 : 6) : s.r * unit) /
                       Math.pow(cam.k, 0.53)
                 }
-                fill={number ? "#482719" : color}
-                stroke={number ? "#ff9d67" : lit ? "#fff" : "none"}
+                fill={number ? "#fff" : color}
+                stroke={number ? "#151515" : lit ? "#fff" : "none"}
                 strokeWidth={number ? 1.15 / cam.k : 1.3}
               />
               {number > 0 && (
                 <text
                   x={p.x}
                   y={p.y + (small ? 3.25 : 4) / cam.k}
-                  fill="#ffe1ce"
+                  fill="#0b0b0b"
                   textAnchor="middle"
                   fontSize={(small ? 9 : 11) / cam.k}
                   fontWeight={650}
@@ -898,6 +1004,8 @@ export function GraphMap({
     <div
       ref={box}
       className={"graph-stage" + (full ? " wide-map" : "")}
+      role={full ? "dialog" : "region"}
+      aria-modal={full || undefined}
       aria-label="Interactive knowledge graph"
     >
       <svg className="stars" width="100%" height="100%" aria-hidden="true">
@@ -907,7 +1015,7 @@ export function GraphMap({
             cx={s.x + "%"}
             cy={s.y + "%"}
             r={s.r}
-            fill="#ccdcff"
+            fill="#ddd"
             opacity={s.opacity}
           />
         ))}
@@ -939,37 +1047,13 @@ export function GraphMap({
         aria-label="Apollo 13 knowledge graph"
       >
         <defs>
+          <filter id="monochrome" colorInterpolationFilters="sRGB">
+            <feColorMatrix type="saturate" values="0" />
+          </filter>
           {["apollo", ...Object.keys(portraits)].map((id) => (
             <clipPath id={"clip-" + id} key={id}>
               <circle r={radius(id) - 1.4} />
             </clipPath>
-          ))}
-          {graph.edges.map((e) => (
-            <linearGradient
-              key={e.id}
-              id={"line-" + e.id}
-              gradientUnits="userSpaceOnUse"
-              x1={pos(e.source).x}
-              y1={pos(e.source).y}
-              x2={pos(e.target).x}
-              y2={pos(e.target).y}
-            >
-              <stop stopColor={categories[nodes[e.source].type].color} />
-              <stop
-                offset="1"
-                stopColor={categories[nodes[e.target].type].color}
-              />
-            </linearGradient>
-          ))}
-          {kinds.map((t) => (
-            <radialGradient id={"glow-" + t} key={t}>
-              <stop stopColor={categories[t].color} stopOpacity=".33" />
-              <stop
-                offset="1"
-                stopColor={categories[t].color}
-                stopOpacity="0"
-              />
-            </radialGradient>
           ))}
         </defs>
         <g
@@ -1003,8 +1087,8 @@ export function GraphMap({
                   const opacity = active
                     ? on
                       ? 1
-                      : 0.075
-                    : (long ? 0.17 : 0.32) + e.weight * 0.012;
+                      : 0.055
+                    : (long ? 0.15 : 0.28) + e.weight * 0.011;
                   const d = lineBetween(
                     a,
                     b,
@@ -1037,7 +1121,7 @@ export function GraphMap({
                       <path
                         className="edge-line"
                         d={d}
-                        stroke={on ? "#ffd0a1" : "url(#line-" + e.id + ")"}
+                        stroke={on ? "#fff" : "#bababa"}
                         opacity={opacity}
                         strokeWidth={
                           (on ? 2.45 : long ? 0.87 : 1.05) /
@@ -1050,13 +1134,19 @@ export function GraphMap({
                   );
                 })}
               </g>
-              <g pointerEvents="none" fill="none" strokeWidth=".84">
+              <g
+                className="source-links"
+                pointerEvents="none"
+                fill="none"
+                strokeWidth=".84"
+              >
                 {plottedSources.map(({ s, d, color, number, opacity }) => (
                   <path
                     key={s.id}
                     d={d}
                     stroke={color}
-                    opacity={opacity * (number ? 0.72 : 0.43)}
+                    opacity={opacity * (number ? 0.78 : 0.38)}
+                    strokeDasharray={number ? "4 3" : undefined}
                   />
                 ))}
               </g>
@@ -1076,18 +1166,21 @@ export function GraphMap({
                       : neighborhood.dim.has(id)
                         ? 0.55
                         : 0.25;
-                  const color = categories[type].color;
+
                   return (
                     <g
                       key={id}
                       transform={"translate(" + p.x + " " + p.y + ")"}
                       opacity={opacity}
                       className="map-node"
-                      style={{ "--tone": color } as CSSProperties}
+                      data-kind={type}
                       role="button"
                       tabIndex={keyboardTarget === id ? 0 : -1}
                       aria-label={"Explore " + name}
-                      aria-description="Use arrow keys to navigate, Home to return to the center and Enter to inspect this entity."
+                      aria-description={
+                        categories[type].name +
+                        ". Use arrow keys to navigate, Home to return to the center and Enter to inspect this entity."
+                      }
                       onFocus={(e) => {
                         if (e.currentTarget.matches(":focus-visible"))
                           setHover(id);
@@ -1105,8 +1198,12 @@ export function GraphMap({
                           expand(false);
                         }
                       }}
-                      onPointerEnter={(e) => {
-                        if (e.pointerType === "mouse" && !e.buttons)
+                      onPointerMove={(e) => {
+                        if (
+                          e.pointerType === "mouse" &&
+                          !e.buttons &&
+                          hover !== id
+                        )
                           setHover(id);
                       }}
                       onPointerLeave={() => setHover("")}
@@ -1126,10 +1223,6 @@ export function GraphMap({
                         fill="transparent"
                       />
                       <g className="node-glyph" pointerEvents="none">
-                        <circle
-                          r={r * (id === "apollo" ? 3 : 2.5)}
-                          fill={"url(#glow-" + type + ")"}
-                        />
                         {chosen && (
                           <circle
                             r={r + 7}
@@ -1139,7 +1232,7 @@ export function GraphMap({
                             strokeDasharray="3 3"
                           />
                         )}
-                        <DotIcon node={node} r={r} color={color} />
+                        <DotIcon node={node} r={r} />
                       </g>
                       {labels.has(id) && (
                         <text
@@ -1215,6 +1308,7 @@ export function GraphMap({
             <button
               className="search-icon"
               aria-label="Search entities"
+              aria-expanded={popup === "search"}
               onClick={() => {
                 setPopup("search");
                 requestAnimationFrame(() => input.current?.focus());
@@ -1233,7 +1327,12 @@ export function GraphMap({
                 setPopup("search");
               }}
               onKeyDown={(e) => {
-                if (e.key === "Enter" && results[0]) find(results[0].id);
+                if (e.key === "Enter" && results[0]) {
+                  // Returning focus from an expanded search must not let
+                  // this same Enter key activate the Expand button.
+                  e.preventDefault();
+                  find(results[0].id);
+                }
               }}
             />
             {popup === "search" ? (
@@ -1243,6 +1342,9 @@ export function GraphMap({
                 onClick={() => {
                   setPopup(null);
                   changeSearch("");
+                  box.current
+                    ?.querySelector<HTMLButtonElement>(".search-icon")
+                    ?.focus({ preventScroll: true });
                 }}
               >
                 <X size={15} />
@@ -1266,10 +1368,7 @@ export function GraphMap({
               </div>
               {results.map((n) => (
                 <button key={n.id} onClick={() => find(n.id)}>
-                  <i
-                    className="dot"
-                    style={{ background: categories[n.type].color }}
-                  />
+                  <EntityMark type={n.type} />
                   {n.name}
                   <small>{categories[n.type].name}</small>
                 </button>
@@ -1297,10 +1396,7 @@ export function GraphMap({
               </div>
               {kinds.map((t) => (
                 <label key={t}>
-                  <i
-                    className="dot"
-                    style={{ background: categories[t].color }}
-                  />
+                  <EntityMark type={t} />
                   {categories[t].name}
                   <input
                     type="checkbox"
@@ -1354,6 +1450,7 @@ export function GraphMap({
           </button>
         )}
         <button
+          ref={expandButton}
           title={full ? "Exit full screen" : "Expand graph"}
           aria-label={full ? "Exit full screen" : "Expand graph"}
           onClick={() => expand(!full)}
@@ -1394,7 +1491,7 @@ export function GraphMap({
                 )
               }
             >
-              <i className="dot" style={{ background: categories[t].color }} />
+              <EntityMark type={t} />
               {categories[t].name}
             </button>
           ))}

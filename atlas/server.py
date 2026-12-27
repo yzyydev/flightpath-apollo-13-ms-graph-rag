@@ -206,8 +206,22 @@ async def model_method(body: MethodQuery, request: Request):
         return await asyncio.to_thread(asyncio.run, query)
 
 
+class WebFiles(StaticFiles):
+    """Vite fingerprints the files in assets/. Revalidate stable URLs on every visit."""
+
+    async def get_response(self, path, scope):
+        response = await super().get_response(path, scope)
+        if response.status_code in {200, 304}:
+            response.headers["Cache-Control"] = (
+                "public, max-age=31536000, immutable"
+                if Path(path).parts[:1] == ("assets",)
+                else "no-cache"
+            )
+        return response
+
+
 if (ROOT / "dist" / "index.html").is_file():
-    app.mount("/", StaticFiles(directory=ROOT / "dist", html=True), name="web")
+    app.mount("/", WebFiles(directory=ROOT / "dist", html=True), name="web")
 
 
 def main():

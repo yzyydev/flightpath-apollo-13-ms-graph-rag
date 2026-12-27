@@ -7,6 +7,8 @@
 !vite.config.ts
 !src/**
 !public/**
+!docs/flightpath.mp4
+!docs/flightpath.vtt
 !pyproject.toml
 !uv.lock
 !atlas/**

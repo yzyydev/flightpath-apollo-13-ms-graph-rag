@@ -11,7 +11,7 @@ The corpus is frozen. No visitor prompt is sent to these sources. The app can se
 
 Times are ground elapsed time, in hours, minutes and seconds from liftoff. NASA's transcription contains typos, dropouts, uncertain speaker attributions and three nonstandard clock values (094:60:02, 094:60:09 and 127:26:61). The display preserves the source. Comparisons are in elapsed seconds. A mission event's time, the time of a call and a later reconstruction of the event can differ. The exact second of touchdown comes from the Board. The radio confirmation comes later.
 
-The U.S. federal material is used for education. NASA does not endorse this independent demo. The [NASA media guidelines](https://www.nasa.gov/nasa-brand-center/images-and-media/) cover agency imagery and marks. Credit for the Apollo 13 mission insignia, crew recovery and Mission Control photographs goes to NASA via the [CC0 archive](https://github.com/issa-tseng/apollo13rt/tree/84173fdcd83fab47f4be482737776cd11f69f0b5/assets). The lunar orbit banner is an AI-generated illustration and is excluded from retrieval.
+The U.S. federal material is used for education. NASA does not endorse this independent demo. The [NASA media guidelines](https://www.nasa.gov/nasa-brand-center/images-and-media/) cover agency imagery and marks. Credit for the Apollo 13 mission insignia, crew recovery and Mission Control photographs goes to NASA via the [CC0 archive](https://github.com/issa-tseng/apollo13rt/tree/84173fdcd83fab47f4be482737776cd11f69f0b5/assets). The [spacecraft scene on the overview](../src/lunar-orbit.webp) is an AI-generated illustration and is excluded from retrieval.
 
 ## Reviewed graph
 

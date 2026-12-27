@@ -74,7 +74,7 @@ function excerpt(p: Passage, term: string, filter: string) {
 }
 
 export function ArchivePage({ initialTerm = "" }: { initialTerm?: string }) {
-  const { archive, units, graph, openSource } = useMission();
+  const { archive, units, graph, openSource, retryArchive } = useMission();
   const [search, change] = useState(initialTerm.slice(0, 150));
   const [kind, pick] = useState<Book | "">("");
   const [filter, narrow] = useState("");
@@ -296,7 +296,11 @@ export function ArchivePage({ initialTerm = "" }: { initialTerm?: string }) {
           ) : (
             <div className="surface no-results">
               <h2>
-                {archive.length ? "No matching passages" : "Loading sources…"}
+                {archive.length
+                  ? "No matching passages"
+                  : retryArchive
+                    ? "Source archive unavailable"
+                    : "Loading sources…"}
               </h2>
               {archive.length > 0 && (
                 <>

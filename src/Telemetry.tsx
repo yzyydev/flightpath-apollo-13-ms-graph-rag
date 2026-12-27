@@ -32,7 +32,11 @@ const plots = [
     info: "The fuel cells supply power by combining hydrogen and oxygen. Cell 2 carries a larger share as the other currents decline.",
   },
 ];
-const colors = ["#69b0ff", "#ff8151", "#49ddba"];
+const traces = [
+  { stroke: "#fff", dash: undefined },
+  { stroke: "#b7b7b7", dash: "7 5" },
+  { stroke: "#ddd", dash: "1 5" },
+];
 const loss = seconds("055:54:54");
 type Reading = (number | null)[];
 export function Telemetry() {
@@ -90,7 +94,15 @@ export function Telemetry() {
             <time>{clock(sample[0]!)} GET</time>
             {plot.cols.map((c, i) => (
               <span key={c}>
-                <i className="dot" style={{ background: colors[i] }} />
+                <svg width="26" height="10" aria-hidden="true">
+                  <path
+                    d="M1 5H25"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    stroke={traces[i].stroke}
+                    strokeDasharray={traces[i].dash}
+                  />
+                </svg>
                 {plot.series[i]}{" "}
                 <b>{sample[c] === null ? "—" : sample[c] + " " + plot.unit}</b>
               </span>
@@ -128,41 +140,41 @@ export function Telemetry() {
               aria-hidden="true"
             >
               {plot.cols.map((col, i) => {
-                // Show observations at their real times, never connecting over missing data.
+                // Restart the path at data gaps. Keep each run intact so its
+                // dash pattern survives even when samples are one pixel apart.
+                const segments: string[][] = [];
+                for (const [j, row] of points.entries()) {
+                  const value = row[col],
+                    previous = points[j - 1];
+                  if (value === null) continue;
+                  if (
+                    !previous ||
+                    previous[col] === null ||
+                    row[0]! - previous[0]! > (index ? 15 : 2)
+                  )
+                    segments.push([]);
+                  segments.at(-1)!.push(x(row[0]!) + "," + y(value));
+                }
                 return (
                   <g
                     key={col}
-                    stroke={colors[i]}
+                    stroke={traces[i].stroke}
                     strokeLinecap="round"
                     fill="none"
                   >
-                    {points.map((row, j) => {
-                      const value = row[col],
-                        t = row[0]!,
-                        prev = points[j - 1];
-                      if (value === null) return null;
-                      const joins =
-                        prev &&
-                        prev[col] !== null &&
-                        t - prev[0]! <= (index ? 15 : 2);
-                      return (
-                        <path
-                          key={t}
-                          d={
-                            "M" +
-                            x(t) +
-                            "," +
-                            y(value) +
-                            "L" +
-                            (joins
-                              ? x(prev[0]!) + "," + y(prev[col]!)
-                              : x(t) + "," + y(value))
-                          }
-                          vectorEffect="non-scaling-stroke"
-                          strokeWidth={joins ? 2 : 4}
-                        />
-                      );
-                    })}
+                    {segments.map((points, j) => (
+                      <path
+                        key={j}
+                        d={
+                          "M" +
+                          points.join("L") +
+                          (points.length === 1 ? "l0 0" : "")
+                        }
+                        vectorEffect="non-scaling-stroke"
+                        strokeWidth={points.length === 1 ? 4 : 2}
+                        strokeDasharray={traces[i].dash}
+                      />
+                    ))}
                   </g>
                 );
               })}
@@ -178,7 +190,7 @@ export function Telemetry() {
                       key={c}
                       style={{
                         top: y(sample[c]!) + "%",
-                        background: colors[i],
+                        background: traces[i].stroke,
                       }}
                     />
                   ),

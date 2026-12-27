@@ -55,22 +55,22 @@ function RoutePlot({ elapsed }: { elapsed: number }) {
     >
       <defs>
         <radialGradient id="earth" cx=".28" cy=".2" r=".8">
-          <stop stopColor="#80c2f2" />
-          <stop offset=".6" stopColor="#245996" />
-          <stop offset=".96" stopColor="#111f3c" />
-          <stop offset="1" stopColor="#386394" />
+          <stop stopColor="#a9a9a9" />
+          <stop offset=".6" stopColor="#505050" />
+          <stop offset=".96" stopColor="#161616" />
+          <stop offset="1" stopColor="#525252" />
         </radialGradient>
         <radialGradient id="moon" cx=".2" cy=".19" r=".8">
-          <stop stopColor="#f4f3ea" />
+          <stop stopColor="#f7f7f7" />
           <stop offset=".54" stopColor="#a1a1a1" />
-          <stop offset="1" stopColor="#303545" />
+          <stop offset="1" stopColor="#333333" />
         </radialGradient>
         <clipPath id="globe">
           <circle cx="92" cy="106" r="52" />
         </clipPath>
         <radialGradient id="halo">
-          <stop stopColor="#589edf" stopOpacity=".4" />
-          <stop offset="1" stopColor="#437ad8" stopOpacity="0" />
+          <stop stopColor="#888888" stopOpacity=".4" />
+          <stop offset="1" stopColor="#686868" stopOpacity="0" />
         </radialGradient>
       </defs>
       <circle cx="92" cy="106" r="101" fill="url(#halo)" />
@@ -79,12 +79,12 @@ function RoutePlot({ elapsed }: { elapsed: number }) {
         cy="106"
         r="66"
         fill="none"
-        stroke="#90cfff"
+        stroke="#eee"
         opacity=".17"
         strokeDasharray="2 4"
       />
-      <circle cx="92" cy="106" r="52" fill="url(#earth)" stroke="#82b9df" />
-      <g clipPath="url(#globe)" fill="#b0d7d9">
+      <circle cx="92" cy="106" r="52" fill="url(#earth)" stroke="#b9b9b9" />
+      <g clipPath="url(#globe)" fill="#ededed">
         <path
           d="M37 68 L78 54 112 57 112 62 90 67 83 77 92 79 96 87 85 80 72 92 67 105 74 111 80 111 89 105 100 108 108 114 121 116 111 128 107 130 102 140 89 148 90 156 85 152 81 133 74 124 72 118 75 114 67 109 62 99 53 94 48 78 Z"
           opacity=".66"
@@ -113,12 +113,12 @@ function RoutePlot({ elapsed }: { elapsed: number }) {
         [609, 113, 8],
         [583, 89, 2],
       ].map(([x, y, r]) => (
-        <circle key={x} cx={x} cy={y} r={r} fill="#111622" opacity=".18" />
+        <circle key={x} cx={x} cy={y} r={r} fill="#111" opacity=".18" />
       ))}
       <path
         d={draw(Math.PI * 2 - 0.19)}
         fill="none"
-        stroke="#b3bbce"
+        stroke="#bfbfbf"
         strokeOpacity=".57"
         strokeWidth="1.5"
         strokeDasharray="4 5"
@@ -126,16 +126,16 @@ function RoutePlot({ elapsed }: { elapsed: number }) {
       <path
         d={draw(angle)}
         fill="none"
-        stroke="var(--orange)"
+        stroke="var(--action)"
         strokeWidth="2"
       />
       <g transform={"translate(" + tx + "," + ty + ")"}>
-        <circle r="17" fill="#ff804730" />
-        <circle r="9" stroke="#ff966f" strokeOpacity=".65" fill="#ff764855" />
-        <circle r="5" fill="#ff8458" stroke="#ffece6" strokeWidth="1.8" />
+        <circle r="17" fill="#ffffff25" />
+        <circle r="9" stroke="#fff" strokeOpacity=".65" fill="#00000080" />
+        <circle r="5" fill="#fff" stroke="#111" strokeWidth="1.8" />
       </g>
       <g
-        fill="#c1ccdc"
+        fill="#cfcfcf"
         textAnchor="middle"
         fontFamily="var(--mono)"
         fontSize="12"

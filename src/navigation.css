@@ -1,0 +1,254 @@
+/* Shared masthead. The menu enters the tab order directly after its toggle. */
+.topbar,
+.intro-header {
+  position: relative;
+  z-index: 12;
+  flex: none;
+  height: var(--header);
+  padding-inline: clamp(20px, 2.4vw, 48px);
+  display: flex;
+  align-items: center;
+  gap: clamp(32px, 3.8vw, 82px);
+  background: #050505;
+  border-bottom: 1px solid var(--border);
+}
+.brand,
+.topbar nav a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  line-height: 1.35;
+}
+.brand {
+  flex: none;
+  text-transform: uppercase;
+  font-size: 16px;
+  font-weight: 690;
+  letter-spacing: 0.135em;
+  color: #fff;
+  gap: 10px;
+}
+.brand img {
+  width: 41px;
+  height: 40px;
+}
+.topbar nav,
+.header-end,
+.repo-link,
+.tour-button {
+  display: flex;
+  align-items: center;
+}
+.topbar nav {
+  height: 100%;
+  gap: clamp(24px, 2.77vw, 56px);
+}
+.topbar nav a {
+  height: 100%;
+  position: relative;
+  font-size: 14px;
+  color: var(--muted);
+  font-weight: 510;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+.topbar nav a:hover,
+.topbar nav a[aria-current] {
+  color: var(--white);
+}
+.topbar nav a[aria-current]::after {
+  content: "";
+  background: currentColor;
+  position: absolute;
+  bottom: -1px;
+  inset-inline: 0;
+  height: 2px;
+}
+.topbar nav a:focus-visible {
+  outline-offset: -2px;
+}
+.header-end {
+  gap: 26px;
+  margin-left: auto;
+}
+.repo-link,
+.tour-button {
+  gap: 8px;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 510;
+  min-height: 40px;
+  white-space: nowrap;
+}
+.tour-button {
+  border: 1px solid var(--line);
+  padding: 0 15px;
+  border-radius: 5px;
+  font-weight: 550;
+  color: var(--white);
+}
+.tour-button:enabled:hover {
+  border-color: var(--subtle);
+  background: var(--raised);
+}
+.menu-toggle,
+.nav-indicator {
+  display: none;
+}
+.intro-header,
+.topbar.on-home {
+  background: #000;
+  padding-inline: clamp(26px, 4.35vw, 102px);
+  height: clamp(76px, 9vh, 100px);
+}
+.intro-header {
+  justify-content: space-between;
+}
+.on-home .repo-link {
+  font-size: 14px;
+  color: var(--white);
+}
+@media (min-width: 981px) {
+  .topbar nav {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+}
+@media (min-width: 981px) and (max-width: 1180px) {
+  .topbar,
+  .intro-header {
+    gap: 26px;
+    padding-inline: 24px;
+  }
+  .topbar nav {
+    gap: 19px;
+  }
+  .topbar nav a {
+    font-size: 13px;
+  }
+  .header-end {
+    gap: 16px;
+  }
+  .topbar:not(.on-home) .repo-link :is(span, svg + span + svg) {
+    display: none;
+  }
+  .topbar.on-home {
+    padding-inline: 3vw;
+  }
+}
+@media (max-width: 980px) {
+  .topbar,
+  .topbar.on-home,
+  .intro-header {
+    gap: 10px;
+    padding-inline: calc(var(--inset) - 3px);
+    height: var(--header);
+  }
+  .topbar {
+    position: sticky;
+    top: 0;
+  }
+  .header-end {
+    gap: 16px;
+  }
+  .brand {
+    font-size: 15px;
+    gap: 7px;
+  }
+  .brand img {
+    width: 36px;
+  }
+  .menu-toggle {
+    display: inline-flex;
+    order: 3;
+    width: 44px;
+    height: 44px;
+    margin-right: -8px;
+    color: var(--white);
+  }
+  .topbar nav {
+    display: none;
+  }
+  .topbar nav.nav-open {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    position: absolute;
+    inset: 100% 0 auto;
+    height: auto;
+    padding: 9px 14px 14px;
+    gap: 3px;
+    background: var(--panel);
+    border-block: 1px solid var(--border);
+    max-height: calc(100dvh - var(--header));
+    overflow: auto;
+    box-shadow: 0 20px 60px #000b;
+  }
+  .topbar nav a {
+    padding: 0 14px;
+    height: 46px;
+    flex-shrink: 0;
+    justify-content: space-between;
+    font-size: 15px;
+    border-radius: 4px;
+    color: var(--ink);
+  }
+  .topbar nav a[aria-current] {
+    background: var(--soft);
+  }
+  .topbar nav a[aria-current]::after {
+    display: none;
+  }
+  .nav-indicator {
+    display: block;
+  }
+}
+@media (max-width: 600px) {
+  .topbar:not(.on-home) .repo-link {
+    display: none;
+  }
+  .topbar .repo-link {
+    font-size: 13px;
+    gap: 7px;
+    min-height: 44px;
+  }
+  .tour-button {
+    padding: 0 10px;
+    font-size: 12px;
+    gap: 6px;
+    min-height: 36px;
+  }
+  .brand img {
+    width: 33px;
+  }
+  .brand {
+    font-size: 14px;
+    letter-spacing: 0.11em;
+  }
+}
+@media (max-width: 370px) {
+  .brand {
+    font-size: 13px;
+    gap: 5px;
+  }
+  .tour-button svg,
+  .repo-link > span,
+  .repo-link > svg:last-child {
+    display: none;
+  }
+  .tour-button {
+    padding: 0 7px;
+  }
+  .brand img {
+    width: 30px;
+  }
+  .repo-link {
+    width: 36px;
+    justify-content: center;
+  }
+  .topbar,
+  .intro-header {
+    gap: 5px;
+  }
+}

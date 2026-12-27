@@ -135,6 +135,7 @@ export function Citation({
       onMouseLeave={() => number && markSource("")}
       onFocus={() => number && markSource(uid)}
       onBlur={() => number && markSource("")}
+      data-citation={number}
       aria-label={
         "Open source " + uid + (number ? " · citation " + number : "")
       }
@@ -239,7 +240,7 @@ export function SourceReader({
   change: (id: string) => void;
   close: () => void;
 }) {
-  const { archive, units, graph, select, nodes } = useMission();
+  const { archive, units, graph, select, nodes, retryArchive } = useMission();
   const i = archive.findIndex((p) => p.id === uid);
   const current = units[uid],
     source = sources[book(uid)];
@@ -343,8 +344,29 @@ export function SourceReader({
             </button>
           </div>
         </>
+      ) : retryArchive || archive.length ? (
+        <div className="scroll-dialog">
+          <p role="alert">Couldn’t load passage {uid} from the archive.</p>
+          <div className="event-actions">
+            {retryArchive && (
+              <button className="button primary" onClick={retryArchive}>
+                Retry archive
+              </button>
+            )}
+            <a
+              className="source-link"
+              href={href}
+              target="_blank"
+              rel="noreferrer"
+            >
+              View original record <ExternalLink size={14} />
+            </a>
+          </div>
+        </div>
       ) : (
-        <p className="padded">Loading source…</p>
+        <p className="padded" role="status">
+          Loading source…
+        </p>
       )}
     </Modal>
   );

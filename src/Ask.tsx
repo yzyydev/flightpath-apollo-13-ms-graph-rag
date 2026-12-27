@@ -18,7 +18,6 @@ import {
   Check,
 } from "lucide-react";
 import {
-  categories,
   microsoft,
   modes,
   modeKeys,
@@ -422,20 +421,10 @@ export function Ask({
     );
   return (
     <>
-      <div className="hero">
-        <div className="date">April 11 – 17, 1970</div>
-        <h1>Apollo 13</h1>
-      </div>
       <div className="rail-body home-body">
-        <p className="intro">
-          Explore the mission through NASA’s radio transcripts and accident
-          investigation.
-        </p>
+        <div className="mission-date">Apollo 13</div>
         <div className="ask-heading row">
-          <h2>
-            <Sparkles size={19} />
-            Ask the graph
-          </h2>
+          <h1>Ask the graph</h1>
           <button
             className="icon"
             aria-label="Question history"
@@ -445,6 +434,10 @@ export function Ask({
             <History size={18} />
           </button>
         </div>
+        <p className="intro">
+          Search the mission records. Follow the links on the graph and open a
+          citation to check the evidence.
+        </p>
         <Composer {...composer} />
         <div className="row suggestions-heading">
           <span>Suggested questions</span>
@@ -460,9 +453,9 @@ export function Ask({
         <div className="suggestions" data-tour="suggestions">
           {suggestions
             .slice(page * 4, page * 4 + 4)
-            .map(({ q, icon: Icon, type }) => (
+            .map(({ q, icon: Icon }) => (
               <button key={q} onClick={() => ask(q, mode)}>
-                <Icon size={17} color={categories[type].color} />
+                <Icon size={17} />
                 <span>{q}</span>
                 <ArrowUpRight size={15} />
               </button>

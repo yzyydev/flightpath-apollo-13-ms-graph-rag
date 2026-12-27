@@ -1,8 +1,21 @@
 # Give a five-minute Flightpath demo
 
-Start the [local app](../README.md#run-it). The **Guided tour** on the home screen gives a shorter version. For a live audience, try the sequence below.
+Start the [local app](../README.md#run-it) and choose **Start exploring**. In the introduction, point out that a question can lead to more than one document. Open **citation 1** to show the original Review Board excerpt. On the last step, choose **Start guided tour** for a short interactive version or **Open Explorer** to present the sequence below.
 
-For a quick introduction without installing anything, download the [silent MP4](flightpath.mp4) or read the [timed captions](flightpath.vtt). The video follows the filter from the radio call to the investigators’ report. At `00:32` it compares four searches, at `00:47` it changes the size of the indexed passages, and at `00:58` it shows how an error can reach a model answer. The final experiment starts at `01:15`.
+For a quick introduction without installing anything, download the [silent MP4](flightpath.mp4) or read the [timed captions](flightpath.vtt). The **Watch demo** player on the overview also offers a transcript. Select any timestamp to jump to that point.
+
+| Start | Chapter |
+| --- | --- |
+| `00:00` | Meet Flightpath and Microsoft GraphRAG. |
+| `00:17` | Trace the filter from the radio call to the investigators’ report. |
+| `00:49` | Compare four searches for the same question. |
+| `01:04` | Change the size of the indexed passages. |
+| `01:15` | Check a model-generated report for errors. |
+| `01:32` | Replay the model’s answers with different evidence. |
+
+Returning visitors can select **Open Explorer** directly or use **How it works → Replay introduction**. The **Guided tour** button stays in the workspace header. On phones, switch between the graph and your answer with the controls below the header.
+
+![The Explorer opens with the question field, four examples and the mission graph](explorer.jpg)
 
 ## 0:00 · A human problem
 

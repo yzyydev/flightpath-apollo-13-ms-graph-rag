@@ -162,12 +162,15 @@ node scripts/record.mjs --check
 node scripts/record.mjs
 ```
 
-The first command checks the interactions and saves still frames under `artifacts/recording-check/`. The second saves PNG frames, a silent H.264 MP4 with five chapters and a WebVTT transcript under `artifacts/recording/`. Allow a few minutes. Set `CHROMIUM_PATH` if needed and `FLIGHTPATH_PORT` if using a different local port. Rerunning the script leaves the published recording untouched.
+The first command checks the interactions and saves still frames and timed captions under `artifacts/recording-check/`. The second saves PNG frames, a silent H.264 MP4 with six chapters and a WebVTT transcript under `artifacts/recording/`. Allow a few minutes. Set `CHROMIUM_PATH` if needed and `FLIGHTPATH_PORT` if using a different local port. Rerunning the script leaves the published recording untouched.
+
+To publish a recording of a different length, copy the checked `flightpath.vtt` into `docs/` before capture so the overview displays the correct run time. Rebuild if recording a production server. After capture, verify the chapters, copy both `flightpath.mp4` and `flightpath.vtt` from `artifacts/recording/` into `docs/` and rebuild. The browser requests the movie only when the visitor opens the player. The [introductory screens](design.md) use small verified excerpts and defer the graph bundle and data until a visitor enters the workspace.
 
 ## Operations and privacy
 
 - The React app needs the Python API for search. Static file hosting alone supports only the prebuilt data views. The Vite plugin forwards requests to a loopback process. The production FastAPI service serves same-origin assets and limits simultaneous query execution to three.
-- The server sends no question to a hosted model. Browser history holds up to 20 successful searches. Clear it from **Question history**. The server may retain a bounded in-memory embedding cache until restart. Exported JSON contains the question. Treat it accordingly.
+- During the Vite build, `vite-imagetools` produces 640 and 960 pixel versions of the 1,536 pixel spacecraft illustration. The browser chooses one according to screen size and density. The production server marks fingerprinted `assets/` URLs immutable for a year. Stable URLs such as the HTML and mission JSON revalidate on each visit. Keep those policies and byte-range requests for the movie intact at any reverse proxy.
+- The server sends no question to a hosted model. Local storage holds up to 20 successful searches and a separate `flightpath-introduction-v1` preference after someone completes or skips the introduction. Clear searches from **Question history**. The server may retain a bounded in-memory embedding cache until restart. Exported JSON contains the question. Treat it accordingly.
 - The local demo has no accounts, authentication or per-client rate limits. Keep it on loopback or use a properly secured service boundary. The Compose configuration binds only to `127.0.0.1`.
 - If a network uses a private certificate authority, supply the trusted CA bundle only during the Docker build. For example, on a machine whose system bundle already includes that CA, run the following. BuildKit keeps the secret out of the image layers.
 

@@ -2,13 +2,13 @@
 
 **How did duct tape save three astronauts?** About 90 hours after launch, Houston asked for gray tape, plastic bags and a cardboard cue card. A different record, written after the flight, reports the drop in carbon dioxide pressure after the improvised filter went into service. Flightpath lets you connect those records, read the evidence and see how four search methods approach the same question.
 
-**[Watch the 1:43 captioned demo](docs/flightpath.mp4)** · [Text captions](docs/flightpath.vtt) · [Run the interactive app](#run-it)
+**[Watch the two-minute captioned demo](docs/flightpath.mp4)** · [Text captions](docs/flightpath.vtt) · [Run the interactive app](#run-it)
 
-![Flightpath Explorer showing Apollo 13, its crew, spacecraft, systems and events linked in an interactive graph](docs/flightpath.jpg)
+![Flightpath overview with the docked Apollo 13 spacecraft and the Start exploring button](docs/flightpath.jpg)
 
 Built with [Microsoft GraphRAG 3.3.0](https://github.com/microsoft/graphrag/tree/v3.3.0), React, TypeScript and FastAPI. The default demo needs **no API key or GPU**. The historical data, reviewed graph, phrase indexes and vectors ship with the repository. After setup, searches run locally on CPU.
 
-[Five-minute walkthrough](docs/walkthrough.md) · [Research notes](docs/research.md) · [Data and attribution](data/README.md) · [Implementation](docs/implementation.md) · [Evaluation](docs/evaluation.md) · [Run a local LLM](docs/standard.md) · [Replay four searches](docs/model-methods.md)
+[Five-minute walkthrough](docs/walkthrough.md) · [Interface design](docs/design.md) · [Research notes](docs/research.md) · [Data and attribution](data/README.md) · [Implementation](docs/implementation.md) · [Evaluation](docs/evaluation.md) · [Run a local LLM](docs/standard.md) · [Replay four searches](docs/model-methods.md)
 
 ## Run it
 
@@ -39,6 +39,10 @@ npm run dev
 Follow the Vite URL, normally [localhost:3000](http://localhost:3000). The encoder command downloads and verifies a 23 MB MiniLM model once. The development server starts Python automatically. Restart it after editing Python. To serve a production build, stop Vite and run `npm run build` followed by `npm start`. The Python service serves both `dist/` and the search API.
 
 ## What to try
+
+Choose **Start exploring**. Three short screens introduce Microsoft GraphRAG, show an original Apollo 13 radio call and let you try a citation. Choose **Open Explorer** to ask your own question or **Start guided tour** to follow a real search. You can skip the introduction and replay it under **How it works**. On a return visit, the overview offers **Open Explorer** directly.
+
+![A Local answer with matching numbered records in the answer and on the graph](docs/answer.jpg)
 
 | Open | Try | What to look for |
 | --- | --- | --- |
@@ -97,4 +101,4 @@ The first command verifies four upstream files by SHA-256. The second writes six
 
 ## Scope
 
-This is an independent educational demonstration. NASA and Microsoft do not sponsor it. The searchable archive covers the air-to-ground transcript, a partial flight director loop and chapters 3–5 of the Review Board report. It contains transcription errors, uncertain speaker labels and gaps. The photographs and mission insignia are credited to NASA. The lunar banner is an AI illustration. [Source details and limitations](data/README.md) · [Browser dependency notices](public/third-party.txt)
+This is an independent educational demonstration. NASA and Microsoft do not sponsor it. The searchable archive covers the air-to-ground transcript, a partial flight director loop and chapters 3–5 of the Review Board report. It contains transcription errors, uncertain speaker labels and gaps. The photographs and mission insignia are credited to NASA. The spacecraft scene on the overview is an AI illustration. [Source details and limitations](data/README.md) · [Browser dependency notices](public/third-party.txt) · [Hosting and privacy](docs/implementation.md#operations-and-privacy)

@@ -21,7 +21,8 @@ test("the opt-in CPU model rewrites retrieved evidence and answers from both Sta
       result.violations.map((v) => [v.id, v.nodes.map((n) => n.target)]),
     ).toEqual([]);
   };
-  await page.goto("/");
+  await page.goto("/#intro");
+  await button("Skip intro").click();
   await button("How did duct tape save lives?").click();
   const original = await page.locator(".answers").innerText();
   const response = page.waitForResponse((r) => r.url().endsWith("/api/draft"), {
@@ -54,7 +55,7 @@ test("the opt-in CPU model rewrites retrieved evidence and answers from both Sta
   await expect(page.locator(".answers")).toHaveText(original, {
     useInnerText: true,
   });
-  await button("Index lab").click();
+  await page.getByRole("link", { name: "Index lab", exact: true }).click();
   await button("Model audit").click();
   await button("Ask your own").click();
   await button("Search both").click();
