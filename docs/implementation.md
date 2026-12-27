@@ -134,6 +134,8 @@ node scripts/measure-search.mjs https://your-project.vercel.app < /path/to/priva
 
 Each JSON line records a step, elapsed milliseconds and the number of API requests. The timer starts before the click or Enter key and stops when the next control is visible or all four previews have arrived. `networkMs` covers the request through the end of the response. `server` shows any timing data the host supplied. The script checks the guided example, another suggested question and a custom question. It fails on unexpected requests, including a second search for an answer already in memory. Compare an idle first visit with an immediate repeat on the same connection.
 
+Add `--paced` to repeat this journey with reading and typing time. The script pauses 3.4 seconds on the overview, 3.9 seconds before each introduction click, 3.1 seconds before the guided search and 2.1 seconds before leaving the tour. It types the two follow-up questions at 89 ms per character. `visitMs` includes these pauses and starts after the initial navigation. The per-action `ms` excludes them. Run the two patterns on fresh workers when comparing startup delays.
+
 ### Search the radio record at a point in the flight
 
 `POST /api/radio` accepts a `question`, `until` in whole seconds after liftoff (0–514512 inclusive) and an optional `channel` of `A`, `F` or `both`. Try Lovell’s call at `055:55:35`, then subtract one second.

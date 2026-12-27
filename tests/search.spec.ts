@@ -226,6 +226,57 @@ test("closing a stalled comparison cancels it and reopens only missing searches"
   expect(runs.map((r) => r.length)).toEqual([3, 2, 3]);
 });
 
+test("open a streamed answer in the graph while other methods are stalled", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await interruptBody(page, "/api/compare", 1);
+  const asks: string[] = [];
+  const batches: string[][] = [];
+  page.on("request", (request) => {
+    const path = new URL(request.url()).pathname;
+    if (path === "/api/ask") asks.push(request.postDataJSON().mode);
+    if (path === "/api/compare") batches.push(request.postDataJSON().modes);
+  });
+  await start(page, true);
+  await button(page, "Ask the graph").click();
+  await expect(button(page, "Inspect a link")).toBeVisible();
+  await button(page, "Exit tour").click();
+  await button(page, "Compare methods").click();
+  await stalled(page);
+  // The backend can finish Basic, Global or DRIFT first. Open whichever
+  // streamed answer arrived, not the Local answer cached by the tour.
+  const dialog = page.locator("dialog.comparison");
+  await expect(dialog.locator(".answers")).toHaveCount(2);
+  const ready = dialog.locator(".result-method:enabled").last();
+  const method = (await ready.innerText()).trim();
+  expect(["Basic", "DRIFT", "Global"]).toContain(method);
+  await ready.click();
+  const text = await dialog.locator(".comparison-full .answers").innerText();
+  await button(page, "Open in graph").click();
+  await aborted(page);
+  await expect(dialog).toHaveCount(0);
+  await expect(button(page, method)).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator(".rail .answers")).toHaveText(text, {
+    useInnerText: true,
+  });
+  await button(page, "Compare methods").click();
+  await expect(dialog.locator(".answers")).toHaveCount(4);
+  await expect(dialog.getByText("Compare citations")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await page.clock.fastForward(25000);
+  await expect(page.locator(".pending,[role=alert]")).toHaveCount(0);
+  await expect(page.locator(".rail .answers")).toHaveText(text, {
+    useInnerText: true,
+  });
+  expect(asks).toEqual(["local"]);
+  const initial = ["global", "drift", "basic"];
+  expect(batches).toEqual([
+    initial,
+    initial.filter((mode) => mode !== method.toLowerCase()),
+  ]);
+});
+
 test("an early end to a comparison only marks unfinished methods unavailable", async ({
   page,
 }) => {
