@@ -70,7 +70,14 @@ assert(
     landing.includes('action="/session"'),
 );
 for (const path of paths) await (await send(path, 401)).text();
-for (const path of ["ask", "radio", "study", "model-method", "draft"])
+for (const path of [
+  "ask",
+  "compare",
+  "radio",
+  "study",
+  "model-method",
+  "draft",
+])
   await (
     await send("/api/" + path, 401, {
       method: "POST",
@@ -83,7 +90,7 @@ assert(
     .get("set-cookie")
     ?.includes("__Host-flightpath"),
 );
-console.log("anonymous gate", paths.length + 5, "paths and wrong password OK");
+console.log("anonymous gate", paths.length + 6, "paths and wrong password OK");
 const signed = await login(pass);
 assert.equal(signed.headers.get("location"), "/");
 const field = signed.headers
@@ -113,6 +120,49 @@ await send(movie, 401, range);
 const clip = await get(movie, 206, range);
 assert.equal((await clip.arrayBuffer()).byteLength, 200);
 console.log("protected JS and video range OK");
+const q = "How did duct tape save lives?";
+let start = Date.now();
+const guided = await post("/api/ask", { question: q, mode: "local" });
+const answer = await guided.json();
+assert(answer.blocks.some((b) => b.edge === "R115"));
+console.log(
+  "Guided",
+  Date.now() - start,
+  "ms",
+  guided.headers.get("server-timing"),
+);
+
+async function compare(question, modes) {
+  start = Date.now();
+  const response = await post("/api/compare", { question, modes });
+  assert(response.headers.get("content-type").startsWith("text/event-stream"));
+  const events = (await response.text())
+    .trim()
+    .split("\n\n")
+    .map((line) => JSON.parse(line.slice(5)));
+  assert.deepEqual(events.map((e) => e.mode).sort(), [...modes].sort());
+  for (const { mode, answer } of events) {
+    assert.equal(answer.mode, mode);
+    assert.equal(answer.question, question);
+    assert(answer.blocks.length > 0);
+  }
+  console.log(
+    "Compare",
+    events.length,
+    "methods",
+    Date.now() - start,
+    "ms",
+    response.headers.get("server-timing"),
+  );
+  return events;
+}
+await compare(q, ["basic", "drift", "global"]);
+const live = await compare(
+  "How did the astronauts deal with broken oxygen equipment?",
+  ["local", "global", "drift", "basic"],
+);
+assert(live.every(({ answer }) => !answer.example));
+await post("/api/compare", { question: q, modes: ["local", "local"] }, 422);
 const health = await (await get("/api/health")).json();
 assert.equal(health.graphrag, "3.3.0");
 assert.equal(health.passages, 2545);
@@ -129,16 +179,11 @@ console.log(
   health.relationships,
   "links",
 );
-const q = "How did duct tape save lives?";
-await Promise.all(
-  ["local", "basic", "drift", "global"].map(async (mode) => {
-    const start = Date.now();
-    const data = await (await post("/api/ask", { question: q, mode })).json();
-    assert(data.blocks.length > 0 && data.engine === mode);
-    if (mode === "local") assert(data.blocks.some((b) => b.edge === "R115"));
-    console.log(mode, data.blocks.length, "blocks", Date.now() - start, "ms");
-  }),
-);
+for (const mode of ["local", "global", "basic", "drift"]) {
+  const data = await (await post("/api/ask", { question: q, mode })).json();
+  assert(data.blocks.length > 0 && data.engine === mode);
+  if (mode === "local") assert.deepEqual(data.blocks, answer.blocks);
+}
 for (const run of [1, 2]) {
   const data = await (
     await post("/api/study", { question: "What caused the explosion?", run })

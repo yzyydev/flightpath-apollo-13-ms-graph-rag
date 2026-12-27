@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { flushSync } from "react-dom";
 
 export function reduceMotion() {
@@ -15,14 +16,27 @@ export function changePage(update: () => void) {
   document.startViewTransition(() => flushSync(update));
 }
 
+export function useDelayed(active: boolean) {
+  const [delayed, setDelayed] = useState(false);
+  useEffect(() => {
+    if (!active) return setDelayed(false);
+    const timer = setTimeout(() => setDelayed(true), 2500);
+    return () => clearTimeout(timer);
+  }, [active]);
+  return active && delayed;
+}
+
 /** The same small signal marks graph, search and archive requests. */
 export function MissionLoader({
   label,
   compact = false,
+  delayed,
 }: {
   label: string;
   compact?: boolean;
+  delayed?: string;
 }) {
+  const slow = useDelayed(!!delayed);
   return (
     <span
       role="status"
@@ -35,7 +49,7 @@ export function MissionLoader({
         <circle cx="48" cy="18" r="5.5" />
         <circle cx="84" cy="43" r="4" />
       </svg>
-      <span>{label}</span>
+      <span>{slow ? delayed : label}</span>
     </span>
   );
 }

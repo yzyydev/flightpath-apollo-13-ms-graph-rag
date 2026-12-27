@@ -14,7 +14,8 @@ FROM frontend AS ui
 RUN npm run build
 
 FROM frontend AS hosted-ui
-RUN npm run build -- --mode hosted
+COPY scripts/examples.mjs scripts/
+RUN npm run build -- --mode hosted && node scripts/examples.mjs > questions.json
 
 FROM python:3.12-slim-bookworm AS dependencies
 ENV UV_PYTHON_DOWNLOADS=never UV_LINK_MODE=copy UV_NO_CACHE=1
@@ -47,6 +48,11 @@ EXPOSE 3000
 FROM runtime AS private
 COPY --from=hosted-ui --chown=flightpath:flightpath /app/dist dist/
 ENV OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 RAYON_NUM_THREADS=1
+# Generate actual GraphRAG results for built-in prompts outside the web root.
+# Keep bytecode for imports used by live searches to reduce cold-start cost.
+ENV PYTHONPYCACHEPREFIX=/home/flightpath/pycache
+RUN --mount=type=bind,from=hosted-ui,source=/app/questions.json,target=/tmp/questions.json \
+    PYTHONDONTWRITEBYTECODE= python -m atlas.examples /tmp/questions.json "$HOME/examples.json"
 CMD ["python", "-m", "atlas.hosted"]
 
 FROM runtime AS local

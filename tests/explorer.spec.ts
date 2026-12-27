@@ -305,17 +305,27 @@ test.describe("interactive explorer", () => {
   test("compare native methods, inspect DRIFT and switch to Basic", async ({
     page,
   }) => {
-    const seen = new Set<string>();
-    page.on("response", async (r) => {
-      if (r.url().endsWith("/api/ask") && r.ok()) {
-        const data: Answer = await r.json();
-        seen.add(data.engine);
-      }
+    const requests: string[][] = [];
+    page.on("request", (r) => {
+      if (r.url().endsWith("/api/ask")) requests.push([r.postDataJSON().mode]);
+      if (r.url().endsWith("/api/compare"))
+        requests.push(r.postDataJSON().modes);
     });
+    const first = page.waitForResponse("**/api/ask");
+    const comparison = page.waitForResponse("**/api/compare");
     await ask(page, "How did the astronauts get home?");
     await button(page, "Compare methods").click();
     await expect(page.locator(".compare-grid .answers")).toHaveCount(4);
-    expect([...seen].sort()).toEqual(["basic", "drift", "global", "local"]);
+    const rows = (await (await comparison).text())
+      .trim()
+      .split("\n\n")
+      .map((line) => JSON.parse(line.slice(6)));
+    const seen = [
+      (await (await first).json()).engine,
+      ...rows.map((row) => row.answer.engine),
+    ];
+    expect(seen.sort()).toEqual(["basic", "drift", "global", "local"]);
+    expect(requests).toEqual([["local"], ["global", "drift", "basic"]]);
     const article = page.getByRole("article", { name: "DRIFT" });
     await button(page, "DRIFT search result").click();
     await article.getByText("How this answer was found").click();
@@ -326,6 +336,9 @@ test.describe("interactive explorer", () => {
     await expect(button(page, "DRIFT")).toHaveAttribute("aria-pressed", "true");
     await button(page, "Basic").click();
     await expect(page.locator(".quote-label").first()).toBeVisible();
+    await button(page, "Compare methods").click();
+    await expect(page.locator(".compare-grid .answers")).toHaveCount(4);
+    expect(requests).toEqual([["local"], ["global", "drift", "basic"]]);
   });
 
   test("unsupported questions, recovery from a failed request and retry", async ({
@@ -740,13 +753,18 @@ test("comparison keeps answers separate if only a citation changes", async ({
 }) => {
   await page.goto("/#explorer");
   await ask(page, tape);
-  await page.route("**/api/ask", async (route) => {
-    if (route.request().postDataJSON().mode !== "global")
-      return route.continue();
+  await page.route("**/api/compare", async (route) => {
     const response = await route.fetch();
-    const answer: Answer = await response.json();
-    answer.blocks.at(-1)!.refs.push("B4490");
-    await route.fulfill({ response, json: answer });
+    const body = (await response.text()).replace(
+      /^data: (.+)$/gm,
+      (line, json) => {
+        const row = JSON.parse(json);
+        if (row.mode !== "global") return line;
+        row.answer.blocks.at(-1).refs.push("B4490");
+        return "data: " + JSON.stringify(row);
+      },
+    );
+    await route.fulfill({ response, body });
   });
   await button(page, "Compare methods").click();
   await expect(page.locator(".compare-grid .answers")).toHaveCount(4);

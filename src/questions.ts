@@ -12,10 +12,17 @@ import {
   Rocket,
   Droplets,
 } from "lucide-react";
+export const tourQuestion = "How did duct tape save lives?";
+export const methodQuestions = {
+  basic: "Who said “that roll of gray tape”?",
+  local: "What caused the explosion?",
+  global: "What were the main challenges of Apollo 13?",
+  drift: "How did the astronauts get home?",
+} as const;
 export const suggestions = [
-  { q: "What caused the explosion?", icon: Zap },
+  { q: methodQuestions.local, icon: Zap },
   { q: "How did the crew get home?", icon: Orbit },
-  { q: "How did duct tape save lives?", icon: Wrench },
+  { q: tourQuestion, icon: Wrench },
   { q: "Who reported the problem?", icon: Radio },
   { q: "Who replaced Ken Mattingly?", icon: UserRound },
   { q: "Why was Aquarius a lifeboat?", icon: Satellite },

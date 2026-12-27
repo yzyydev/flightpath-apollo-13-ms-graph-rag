@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
-import asyncio
 import hashlib
 import hmac
+import json
 import os
 import re
 import secrets
@@ -129,9 +129,10 @@ class PrivateSite:
             else:
                 response = JSONResponse({"detail": "Sign in to Flightpath."}, status_code=401)
         else:
-            if path.startswith("/api/"):
-                # An aborted fetch must not cancel initialization for other visitors.
-                await asyncio.shield(request.app.state.warm())
+            # Returning visitors may reach a new worker with a valid cookie.
+            # Only the endpoints that actually use an index wait for it.
+            if path == "/graph.json":
+                request.app.state.warm()
             return await self.app(scope, receive, private_send)
         return await response(scope, receive, private_send)
 
@@ -140,6 +141,9 @@ def main():
     from atlas.server import app
 
     app.state.private = True
+    examples = Path.home() / "examples.json"
+    if examples.is_file():
+        app.state.examples = json.loads(examples.read_text(encoding="utf-8"))
     app.add_middleware(PrivateSite, password=os.environ.pop("FLIGHTPATH_PASSWORD", ""))
     uvicorn.run(app, host="0.0.0.0", port=int(os.environ.get("PORT", "3000")), access_log=False)
 

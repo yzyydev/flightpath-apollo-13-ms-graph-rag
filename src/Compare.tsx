@@ -1,8 +1,10 @@
 import { MissionLoader } from "./Motion";
-import { useEffect, useState } from "react";
-import { ArrowUpRight, ChevronDown } from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { ArrowUpRight, ChevronDown, RotateCcw } from "lucide-react";
 import {
-  query,
+  compareMethods,
+  queryTime,
+  type SearchResults,
   modeKeys,
   modes,
   unique,
@@ -38,10 +40,12 @@ function excerpt(answer: Answer, results: Results) {
 function ComparisonRow({
   mode,
   results,
+  retry,
   openGraph,
 }: {
   mode: Mode;
   results: Results;
+  retry: () => void;
   openGraph: () => void;
 }) {
   const [open, toggle] = useState(false);
@@ -53,11 +57,13 @@ function ComparisonRow({
       <div className="comparison-row">
         <button
           className="result-method"
-          aria-label={title + " search result"}
+          aria-label={
+            a === null ? "Retry " + title + " search" : title + " search result"
+          }
           aria-describedby={"summary-" + mode}
-          aria-expanded={open}
-          disabled={!a}
-          onClick={() => toggle(!open)}
+          aria-expanded={a ? open : undefined}
+          disabled={a === undefined}
+          onClick={() => (a === null ? retry() : toggle(!open))}
         >
           <Icon size={17} />
           {title}
@@ -75,11 +81,16 @@ function ComparisonRow({
               </span>
             )
           ) : a === null ? (
-            <span role="alert">This search could not run.</span>
+            <span role="alert">{title} search unavailable.</span>
           ) : (
-            <MissionLoader compact label="Searching…" />
+            subtitle
           )}
         </span>
+        {a === null && (
+          <span className="text-button">
+            <RotateCcw size={14} /> Retry
+          </span>
+        )}
         {a && (
           <>
             <small>
@@ -97,7 +108,7 @@ function ComparisonRow({
             <button className="text-button" onClick={openGraph}>
               Open in graph <ArrowUpRight size={14} />
             </button>
-            <small>{a.elapsed} ms</small>
+            <small>{queryTime(a)}</small>
           </div>
         </div>
       )}
@@ -106,28 +117,45 @@ function ComparisonRow({
 }
 
 export function Compare({
-  question,
+  results,
   close,
 }: {
-  question: string;
+  results: SearchResults;
   close: () => void;
 }) {
-  const [answers, update] = useState<Results>({});
+  const { question, saved } = results;
+  const [answers, update] = useState<Results>(() => ({ ...saved }));
+  const searching = modeKeys.some((mode) => answers[mode] === undefined);
+  const ready = modeKeys.filter((mode) => answers[mode]).length;
+  const progress = ready + " of " + modeKeys.length;
+  const requests = useRef<AbortController | null>(null);
   const { ask } = useMission();
+  const run = useCallback(
+    async (missing: Mode[]) => {
+      const signal = requests.current?.signal;
+      if (!signal || signal.aborted || !missing.length) return;
+      const pending = new Set(missing);
+      function finish(mode: Mode, answer: Answer | null) {
+        if (signal?.aborted || !pending.delete(mode)) return;
+        if (answer) saved[mode] = answer;
+        update((prev) => ({ ...prev, [mode]: answer }));
+      }
+      try {
+        await compareMethods(question, missing, signal, finish);
+      } catch {
+        // The connection can fail after a subset of methods arrived.
+      } finally {
+        for (const mode of pending) finish(mode, null);
+      }
+    },
+    [question, saved],
+  );
   useEffect(() => {
-    const abort = new AbortController();
-    for (const mode of modeKeys)
-      query(question, mode, abort.signal)
-        .then((result) => {
-          if (!abort.signal.aborted)
-            update((prev) => ({ ...prev, [mode]: result }));
-        })
-        .catch(() => {
-          if (!abort.signal.aborted)
-            update((prev) => ({ ...prev, [mode]: null }));
-        });
-    return () => abort.abort();
-  }, [question]);
+    const controller = new AbortController();
+    requests.current = controller;
+    void run(modeKeys.filter((m) => !saved[m]));
+    return () => controller.abort();
+  }, [saved, run]);
   return (
     <Modal
       title="Compare search methods"
@@ -136,13 +164,31 @@ export function Compare({
     >
       <div className="scroll-dialog">
         <h3>{question}</h3>
-        <EvidenceOverlap answers={answers} />
+        {searching || ready < modeKeys.length ? (
+          <div className="overlap compare-progress">
+            {searching ? (
+              <MissionLoader
+                compact
+                label={progress + " methods ready"}
+                delayed={"Still searching… · " + progress + " ready"}
+              />
+            ) : (
+              progress + " methods ready"
+            )}
+          </div>
+        ) : (
+          <EvidenceOverlap answers={answers} />
+        )}
         <div className="compare-grid">
           {modeKeys.map((mode) => (
             <ComparisonRow
               key={mode}
               mode={mode}
               results={answers}
+              retry={() => {
+                update((prev) => ({ ...prev, [mode]: undefined }));
+                void run([mode]);
+              }}
               openGraph={() => {
                 close();
                 ask(question, mode);

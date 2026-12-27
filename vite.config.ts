@@ -83,7 +83,11 @@ function nativeApi(): Plugin {
     });
     const base = "http://127.0.0.1:" + port;
     server.middlewares.use("/api", async (req, res) => {
-      if (!["/ask", "/health", "/study", "/radio"].includes(req.url ?? "")) {
+      if (
+        !["/ask", "/compare", "/health", "/study", "/radio"].includes(
+          req.url ?? "",
+        )
+      ) {
         res.writeHead(404).end();
         return;
       }
@@ -103,18 +107,36 @@ function nativeApi(): Plugin {
       }
       const body = Buffer.concat(chunks).toString("utf8");
       const deadline = Date.now() + 25000;
+      const stop = new AbortController();
+      res.once("close", () => stop.abort());
       do {
         try {
           const reply = await fetch(base + "/api" + req.url, {
             method: req.method,
+            signal: stop.signal,
             body: req.method === "POST" ? body : undefined,
             headers: { "Content-Type": req.headers["content-type"] ?? "" },
           });
-          res
-            .writeHead(reply.status, { "Content-Type": "application/json" })
-            .end(await reply.text());
+          const headers: Record<string, string> = {
+            "Content-Type":
+              reply.headers.get("content-type") ?? "application/json",
+          };
+          const timing = reply.headers.get("server-timing");
+          if (timing) headers["Server-Timing"] = timing;
+          res.writeHead(reply.status, headers);
+          if (reply.body) {
+            const reader = reply.body.getReader();
+            while (true) {
+              const chunk = await reader.read();
+              if (chunk.done) break;
+              res.write(chunk.value);
+            }
+          }
+          res.end();
           return;
         } catch {
+          if (stop.signal.aborted) return;
+          if (res.headersSent) return res.end();
           if (stopped) break;
           await new Promise((resolve) => setTimeout(resolve, 250));
         }

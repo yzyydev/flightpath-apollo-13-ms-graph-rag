@@ -108,6 +108,31 @@ The question must contain 1–400 characters after trimming. The mode is `local`
 | `trace.path`, `topics`, `followups` | Matched path, topic labels and DRIFT questions when applicable. |
 | `trace.scope` | A declared collection limit with a plain-language `reason` and optional search term in `lookup`. Null when no explicit limit matched. |
 | `trace.tokens` and `elapsed` | The engine’s reported prompt count with a WordPiece budget and server-side elapsed milliseconds. These diagnostic figures use local token counts and timing. |
+| `example` | Present and true for an exact built-in question served while a hosted worker starts. Its trace and elapsed time describe the build-time GraphRAG run. |
+
+### Comparing methods
+
+`POST /api/compare` takes one question and one to four distinct methods. Try it after running Local.
+
+```sh
+curl -N http://127.0.0.1:3000/api/compare \
+  -H 'Content-Type: application/json' \
+  -d '{"question":"How did duct tape save lives?","modes":["global","drift","basic"]}'
+```
+
+The response is a UTF-8 event stream. Each `data` line carries a JSON object with `mode` and `answer`. The latter has the same shape as `/api/ask`. A failed method returns `null`. An unsupported question returns a normal answer with an empty `blocks` array. The arrival order depends on which search finishes first.
+
+The browser holds successful responses for the current question in memory. A comparison requests only missing methods. **Open in graph** and the method tabs display the original result, including its citations and search trace. Choosing **New question** clears these responses. A retry in Compare requests just that row. Closing the dialog cancels unfinished work in the browser.
+
+On the hosted service, `Server-Timing` separates the index wait from the single-method search time. The server allows 15 seconds for index startup and six seconds for an individual search. If the connection or response body stalls, the browser stops waiting at 22 seconds. The guided tour also offers **Continue** after 2.5 seconds, so the visitor can open the report right away.
+
+To time the actual controls, start Flightpath and run `node scripts/measure-search.mjs` in a second terminal. The script uses a new Chromium profile at 1440 × 900. For a private instance, supply its HTTPS origin and the password file from outside the repository.
+
+```sh
+node scripts/measure-search.mjs https://your-project.vercel.app < /path/to/private-password
+```
+
+Each JSON line records a step, elapsed milliseconds and the number of API requests. The timer starts before the click or Enter key and stops when the next control is visible or all four previews have arrived. `networkMs` covers the request through the end of the response. `server` shows any timing data the host supplied. The script checks the guided example, another suggested question and a custom question. It fails on unexpected requests, including a second search for an answer already in memory. Compare an idle first visit with an immediate repeat on the same connection.
 
 ### Search the radio record at a point in the flight
 
@@ -203,7 +228,7 @@ The [Vercel configuration](../vercel.json) routes the entire origin to the `priv
 
 1. Use the repository root as the project root and let `vercel.json` configure the container. Set `PORT` to `3000` in the project settings.
 2. Generate a random shared password in a password manager. Use 24 or more random URL-safe characters. Set `FLIGHTPATH_PASSWORD` as a production **Secret**. Give preview builds a separate secret. Keep both out of Git, Docker build arguments, URLs and any `VITE_` variable. Missing settings, passwords under 20 or over 128 characters and surrounding whitespace keep the site locked.
-3. Run `npm run verify` and build the private image with `docker build --target private -t flightpath-graphrag:private .`. Deploy the tested revision. The first sign-in starts the local search index in the background. API requests wait for it. The hosted version includes the saved Qwen3 experiments and both searchable indexes. Live text generation stays on the loopback installation.
+3. Run `npm run verify` and build the private image with `docker build --target private -t flightpath-graphrag:private .`. Deploy the tested revision. Sign-in or loading the graph starts the Explorer index in the background. The hosted image [runs GraphRAG](../atlas/examples.py) against the [example prompts](../scripts/examples.mjs) during the build. While an instance starts, an exact match can use its saved answer, labeled **Saved GraphRAG run** in the trace. All other prompts use live search. The saved results stay outside the web root and never include visitor questions. The two Standard indexes load separately when a study or a full health check needs them. Live text generation stays on the loopback installation.
 4. Open the production domain in a clean browser. Test an incorrect password, sign in, follow **Start exploring** to a numbered source, then sign out. At narrow widths, **Sign out** is in the menu. Run the check below with Node.js 24 and the password supplied on standard input from a private file outside the repository. Substitute your own HTTPS origin without a trailing slash.
 
 ```sh

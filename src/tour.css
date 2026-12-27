@@ -76,6 +76,9 @@
     transparent
   );
 }
+.tour-actions .text-button {
+  min-height: 44px;
+}
 .tour-actions .mission-loader {
   font-size: clamp(12px, 1vw, 16px);
   gap: 8px;

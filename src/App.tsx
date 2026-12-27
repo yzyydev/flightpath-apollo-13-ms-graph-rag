@@ -3,6 +3,8 @@ import { Network, BookOpen } from "lucide-react";
 import {
   Mission,
   fetchJSON,
+  hosted,
+  type SearchResults,
   indexBy,
   modeKeys,
   query,
@@ -16,7 +18,8 @@ import {
 } from "./model";
 import { Header } from "./Navigation";
 import { changePage } from "./Motion";
-import { GuidedTour, tourQuestion } from "./GuidedTour";
+import { GuidedTour } from "./GuidedTour";
+import { tourQuestion } from "./questions";
 import { GraphMap } from "./GraphMap";
 import { pathBetween, through } from "./layout";
 import { Ask } from "./Ask";
@@ -125,7 +128,18 @@ export default function App({
     setReader(uid);
     setHighlight(term);
   }
-  const [comparison, compare] = useState("");
+  // Keep at most four successful answers for this one question. Switching
+  // methods and opening the graph use exactly what the visitor inspected.
+  const current = useRef<SearchResults | null>(null);
+  const [comparison, showComparison] = useState<SearchResults | null>(null);
+  function resultsFor(q: string) {
+    if (current.current?.question !== q)
+      current.current = { question: q, saved: {} };
+    return current.current;
+  }
+  function compare(q: string) {
+    showComparison(q ? resultsFor(q) : null);
+  }
   const [tour, step] = useState(guided ? 0 : -1);
   const [paths, setPaths] = useState(false);
   const [visit, resetMap] = useState(0);
@@ -143,9 +157,10 @@ export default function App({
   );
   const pathNodes = paths ? through(pair[0], path) : [];
   useEffect(() => {
-    fetchJSON<{ languageModel: string | null }>("/api/health")
-      .then((health) => setModel(health.languageModel))
-      .catch(() => setModel(null));
+    if (!hosted)
+      fetchJSON<{ languageModel: string | null }>("/api/health")
+        .then((health) => setModel(health.languageModel))
+        .catch(() => setModel(null));
     return () => request.current?.abort();
   }, []);
   // Keep the answer, open passage and tour step intact on a network retry.
@@ -198,7 +213,8 @@ export default function App({
     window.scrollTo(0, 0);
     main.current?.scrollTo(0, 0);
   }, [view]);
-  function clear() {
+  function clear(keepResults = false) {
+    if (!keepResults) current.current = null;
     markSource("");
     request.current?.abort();
     wait(false);
@@ -258,7 +274,8 @@ export default function App({
     if (!q) return;
     if (!touring) step(-1);
     const controller = new AbortController();
-    clear();
+    clear(true);
+    const results = resultsFor(q);
     request.current = controller;
     route("explorer", true);
     changeMode(method);
@@ -266,17 +283,21 @@ export default function App({
     wait(true);
     let data: Answer;
     try {
-      data = await query(q, method, controller.signal);
-    } catch {
+      data =
+        results.saved[method] ?? (await query(q, method, controller.signal));
+    } catch (reason) {
       if (controller.signal.aborted) return;
       setError(
-        "The search service is unavailable. Try again in a moment. You can still browse the graph and source archive.",
+        reason instanceof DOMException && reason.name === "TimeoutError"
+          ? "The search took too long. Try again or choose another method."
+          : "The search service is unavailable. Try again in a moment. You can still browse the graph and source archive.",
       );
       wait(false);
       return;
     }
     const reveal = () => {
       if (controller.signal.aborted) return;
+      results.saved[method] = data;
       setAnswer(data);
       wait(false);
       save((previous) =>
@@ -320,6 +341,7 @@ export default function App({
       else void ask(tourQuestion, "local", true);
     }
     if (n === 2 || n === 3) {
+      if (pending) clear();
       setStack([]);
       setFocus({ kind: "edge", id: "R115" });
     }
@@ -463,9 +485,7 @@ export default function App({
       ) : (
         <Guide intro={() => navigate("intro")} />
       )}
-      {comparison && (
-        <Compare question={comparison} close={() => compare("")} />
-      )}
+      {comparison && <Compare results={comparison} close={() => compare("")} />}
       {reader && (
         <SourceReader
           uid={reader}

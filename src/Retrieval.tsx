@@ -11,6 +11,7 @@ import {
   book,
   locationOf,
   modes,
+  queryTime,
   modeKeys,
   saveJSON,
   sources,
@@ -200,7 +201,7 @@ export function Retrieval({
       <div className="dialog-actions">
         <small>
           {trace.tokens.toLocaleString("en-US")} context tokens ·{" "}
-          {answer.elapsed} ms
+          {queryTime(answer)}
         </small>
         <button
           className="button secondary"
@@ -228,7 +229,8 @@ export function EvidenceOverlap({
   const ids = unique(refs.flatMap((s) => Array.from(s))).sort(
     (a, b) => count(b) - count(a),
   );
-  if (!ids.length) return null;
+  if (!ids.length)
+    return <p className="overlap compare-progress">No citations to compare</p>;
   const shared = ids.filter((id) => count(id) === modeKeys.length).length;
   return (
     <details className="overlap">

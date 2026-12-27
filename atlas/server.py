@@ -2,23 +2,30 @@
 
 import argparse
 import asyncio
+import json
+import logging
 from contextlib import ExitStack, asynccontextmanager
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from time import perf_counter
 from typing import Literal
 
 import uvicorn
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.gzip import GZipMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from atlas import llama
 from atlas.corpus import ROOT
 from atlas.synthesis import summarize
 
+logger = logging.getLogger("uvicorn.error")
+STARTUP_SECONDS = 15
+SEARCH_SECONDS = 6
+Mode = Literal["local", "global", "drift", "basic"]
 LOOPBACK = {"localhost", "127.0.0.1", "::1"}
 
 
@@ -28,7 +35,18 @@ class Prompt(BaseModel):
 
 
 class Question(Prompt):
-    mode: Literal["local", "global", "drift", "basic"] = "local"
+    mode: Mode = "local"
+
+
+class Comparison(Prompt):
+    modes: list[Mode] = Field(min_length=1, max_length=4)
+
+    @field_validator("modes")
+    @classmethod
+    def distinct(cls, modes):
+        if len(set(modes)) != len(modes):
+            raise ValueError("Request each method once.")
+        return modes
 
 
 class MethodQuery(Question):
@@ -78,17 +96,18 @@ class BoundedJSON:
         return await self.app(scope, replay, send)
 
 
-def load_index(state, stack):
+def load_index(state):
     from atlas.radio import RadioIndex
     from atlas.search import Search
-    from atlas.study import load_studies
 
     state.search = Search()
     state.radio = RadioIndex(state.search)
+
+
+def load_lab(state, stack):
+    from atlas.study import load_studies
+
     folder = Path(stack.enter_context(TemporaryDirectory(prefix="flightpath-")))
-    state.model = (
-        stack.enter_context(llama.serve(folder / "llama.log")) if state.use_model else None
-    )
     state.studies = load_studies(folder, state.search.archive.encoder, state.model)
     stack.callback(state.studies.clear)
 
@@ -98,31 +117,50 @@ async def lifespan(app):
     state = app.state
     state.limit = asyncio.Semaphore(3)
     state.generation = asyncio.Lock()
+    state.model = None
     with ExitStack() as stack:
-        # A private deployment can serve the sign-in page immediately and start
-        # loading the index once, in parallel with the signed-in visitor's tour.
-        loading = None
+        if state.use_model:
+            folder = Path(stack.enter_context(TemporaryDirectory(prefix="flightpath-")))
+            state.model = stack.enter_context(llama.serve(folder / "llama.log"))
 
-        def warm():
-            nonlocal loading
-            if loading is None:
-                loading = asyncio.create_task(asyncio.to_thread(load_index, state, stack))
-            return loading
+        # Only the event loop starts jobs. Share in-flight work, including
+        # across disconnects, but never pin a rejected task for the process lifetime.
+        jobs = {}
 
-        if getattr(state, "private", False):
-            state.warm = warm
-        else:
-            load_index(state, stack)
+        def start(loader, *args):
+            job = jobs.get(loader)
+            if job is None or (job.done() and (job.cancelled() or job.exception())):
+                job = asyncio.create_task(asyncio.to_thread(loader, state, *args))
+                jobs[loader] = job
+            return job
+
+        state.warm = lambda: start(load_index)
+        state.lab = lambda: start(load_lab, stack)
         try:
+            if not getattr(state, "private", False):
+                await state.warm()
+                await state.lab()
             yield
         finally:
-            if loading is not None:
-                await loading
+            await asyncio.gather(*jobs.values(), return_exceptions=True)
             state.model = None
+
+
+async def ready(state, *, lab=False):
+    """The research indexes are independent of Explorer and the radio log."""
+    try:
+        async with asyncio.timeout(STARTUP_SECONDS):
+            await asyncio.shield(state.warm())
+            if lab:
+                await asyncio.shield(state.lab())
+    except Exception as error:
+        logger.warning("Index unavailable (%s)", type(error).__name__)
+        raise HTTPException(503, "Index still starting. Try again shortly.") from error
 
 
 app = FastAPI(title="Flightpath", version="1.0", lifespan=lifespan, docs_url=None, redoc_url=None)
 app.state.use_model = False
+app.state.examples = {}
 app.add_middleware(GZipMiddleware, minimum_size=1200)
 app.add_middleware(BoundedJSON)
 
@@ -133,8 +171,9 @@ async def validation_error(request, exc):
 
 
 @app.get("/api/health")
-def health(request: Request):
+async def health(request: Request):
     state = request.app.state
+    await ready(state, lab=True)
     archive = state.search.archive
     return {
         "graphrag": archive.graph["version"],
@@ -178,14 +217,67 @@ async def retrieve(state, question):
         return await asyncio.to_thread(asyncio.run, query)
 
 
+async def prepare(state, question):
+    """Return exact built-in examples only while this worker is starting."""
+    started = perf_counter()
+    if not state.warm().done() and question in state.examples:
+        return state.examples[question], {"Server-Timing": 'example;desc="Saved GraphRAG run"'}
+    await ready(state)
+    return {}, {"Server-Timing": f"startup;dur={(perf_counter() - started) * 1000:.1f}"}
+
+
+async def search(state, body, examples):
+    if body.mode in examples:
+        return {**examples[body.mode], "example": True}
+    async with asyncio.timeout(SEARCH_SECONDS):
+        return await retrieve(state, body)
+
+
 @app.post("/api/ask")
 async def ask(body: Question, request: Request):
-    return await retrieve(request.app.state, body)
+    state = request.app.state
+    examples, headers = await prepare(state, body.question)
+    try:
+        result = await search(state, body, examples)
+    except TimeoutError as error:
+        raise HTTPException(504, "Search timed out.") from error
+    if not examples:
+        headers["Server-Timing"] += f", search;dur={result['elapsed']}"
+    return JSONResponse(result, headers=headers)
+
+
+@app.post("/api/compare")
+async def compare(body: Comparison, request: Request):
+    """A single worker streams each missing method as soon as it finishes."""
+    state = request.app.state
+    examples, headers = await prepare(state, body.question)
+
+    async def run(mode):
+        try:
+            result = await search(state, Question(question=body.question, mode=mode), examples)
+        except Exception as error:  # noqa: BLE001 - never discard successful sibling results
+            logger.warning("Comparison %s unavailable (%s)", mode, type(error).__name__)
+            result = None
+        return {"mode": mode, "answer": result}
+
+    async def events():
+        jobs = [asyncio.create_task(run(m)) for m in body.modes]
+        try:
+            for job in asyncio.as_completed(jobs):
+                yield "data: " + json.dumps(await job, ensure_ascii=False) + "\n\n"
+        finally:
+            for job in jobs:
+                job.cancel()
+            await asyncio.gather(*jobs, return_exceptions=True)
+
+    headers["X-Accel-Buffering"] = "no"
+    return StreamingResponse(events(), media_type="text/event-stream", headers=headers)
 
 
 @app.post("/api/radio")
 async def radio(body: RadioQuery, request: Request):
     state = request.app.state
+    await ready(state)
     async with state.limit:
         return await asyncio.to_thread(
             state.radio.retrieve, body.question, body.until, body.channel
@@ -195,6 +287,7 @@ async def radio(body: RadioQuery, request: Request):
 @app.post("/api/study")
 async def study(body: Experiment, request: Request):
     state = request.app.state
+    await ready(state, lab=True)
     index = state.studies[body.run]
     if body.generate:
         async with local_model(request) as model:

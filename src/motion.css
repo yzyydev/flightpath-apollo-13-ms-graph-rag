@@ -45,10 +45,10 @@
     transition: opacity 0.18s ease-out;
   }
   .mission-loader .signal-sweep {
-    animation: signal-pass 1.35s ease-in-out 3;
+    animation: signal-pass 1.35s ease-in-out infinite;
   }
   .mission-loader circle {
-    animation: signal-node 1.35s ease-in-out 3;
+    animation: signal-node 1.35s ease-in-out infinite;
   }
   .mission-loader circle:nth-of-type(2) {
     animation-delay: 0.45s;

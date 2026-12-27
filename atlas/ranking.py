@@ -170,7 +170,10 @@ class Archive:
         self.nodes = {n["id"]: n for n in graph["nodes"]}
         self.edges = {e["id"]: e for e in graph["edges"]}
         self.groups = {g["id"]: g for g in graph["groups"]}
-        self.encoder = Encoder()
+        # A query encodes short strings. Parallelism is across methods and
+        # visitors here. Extra ONNX threads spin while competing for the same
+        # small CPU allocation. Bulk index builds retain their own thread pool.
+        self.encoder = Encoder(threads=1)
         self.vectors = {}
         with np.load(DATA / "vectors.npz", allow_pickle=False) as arrays:
             for name, texts in embedding_inputs(graph, units).items():

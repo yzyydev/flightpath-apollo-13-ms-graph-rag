@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import {
   microsoft,
+  queryTime,
   modes,
   modeKeys,
   unique,
@@ -212,7 +213,7 @@ export function MethodTrace({ answer }: { answer: Answer }) {
           )}
           <small>
             {trace.tokens.toLocaleString("en-US")} context tokens ·{" "}
-            {answer.elapsed} ms
+            {queryTime(answer)}
           </small>
         </div>
       )}
@@ -330,7 +331,7 @@ export function Ask({
             <button
               key={key}
               aria-pressed={mode === key}
-              disabled={pending}
+              disabled={pending && mode === key}
               onClick={() => {
                 changeMode(key);
                 ask(question, key);
@@ -342,7 +343,11 @@ export function Ask({
         </div>
         {pending && (
           <div className="pending">
-            <MissionLoader compact label="Searching the mission archive…" />
+            <MissionLoader
+              compact
+              label="Searching the mission archive…"
+              delayed="Still searching. You can switch methods."
+            />
           </div>
         )}
         {error && (
@@ -366,6 +371,7 @@ export function Ask({
               </button>
               {answer.blocks.length > 0 && (
                 <CopyButton
+                  key={answer.mode}
                   value={
                     answer.question +
                     " · " +

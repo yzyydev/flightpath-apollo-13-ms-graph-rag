@@ -25,10 +25,15 @@ test("the opt-in CPU model rewrites retrieved evidence and answers from both Sta
   await button("Skip intro").click();
   await button("How did duct tape save lives?").click();
   const original = await page.locator(".answers").innerText();
+  await page.route("**/api/draft", (route) => route.fulfill({ status: 429 }), {
+    times: 1,
+  });
+  await button("Draft with Qwen3").click();
+  await expect(page.getByRole("alert")).toContainText("still working");
   const response = page.waitForResponse((r) => r.url().endsWith("/api/draft"), {
     timeout: 210_000,
   });
-  await button("Draft with Qwen3").click();
+  await button("Try again").click();
   await expect(page.locator(".model-progress")).toBeVisible();
   await expect(page.locator(".model-progress .spin")).toHaveCSS(
     "animation-iteration-count",

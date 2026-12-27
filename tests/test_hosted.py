@@ -72,6 +72,7 @@ def test_private_landing_page_and_all_routes_are_protected(demo, password):
         assert form.headers["cache-control"] == "private, no-store"
         assert client.head("/archive.json").status_code == 401
         assert client.post("/api/ask", json={}).status_code == 401
+        assert client.post("/api/compare", json={}).status_code == 401
         for path in [
             "/archive.json",
             "/assets/sample.mp4",

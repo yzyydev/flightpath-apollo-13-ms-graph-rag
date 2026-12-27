@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Cpu, LoaderCircle, RotateCcw, TriangleAlert } from "lucide-react";
-import { modes, useMission, type Answer } from "./model";
+import { fetchJSON, hosted, modes, useMission, type Answer } from "./model";
 import { Citation, CopyButton, Modal } from "./ui";
 
 export type Tokens = { prompt: number; output: number };
@@ -16,12 +16,15 @@ export async function experiment<T>(
   body: object,
   signal?: AbortSignal,
 ): Promise<T> {
-  const response = await fetch("/api/" + route, {
+  const options = {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
     signal,
-  });
+  };
+  // Only the loopback app can run long CPU generation jobs.
+  if (hosted) return fetchJSON<T>("/api/" + route, options);
+  const response = await fetch("/api/" + route, options);
   if (!response.ok) {
     const message = {
       429: "The local model is still working. Please try again in a moment.",

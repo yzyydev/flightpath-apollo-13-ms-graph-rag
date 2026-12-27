@@ -23,6 +23,7 @@ import {
 } from "./model";
 import { Citation, Marked } from "./ui";
 import { Evaluation } from "./Evaluation";
+import { methodQuestions, tourQuestion as ductTape } from "./questions";
 
 const topics = ["Example", "Methods", "Evaluation", "About"] as const;
 const steps = [
@@ -49,26 +50,25 @@ const steps = [
 ];
 const lessons: Record<Mode, { question: string; detail: string }> = {
   basic: {
-    question: "Who said “that roll of gray tape”?",
+    question: methodQuestions.basic,
     detail:
       "Find similar passages. Put a phrase in quotes to look for those exact words.",
   },
   local: {
-    question: "What caused the explosion?",
+    question: methodQuestions.local,
     detail:
       "Start with an entity and follow its connections to reports and passages.",
   },
   global: {
-    question: "What were the main challenges of Apollo 13?",
+    question: methodQuestions.global,
     detail: "Combine findings from community reports for a mission-wide view.",
   },
   drift: {
-    question: "How did the astronauts get home?",
+    question: methodQuestions.drift,
     detail:
       "Use reports to ask follow-up questions, then run local searches for each.",
   },
 };
-const ductTape = "How did duct tape save lives?";
 
 function Example({ step }: { step: number }) {
   const { units, nodes, edges, graph, select, ask, compare, retryArchive } =

@@ -963,9 +963,7 @@ export function GraphMap({
       <g className="source-layer">
         {plottedSources.map(({ s, p, lit, color, number, opacity }) => {
           if (Boolean(number) !== numbered) return null;
-          const read = () => {
-            if (!drag.current?.moving) openSource(s.id);
-          };
+          const read = () => openSource(s.id);
           if (!number) {
             // A transparent stroke gives each small dot its full hit area
             // without a second circle and wrapper for every passage.
@@ -1058,8 +1056,12 @@ export function GraphMap({
             setHover("");
           }
         }}
+        onClickCapture={(e) => {
+          // Suppress only the pointer click generated at the end of a drag.
+          // Keyboard and assistive activations must still open the selection.
+          if (e.detail && drag.current?.moving) e.stopPropagation();
+        }}
         onClick={(e) => {
-          if (drag.current?.moving) return;
           if (e.target === svg.current) {
             setHover("");
             if (focus) select(null);
@@ -1083,10 +1085,8 @@ export function GraphMap({
                 zoom={cam.k}
                 focus={focus}
                 pick={(id) => {
-                  if (!drag.current?.moving) {
-                    select({ kind: "group", id });
-                    expand(false);
-                  }
+                  select({ kind: "group", id });
+                  expand(false);
                 }}
               />
             ) : (
@@ -1134,10 +1134,8 @@ export function GraphMap({
                           } as CSSProperties
                         }
                         onClick={() => {
-                          if (!drag.current?.moving) {
-                            select({ kind: "edge", id: e.id });
-                            expand(false);
-                          }
+                          select({ kind: "edge", id: e.id });
+                          expand(false);
                         }}
                       >
                         <title>
@@ -1273,11 +1271,9 @@ export function GraphMap({
                         }}
                         onPointerLeave={() => setHover("")}
                         onClick={() => {
-                          if (!drag.current?.moving) {
-                            chooseNode(id);
-                            setHover("");
-                            expand(false);
-                          }
+                          chooseNode(id);
+                          setHover("");
+                          expand(false);
                         }}
                       >
                         <title>

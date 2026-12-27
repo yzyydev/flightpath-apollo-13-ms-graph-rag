@@ -59,11 +59,11 @@ def prepare():
 
 
 class Encoder:
-    def __init__(self):
+    def __init__(self, *, threads=None):
         ort.disable_telemetry_events()
         prepare()
         options = ort.SessionOptions()
-        options.intra_op_num_threads = min(os.cpu_count() or 1, 3)
+        options.intra_op_num_threads = threads or min(os.cpu_count() or 1, 3)
         options.inter_op_num_threads = 1
         self.model = ort.InferenceSession(
             str(MODEL / "onnx/model_quantized.onnx"), options, providers=["CPUExecutionProvider"]

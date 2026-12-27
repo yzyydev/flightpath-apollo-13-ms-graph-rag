@@ -9,11 +9,11 @@ import { ArrowLeft, ArrowRight, ArrowUpRight, RotateCcw } from "lucide-react";
 import { DotIcon } from "./GraphGlyph";
 import { Starfield } from "./Starfield";
 import { unique, useMission, type Answer } from "./model";
-import { changePage, MissionLoader } from "./Motion";
+import { changePage, MissionLoader, useDelayed } from "./Motion";
 import { Modal, Citation } from "./ui";
+import { tourQuestion } from "./questions";
 import "./tour.css";
 
-export const tourQuestion = "How did duct tape save lives?";
 const stops = [
   {
     title: tourQuestion,
@@ -270,6 +270,7 @@ export function GuidedTour({
   const page = useRef<HTMLElement>(null);
   const title = useRef<HTMLHeadingElement>(null);
   const showLoad = index === 1 && pending;
+  const delayed = useDelayed(showLoad);
   // Keep the question and its graph in place during the real Local request.
   const scene = showLoad ? 0 : index;
   const current = stops[scene];
@@ -326,7 +327,13 @@ export function GuidedTour({
                 Try again, or continue with the original mission records.
               </p>
             ) : (
-              <p>{scene === 1 ? firstClaim?.text : current.detail}</p>
+              <p>
+                {delayed
+                  ? "You can keep waiting or go straight to the evidence."
+                  : scene === 1
+                    ? firstClaim?.text
+                    : current.detail}
+              </p>
             )}
           </div>
           <div className="tour-actions">
@@ -345,7 +352,17 @@ export function GuidedTour({
               </button>
             )}
             {showLoad ? (
-              <MissionLoader compact label="Searching the graph…" />
+              <>
+                <MissionLoader
+                  compact
+                  label={delayed ? "Still searching…" : "Searching the graph…"}
+                />
+                {delayed && (
+                  <button className="text-button" onClick={next}>
+                    Continue <ArrowRight size={16} />
+                  </button>
+                )}
+              </>
             ) : (
               <button className="launch-cta" onClick={next}>
                 {unavailable ? "Continue" : current.action}

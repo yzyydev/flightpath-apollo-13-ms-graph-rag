@@ -94,6 +94,7 @@ export type Answer = {
   mode: Mode;
   engine: Mode;
   elapsed: number;
+  example?: boolean;
   blocks: { text: string; edge?: string; quote?: string; refs: string[] }[];
   trace: {
     scope?: { reason: string; lookup: string } | null;
@@ -229,23 +230,104 @@ export function useMission() {
   if (!value) throw new Error("Missing mission data");
   return value;
 }
-export async function fetchJSON<T>(
-  url: string,
-  options?: RequestInit,
-): Promise<T> {
-  const response = await fetch(url, options);
-  if (hosted && response.status === 401) location.reload();
-  if (!response.ok)
-    throw new Error(
-      "The data service did not respond (" + response.status + ").",
-    );
-  return response.json();
+export function queryTime(answer: Answer) {
+  return answer.example ? "Saved GraphRAG run" : answer.elapsed + " ms";
 }
-export function query(q: string, mode: Mode, signal?: AbortSignal) {
-  return fetchJSON<Answer>("/api/ask", {
+
+// The deadline includes reading the body. A connection can stall after its
+// headers (or the first row of a comparison) have already arrived.
+async function requestData<T>(
+  url: string,
+  options: RequestInit,
+  read: (response: Response) => Promise<T>,
+): Promise<T> {
+  const parent = options.signal;
+  const controller = new AbortController();
+  const cancel = () => controller.abort();
+  parent?.throwIfAborted();
+  parent?.addEventListener("abort", cancel, { once: true });
+  const timer = setTimeout(
+    () =>
+      controller.abort(new DOMException("Search timed out", "TimeoutError")),
+    22000,
+  );
+  try {
+    const response = await fetch(url, {
+      ...options,
+      signal: controller.signal,
+    });
+    if (hosted && response.status === 401) location.reload();
+    if (!response.ok)
+      throw new Error(
+        "The data service did not respond (" + response.status + ").",
+      );
+    return await read(response);
+  } finally {
+    clearTimeout(timer);
+    parent?.removeEventListener("abort", cancel);
+  }
+}
+
+export function fetchJSON<T>(url: string, options: RequestInit = {}) {
+  return requestData<T>(url, options, (response) => response.json());
+}
+
+function post(body: object, signal?: AbortSignal): RequestInit {
+  return {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ question: q, mode }),
+    body: JSON.stringify(body),
     signal,
-  });
+  };
+}
+
+export function query(question: string, mode: Mode, signal: AbortSignal) {
+  return fetchJSON<Answer>("/api/ask", post({ question, mode }, signal));
+}
+
+export type SearchResults = {
+  question: string;
+  saved: Partial<Record<Mode, Answer>>;
+};
+
+export async function compareMethods(
+  question: string,
+  modes: Mode[],
+  signal: AbortSignal,
+  onResult: (mode: Mode, answer: Answer | null) => void,
+) {
+  // The endpoint emits one JSON data line per method, in completion order.
+  // Chunks may split a line or even a UTF-8 character in a citation.
+  await requestData(
+    "/api/compare",
+    post({ question, modes }, signal),
+    async (response) => {
+      const reader = response.body!.getReader();
+      const decoder = new TextDecoder();
+      let buffer = "";
+      try {
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) return;
+          const lines = (
+            buffer + decoder.decode(value, { stream: true })
+          ).split("\n");
+          buffer = lines.pop()!;
+          for (const line of lines) {
+            if (!line.startsWith("data:")) continue;
+            const { mode, answer }: { mode: Mode; answer: Answer | null } =
+              JSON.parse(line.slice(5));
+            if (
+              modes.includes(mode) &&
+              (answer === null ||
+                (answer?.mode === mode && answer.question === question))
+            )
+              onResult(mode, answer);
+          }
+        }
+      } finally {
+        await reader.cancel().catch(() => {});
+      }
+    },
+  );
 }

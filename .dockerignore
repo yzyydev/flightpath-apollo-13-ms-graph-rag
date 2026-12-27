@@ -5,6 +5,7 @@
 !index.html
 !tsconfig.json
 !vite.config.ts
+!scripts/examples.mjs
 !src/**
 !public/**
 !docs/flightpath.mp4
