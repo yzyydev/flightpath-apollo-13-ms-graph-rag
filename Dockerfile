@@ -44,15 +44,23 @@ COPY --from=dependencies /app/.venv .venv/
 USER flightpath
 EXPOSE 3000
 
-# Only the protected ASGI entrypoint serves this target. No public static route.
-FROM runtime AS private
-COPY --from=hosted-ui --chown=flightpath:flightpath /app/dist dist/
+FROM runtime AS hosted-base
 ENV OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 RAYON_NUM_THREADS=1
-# Generate actual GraphRAG results for built-in prompts outside the web root.
-# Keep bytecode for imports used by live searches to reduce cold-start cost.
-ENV PYTHONPYCACHEPREFIX=/home/flightpath/pycache
+
+# Materialize the runs and import cache as build artifacts. A hosting platform
+# can replace HOME or mount an empty home directory when it starts a worker.
+FROM hosted-base AS warmup
 RUN --mount=type=bind,from=hosted-ui,source=/app/questions.json,target=/tmp/questions.json \
-    PYTHONDONTWRITEBYTECODE= python -m atlas.examples /tmp/questions.json "$HOME/examples.json"
+    mkdir -p /tmp/flightpath-cache && \
+    PYTHONDONTWRITEBYTECODE= PYTHONPYCACHEPREFIX=/tmp/flightpath-cache/pycache \
+    python -m atlas.examples /tmp/questions.json /tmp/flightpath-cache/examples.json
+
+# Serve only through the protected ASGI entrypoint. The immutable runs are
+# copied next to the index and are outside the web root.
+FROM hosted-base AS private
+COPY --from=warmup /tmp/flightpath-cache/ artifacts/warm/
+ENV PYTHONPYCACHEPREFIX=/app/artifacts/warm/pycache
+COPY --from=hosted-ui --chown=flightpath:flightpath /app/dist dist/
 CMD ["python", "-m", "atlas.hosted"]
 
 FROM runtime AS local

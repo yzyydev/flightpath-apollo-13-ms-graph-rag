@@ -8,6 +8,7 @@ import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
+from atlas import hosted
 from atlas.hosted import COOKIE, MAX_AGE, PrivateSite
 from atlas.server import BoundedJSON, WebFiles
 
@@ -46,6 +47,20 @@ def demo(tmp_path):
         return TestClient(site, base_url=ORIGIN, follow_redirects=False)
 
     return make
+
+
+def test_saved_runs_belong_to_the_application_even_if_home_changes(tmp_path, monkeypatch):
+    root, home = tmp_path / "app", tmp_path / "provider"
+    home.mkdir()
+    monkeypatch.setattr(hosted, "ROOT", root)
+    monkeypatch.setenv("HOME", str(home))
+    monkeypatch.chdir(home)
+    (home / "examples.json").write_text('{"wrong": true}', encoding="utf-8")
+    assert hosted.load_examples() == {}
+    target = root / "artifacts" / "warm"
+    target.mkdir(parents=True)
+    (target / "examples.json").write_text('{"test": {"local": {}}}', encoding="utf-8")
+    assert hosted.load_examples() == {"test": {"local": {}}}
 
 
 def sign_in(client, password):

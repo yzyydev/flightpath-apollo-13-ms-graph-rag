@@ -17,6 +17,8 @@ from starlette.datastructures import MutableHeaders
 from starlette.requests import Request
 from starlette.responses import HTMLResponse, JSONResponse, RedirectResponse, Response
 
+from atlas.corpus import ROOT
+
 COOKIE = "__Host-flightpath"
 MAX_AGE = 12 * 60 * 60
 SIGN_IN = Path(__file__).with_name("access.html").read_text(encoding="utf-8")
@@ -137,13 +139,17 @@ class PrivateSite:
         return await response(scope, receive, private_send)
 
 
+def load_examples():
+    # Build assets belong to the application, not the runtime account.
+    path = ROOT / "artifacts" / "warm" / "examples.json"
+    return json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
+
+
 def main():
     from atlas.server import app
 
     app.state.private = True
-    examples = Path.home() / "examples.json"
-    if examples.is_file():
-        app.state.examples = json.loads(examples.read_text(encoding="utf-8"))
+    app.state.examples = load_examples()
     app.add_middleware(PrivateSite, password=os.environ.pop("FLIGHTPATH_PASSWORD", ""))
     uvicorn.run(app, host="0.0.0.0", port=int(os.environ.get("PORT", "3000")), access_log=False)
 

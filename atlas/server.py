@@ -185,6 +185,7 @@ async def health(request: Request):
         "embedding": "all-MiniLM-L6-v2",
         "languageModel": llama.NAME if state.model else None,
         "studyRuns": list(state.studies),
+        "savedQuestions": len(state.examples),
     }
 
 

@@ -54,6 +54,7 @@ const login = (p) =>
 const paths = [
   "/index.html",
   "/graph.json",
+  "/artifacts/warm/examples.json",
   "/archive.json",
   "/phrases.json",
   "/model-methods.json",
@@ -125,6 +126,15 @@ let start = Date.now();
 const guided = await post("/api/ask", { question: q, mode: "local" });
 const answer = await guided.json();
 assert(answer.blocks.some((b) => b.edge === "R115"));
+const timing = guided.headers.get("server-timing") || "";
+if (answer.example) assert.match(timing, /Saved GraphRAG run/);
+else {
+  const startup = /startup;dur=([0-9.]+)/.exec(timing);
+  assert(
+    startup && Number(startup[1]) < 1000,
+    "The guided answer waited for index startup",
+  );
+}
 console.log(
   "Guided",
   Date.now() - start,
@@ -169,6 +179,8 @@ assert.equal(health.passages, 2545);
 assert.equal(health.entities, 65);
 assert.equal(health.relationships, 144);
 assert.equal(health.languageModel, null);
+assert.equal(health.savedQuestions, 29, "Incomplete hosted examples");
+await get("/artifacts/warm/examples.json", 404);
 console.log(
   "Microsoft GraphRAG",
   health.graphrag,
