@@ -229,6 +229,7 @@ class Search:
             "engine": actual,
             "blocks": blocks,
             "trace": {
+                "scope": model.main.scope,
                 "speech": {
                     "words": model.main.original_words,
                     "roles": sorted(model.main.speakers),

@@ -226,6 +226,7 @@ export function MethodTrace({ answer }: { answer: Answer }) {
 export function AnswerText({ answer }: { answer: Answer }) {
   const refs = unique(answer.blocks.flatMap((b) => b.refs));
   const speech = answer.trace.speech;
+  const scope = answer.trace.scope;
   const { go, select } = useMission();
   return (
     <>
@@ -274,17 +275,22 @@ export function AnswerText({ answer }: { answer: Answer }) {
           <>
             <h3>No supporting evidence</h3>
             <p>
-              {speech
-                ? answer.engine === "global"
-                  ? "Community reports could not establish the speaker’s exact words. Try Local search or check the transcripts."
-                  : "No matching transmission appeared in the passages this search retrieved. You can check the full archive."
-                : "This search didn’t find enough evidence to answer. Try a different method or check the original records."}
+              {scope
+                ? scope.reason
+                : speech
+                  ? answer.engine === "global"
+                    ? "Community reports could not establish the speaker’s exact words. Try Local search or check the transcripts."
+                    : "No matching transmission appeared in the passages this search retrieved. You can check the full archive."
+                  : "This search didn’t find enough evidence to answer. Try a different method or check the original records."}
             </p>
             <button
               className="text-button"
-              onClick={() => go("archive", speech?.words)}
+              onClick={() => go("archive", scope?.lookup || speech?.words)}
             >
-              Search the source material <ArrowRight size={14} />
+              {scope?.lookup
+                ? "Search Sources for “" + scope.lookup + "”"
+                : "Search the source material"}{" "}
+              <ArrowRight size={14} />
             </button>
           </>
         )}

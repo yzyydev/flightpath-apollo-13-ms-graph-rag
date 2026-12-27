@@ -96,6 +96,7 @@ export type Answer = {
   elapsed: number;
   blocks: { text: string; edge?: string; quote?: string; refs: string[] }[];
   trace: {
+    scope?: { reason: string; lookup: string } | null;
     speech?: { words: string; roles: string[] } | null;
     topics: string[];
     path: string[];

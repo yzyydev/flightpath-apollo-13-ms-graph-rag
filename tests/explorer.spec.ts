@@ -1061,3 +1061,27 @@ test("Search replay reconstructs all four Local prompts byte for byte on a phone
       .evaluate((el) => el.scrollWidth - el.clientWidth),
   ).toBe(0);
 });
+
+test("a scope limit explains a misleading match and opens the full archive on that term", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await ask(page, "How much did the mission cost?");
+  const answer = page.locator(".answers");
+  await expect(answer).toContainText("No supporting evidence");
+  await expect(answer).toContainText("financial budget");
+  await expect(answer.locator(".citation")).toHaveCount(0);
+  await expect(page.getByText("Draft with Qwen3")).toHaveCount(0);
+  await button(page, "Search Sources for “cost”").click();
+  await expect(page.getByLabel("Search passages")).toHaveValue("cost");
+  await expect(page.locator(".result-table mark").first()).toHaveText(/cost/i);
+  await button(page, "Explorer").click();
+  await ask(page, "Tell me about the crew");
+  for (const name of ["Jim Lovell", "Jack Swigert", "Fred Haise"])
+    await expect(answer).toContainText(name);
+  await answer
+    .getByRole("button", { name: "Open source B4490" })
+    .first()
+    .click();
+  await expect(page.locator(".reader")).toContainText("Lovell");
+});

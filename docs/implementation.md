@@ -82,7 +82,7 @@ For graph searches, [topics.psv](../data/topics.psv) gives extra weight to relev
 
 Explorer answers are extractive. The adapter returns whole reviewed statements or source excerpts from records present in the search context. The graph statements cite the underlying records used to curate the links. A Global search can therefore cite a passage without retrieving its raw text during the query. A citation in the final answer and a record in the search context mean different things.
 
-The archive has scope checks for unsupported questions. If no graph match is found, the query uses Basic. An empty answer means the system did not find sufficient evidence. This heuristic can miss real answers and let through unrelated requests. Inspect the sources, particularly for negative claims and quoted speech.
+The [scope checks](../atlas/scope.py) flag known gaps such as personal preferences and the total mission budget. A recognized limit leaves the retrieved records available for inspection and suppresses the answer. Where possible, the UI offers a related phrase to find in Sources. A request to identify an exact quotation is checked against the wording itself. If no graph match is found, the query uses Basic. These heuristics can miss real answers and let unrelated material through. An empty answer describes the limits of this search.
 
 For direct requests such as “What did Houston say about gray tape?”, the excerpt selector checks the speaker code on individual transmissions. For quote attribution, put two or more words in double quotation marks and ask who said them. Matching ignores punctuation and case. A quote disconnected from reviewed links can fall back to Basic. Only matching lines within the chosen search context qualify. Local and DRIFT can use retrieved radio turns. Global requires the wording in the report itself and cannot verify individual speaker codes. On a miss, the Sources button carries the quoted words into the full archive’s substring search. Check punctuation there.
 
@@ -106,6 +106,7 @@ The question must contain 1–400 characters after trimming. The mode is `local`
 | `trace.steps` | Per-stage counts and IDs observed in the native search context. A DRIFT follow-up includes its question. |
 | `trace.nodes`, `edges`, `groups`, `units` | Distinct mapped entity seeds, relationships, community reports and directly retrieved passages. |
 | `trace.path`, `topics`, `followups` | Matched path, topic labels and DRIFT questions when applicable. |
+| `trace.scope` | A declared collection limit with a plain-language `reason` and optional search term in `lookup`. Null when no explicit limit matched. |
 | `trace.tokens` and `elapsed` | The engine’s reported prompt count with a WordPiece budget and server-side elapsed milliseconds. These diagnostic figures use local token counts and timing. |
 
 ### Search the radio record at a point in the flight

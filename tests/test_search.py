@@ -221,3 +221,63 @@ def test_reports_without_requested_words_are_insufficient(web):
     drift = ask(web, answer["question"], "drift")
     assert drift["blocks"][0]["refs"] == ["F850"]
     assert "F850" in drift["trace"]["units"]
+
+
+@pytest.mark.parametrize(
+    ("question", "expected"),
+    [
+        ("What happened?", {"R68", "R67"}),
+        ("Tell me about the crew", {"R1"}),
+        ("Did they make it?", {"R141"}),
+        ("Compare the two spacecraft", {"R39", "R40", "R136"}),
+        ("Compare the LM and CM", {"R39", "R40"}),
+        ("Describe the spacecraft", {"R39", "R40", "R41"}),
+        ("Which places did Apollo 13 visit?", {"R25", "R124", "R141"}),
+        ("Why did they go to the moon?", {"R30", "R31", "R124"}),
+        ("Was the return dangerous?", {"R118", "R131"}),
+        ("What was it like inside the capsule?", {"R98"}),
+        ("What happened to the LM after the accident?", {"R40", "R93"}),
+        ("What parts did Houston want for the homemade filter?", {"R111", "R113"}),
+    ],
+)
+def test_short_questions_preserve_the_intent(web, question, expected):
+    result = ask(web, question)
+    assert result["trace"]["scope"] is None
+    assert expected <= {b["edge"] for b in result["blocks"]}
+
+
+@pytest.mark.parametrize(
+    ("question", "lookup"),
+    [
+        ("How much did the mission cost?", "cost"),
+        ("How much money did Apollo 13 spend?", "cost"),
+        ("Who was the flight director?", "Flight director"),
+        ("What was Fred Haise’s diagnosis?", "medical"),
+        ("Which brand of tape did they use?", "gray tape"),
+        ("Where was the command module assembled?", "command module"),
+        ("How old was Jim Lovell?", "Lovell"),
+    ],
+)
+def test_scope_limits_explain_why_and_open_a_useful_lookup(web, question, lookup):
+    result = ask(web, question)
+    assert result["blocks"] == []
+    assert result["trace"]["scope"]["reason"]
+    assert result["trace"]["scope"]["lookup"] == lookup
+    assert result["trace"]["steps"]
+
+
+def test_scope_filter_preserves_resource_questions_and_exact_speech(web):
+    for text in [
+        "What was the power budget?",
+        "What did the flight director do?",
+        "What did the flight director say about the cost of the AGS?",
+        "Did the backup crew catch measles?",
+    ]:
+        assert ask(web, text)["trace"]["scope"] is None
+    price = ask(web, "Who said “how much does it cost me to keep the AGS up”?")
+    assert price["trace"]["scope"] is None
+    assert price["blocks"][0]["refs"] == ["F11947"]
+    assert price["blocks"][0]["quote"] == "061:36:04 · Flight director"
+    parts = ask(web, "Which materials did they use to build the filter?")
+    assert {"A5032", "A5934"} <= {r for b in parts["blocks"] for r in b["refs"]}
+    assert "gray tape" in " ".join(b["text"] for b in parts["blocks"])

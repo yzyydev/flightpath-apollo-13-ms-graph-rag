@@ -12,6 +12,7 @@ import numpy as np
 
 from atlas.corpus import DATA, PUBLIC, as_text, embedding_inputs, passages, table
 from atlas.embeddings import Encoder
+from atlas.scope import Limit, scope_limit
 
 
 def normalize(text):
@@ -154,6 +155,7 @@ class Ranking:
     quote: str
     speakers: set[str]
     original_words: str
+    scope: Limit | None
 
 
 class Archive:
@@ -297,9 +299,13 @@ class Archive:
             if not hits:
                 continue
             strength = 1 if max(len(h.split()) for h in hits) > 1 else 0.83
-            if title == "Personnel" and not re.search(
-                r"\b(who|names?|crew members|pilots?|commander|roles|onboard|aboard|how many|on board)\b",
-                text,
+            if (
+                title == "Personnel"
+                and useful - {"describe", "roster", "members"}
+                and not re.search(
+                    r"\b(who|names?|crew members|pilots?|commander|roles|onboard|aboard|how many|on board)\b",
+                    text,
+                )
             ):
                 continue
             if title == "Personnel" and (
@@ -307,10 +313,19 @@ class Archive:
                 or "what did" in text
             ):
                 continue
-            if title == "Filter design" and not words.intersection(
-                {"filter", "mailbox", "solution", "adapter", "co2", "canisters", "tape", "scrubber"}
+            if title in {"Filter design", "Adapter supplies"} and not words.intersection(
+                {"filter", "filters", "mailbox", "adapter", "co2", "canisters", "tape", "scrubber"}
             ):
                 continue
+            if title == "Adapter supplies":
+                strength *= 1.5
+            if title == "Module roles":
+                if not (
+                    {"aquarius", "odyssey"} <= literal
+                    or words & {"modules", "spacecraft", "capsules"}
+                ):
+                    continue
+                strength *= 1.8
             if title in {"Carbon dioxide limit", "Scrubber performance"}:
                 # Oxygen, water and power have their own distinct limits. Keep
                 # the operating rule separate from the observed drop in CO2.
@@ -463,17 +478,6 @@ class Archive:
         )
         if useful and not overlap and not matched and not (literal - {"apollo"}):
             supported = False
-        # A question about another destination must not be satisfied by
-        # superficial overlap with "crew", "flight" or "land".
-        if words & {"mars", "jupiter", "pluto", "venus", "neptune", "mercury", "exoplanet"}:
-            supported = False
-        # An entity match alone cannot answer a request for facts outside
-        # the indexed scope. For instance, the Board lists crew jobs, not ages.
-        if re.search(
-            r"\b(how old|age of|born|birthday|married|ages|height of|favorite|wife|husband|net worth|biography)\b",
-            text,
-        ):
-            supported = False
         novel = (
             useful
             - self.known_terms
@@ -493,18 +497,10 @@ class Archive:
         proper = {w.lower() for w in re.findall(r"(?<=\s)[A-Z][A-Za-z]{2,}", question)}
         if novel & proper or (len(novel) >= 2 and not matched and not trail):
             supported = False
-        # No maximum distance from Earth, training biographies or supplier
-        # details for personal equipment are given in these three sources.
-        if (
-            re.search(r"\b(farthest|furthest|how far|maximum distance)\b", text)
-            and "earth" in names
-        ):
-            supported = False
-        if "tape" in names and re.search(
-            r"\b(brand|manufacturer|manufactured|who made the duct tape)\b", text
-        ):
-            supported = False
-        if not words:
+        # A request to identify exact words is distinct from asking us to
+        # establish the facts in the quotation. It must still match a line.
+        scope = None if quote else scope_limit(text, words, names)
+        if scope or (not words and not matched and not quote):
             supported = False
         return Ranking(
             nodes,
@@ -519,4 +515,5 @@ class Archive:
             quote,
             speakers,
             original_words,
+            scope,
         )

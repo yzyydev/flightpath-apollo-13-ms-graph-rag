@@ -51,6 +51,8 @@ The two columns show how often both words occur in the same unit. The number jum
 
 Ask “What was Fred Haise’s favorite song?” The app should decline to answer. Try a question of your own, then check its sources. The filter can miss unsupported requests. The Explorer uses an extractive model that only selects from the retrieved evidence.
 
+Try “How much did the mission cost?” Select **Search Sources for “cost”**. The word occurs in the transcript. In `F11947`, the flight director is asking what it would cost to keep a guidance system running. The collection can establish what was said without providing a dollar budget. Return to the Explorer and ask `Who said "how much does it cost me to keep the AGS up"?`
+
 Finish with **Sources → A829**. In the middle of an extraordinary voyage, Jack Swigert still needed help with an income tax extension.
 
 ## What could you have known?
