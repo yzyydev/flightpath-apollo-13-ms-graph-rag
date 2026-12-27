@@ -12,6 +12,7 @@ import {
   locationOf,
   modes,
   modeKeys,
+  saveJSON,
   sources,
   unique,
   useMission,
@@ -39,17 +40,10 @@ const stageNotes: Record<string, string> = {
 const recordTypes = ["Links", "Reports", "Passages"] as const;
 type RecordType = (typeof recordTypes)[number];
 function saveTrace(answer: Answer, version: string) {
-  const url = URL.createObjectURL(
-    new Blob(
-      [JSON.stringify({ graphRagVersion: version, ...answer }, null, 2)],
-      { type: "application/json" },
-    ),
+  saveJSON(
+    { graphRagVersion: version, ...answer },
+    "apollo13-" + answer.mode + "-trace.json",
   );
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = "apollo13-" + answer.mode + "-trace.json";
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(url), 2000);
 }
 
 export function Retrieval({

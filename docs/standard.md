@@ -68,7 +68,7 @@ The [model endpoints](implementation.md#compare-the-two-standard-indexes) serve 
 
 In this example, **Generate with Qwen3** returned 7.5 mm Hg on both indexes. Run 2 included an extra source, `B5328`, and spent more tokens to produce the same answer. The common `B7354` passage sets that limit. The similar number in `B7367` describes a measurement. You can also use **Ask the Explorer** to search the full archive.
 
-To check the real model service, run `npm run test:model` after the local model setup and Chromium installation. Playwright starts an isolated server on port 4174, generates one Explorer draft, opens an original passage and generates a new answer from each of the two published Standard indexes. The test verifies the integration, context IDs, token usage and accessibility. It does not assert a particular generated sentence. Like the CLI, this test may download the model if missing.
+To check the real model service, run `npm run test:model` after the local model setup and Chromium installation. Playwright starts an isolated server on port 4174, generates one Explorer draft, opens an original passage and generates a new answer from each published Standard index. A second test runs Basic, Local, Global and DRIFT from **Search replay**. It checks the prompts and replies on screen against the API response and verifies the exported calls. The tests check context IDs, token usage and accessibility without requiring a particular generated sentence. Allow several minutes on CPU. The first run may download the model.
 
 ## Follow the workflow
 

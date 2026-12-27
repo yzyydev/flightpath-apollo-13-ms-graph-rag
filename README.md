@@ -6,7 +6,7 @@
 
 Built with [Microsoft GraphRAG 3.3.0](https://github.com/microsoft/graphrag/tree/v3.3.0), React, TypeScript and FastAPI. The default demo needs **no API key or GPU**. The historical data, reviewed graph, phrase indexes and vectors ship with the repository. After setup, searches run locally on CPU.
 
-[Five-minute walkthrough](docs/walkthrough.md) · [Research notes](docs/research.md) · [Data and attribution](data/README.md) · [Implementation](docs/implementation.md) · [Evaluation](docs/evaluation.md) · [Run a local LLM](docs/standard.md)
+[Five-minute walkthrough](docs/walkthrough.md) · [Research notes](docs/research.md) · [Data and attribution](data/README.md) · [Implementation](docs/implementation.md) · [Evaluation](docs/evaluation.md) · [Run a local LLM](docs/standard.md) · [Replay four searches](docs/model-methods.md)
 
 ## Run it
 
@@ -48,6 +48,7 @@ Follow the Vite URL, normally [localhost:3000](http://localhost:3000). The encod
 | **Sources** | Look up `A829`, a speaker, a Board section or a mission time. | One crew member was worried about filing his taxes. |
 | **Index lab** | Compare **Houston** and **Roger**. Filter to phrases linked only in passages. | The same words produce very different graphs when you change the unit of text. |
 | **Model audit** | In Index lab, find two mistakes in a generated report. Try **Ask your own** with one starting entity, then five. | Both runs found the time. Even with the instructions in context, the larger graph yielded the wrong explanation. Inspect exactly what each search retrieved. |
+| **Index lab → Search replay** | Select **All four answers**, then try removing community reports from the Local prompt. | Basic and Local read the same five passages. Only Basic described how to bend the card. Follow [all 12 model calls](docs/model-methods.md) to see where the answers diverged. |
 | **How it works** | Explore the four-step lesson and run each method’s example. | Connect a text passage to an entity, a relationship and a community report. |
 
 ## Where GraphRAG comes in
@@ -64,6 +65,7 @@ Follow the Vite URL, normally [localhost:3000](http://localhost:3000). The encod
 The normal setup runs both live searches and shows the saved model answers. For fresh text generation, install [llama.cpp](docs/standard.md#run-locally) with `llama-server` on your PATH, then run `npm run start:model` in place of `npm run dev`. It downloads verified Qwen3 weights once (397 MB) and runs on a local CPU. The bundled indexes let you skip extraction.
 
 - In **Index lab → Model audit → Ask your own**, select **Search both**. Choose **Generate with Qwen3** on either run to have Microsoft’s Local search answer from its actual context.
+- In **Index lab → Search replay**, enter a question under **Run a new search with Qwen3**. Choose either Standard index and any of the four methods. Inspect and export each model call. The [command-line equivalents](docs/model-methods.md#reproduce-the-searches) are `npm run compare:model` for retrieval and generation, and `npm run compare:prompts` for the four fixed-input variations.
 - In **Explorer**, try **Draft with Qwen3** on a cited answer from any method. This separate step summarizes only the selected evidence. Compare the draft with the inputs and verify it against the original records.
 
 The model can misread units, invent details or give a wrong answer even when it retrieves the right passage. Model drafts never modify the reviewed graph.

@@ -14,7 +14,7 @@ import {
   ModelUsage,
   type Tokens,
 } from "./Generation";
-import { github, useMission } from "./model";
+import { github, saveJSON, useMission } from "./model";
 import { Citation, Modal } from "./ui";
 
 export type StudyResult = {
@@ -42,14 +42,7 @@ const pressure =
 
 function RawContext({ data, close }: { data: StudyResult; close: () => void }) {
   function save() {
-    const url = URL.createObjectURL(
-      new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }),
-    );
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = "apollo13-standard-run-" + data.run + ".json";
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 2000);
+    saveJSON(data, "apollo13-standard-run-" + data.run + ".json");
   }
   return (
     <Modal

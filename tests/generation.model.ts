@@ -2,6 +2,8 @@
 import { expect, test } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import type { StudyResult } from "../src/Study";
+import type { ModelTrace } from "../src/ModelReplay";
+import { readFileSync } from "node:fs";
 
 test("the opt-in CPU model rewrites retrieved evidence and answers from both Standard indexes", async ({
   page,
@@ -27,6 +29,10 @@ test("the opt-in CPU model rewrites retrieved evidence and answers from both Sta
   });
   await button("Draft with Qwen3").click();
   await expect(page.locator(".model-progress")).toBeVisible();
+  await expect(page.locator(".model-progress .spin")).toHaveCSS(
+    "animation-iteration-count",
+    "1",
+  );
   const reply = await response;
   expect(reply.ok()).toBe(true);
   const data = await reply.json();
@@ -92,4 +98,84 @@ test("the opt-in CPU model rewrites retrieved evidence and answers from both Sta
   );
   await expect(page.locator(".study-context")).toContainText("Qwen3 tokenizer");
   await audit();
+});
+
+test("Search replay runs all four native methods on the CPU and exports the new calls", async ({
+  page,
+}) => {
+  await page.goto("/#lab");
+  const button = (name: string) =>
+    page.getByRole("button", { name, exact: true });
+  await button("Search replay").click();
+  const field = page.getByLabel("Question for the model");
+  const initial = await field.inputValue();
+  const fresh = page.locator(".fresh-method");
+  const submit = button("Run with Qwen3");
+  await field.fill("   ");
+  await expect(submit).toBeDisabled();
+  for (const mode of ["basic", "local", "global", "drift"]) {
+    const run = mode === "basic" ? 1 : 2;
+    const question =
+      mode === "basic" ? "What did the crew do at 93 hours?" : initial;
+    await field.fill(question);
+    await page
+      .getByLabel("Standard index", { exact: true })
+      .selectOption(String(run));
+    await page.getByLabel("Method for this run").selectOption(mode);
+    const pending = page.waitForResponse(
+      (r) => r.url().endsWith("/api/model-method"),
+      { timeout: 365_000 },
+    );
+    await submit.click();
+    await expect(submit).toBeDisabled();
+    await expect(page.locator(".model-progress")).toBeVisible();
+    await expect(fresh).toHaveCount(0);
+    const response = await pending;
+    expect(response.ok(), await response.text()).toBe(true);
+    const result = (await response.json()) as ModelTrace;
+    expect(result.run).toBe(run);
+    expect(result.question).toBe(question);
+    expect(result.mode).toBe(mode);
+    expect(result.answer.trim()).toBeTruthy();
+    expect(result.calls.length).toBeGreaterThan(0);
+    expect(result.calls.every((c) => c.prompt > 0 && c.output > 0)).toBe(true);
+    await expect(fresh.locator(".method-answer > p")).toHaveText(result.answer);
+    await expect(fresh.locator("h3").first()).toContainText(question);
+    const steps = fresh.locator(".call-path button");
+    if (result.calls.length > 1) {
+      await expect(steps).toHaveCount(result.calls.length);
+      await steps.last().click();
+    }
+    const selected = result.calls.at(-1)!;
+    await fresh.getByRole("button", { name: "Inspect call" }).click();
+    await expect(page.locator(".replay-messages")).toBeVisible();
+    expect(
+      await page.locator(".replay-messages pre").allTextContents(),
+    ).toEqual([...selected.messages.map((m) => m.content), selected.reply]);
+    await page.keyboard.press("Escape");
+    const dd = page.waitForEvent("download");
+    await button("Export calls").click();
+    const download = await dd;
+    expect(download.suggestedFilename()).toBe(
+      "apollo13-" + mode + "-calls.json",
+    );
+    expect(JSON.parse(readFileSync(await download.path(), "utf8"))).toEqual(
+      result,
+    );
+  }
+  for (const width of [1440, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    await fresh.scrollIntoViewIfNeeded();
+    const scan = await new AxeBuilder({ page })
+      .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "best-practice"])
+      .analyze();
+    expect(
+      scan.violations.map((v) => [v.id, v.nodes.map((n) => n.target)]),
+    ).toEqual([]);
+    expect(
+      await page
+        .locator("main")
+        .evaluate((el) => el.scrollWidth - el.clientWidth),
+    ).toBe(0);
+  }
 });

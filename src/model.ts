@@ -188,6 +188,16 @@ export function other(edge: Edge, id: string) {
 export function unique<T>(xs: T[]) {
   return [...new Set(xs)];
 }
+export function saveJSON(data: unknown, filename: string) {
+  const url = URL.createObjectURL(
+    new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }),
+  );
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
 export function indexBy<T extends { id: string }>(xs: T[]): Record<string, T> {
   return Object.fromEntries(xs.map((x) => [x.id, x]));
 }

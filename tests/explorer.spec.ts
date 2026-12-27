@@ -12,6 +12,8 @@ import {
 } from "../src/layout";
 import { seconds, type Answer, type Graph, type Passage } from "../src/model";
 import { readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import type { ModelTrace } from "../src/ModelReplay";
 
 const graph: Graph = JSON.parse(readFileSync("public/graph.json", "utf8"));
 const archive: Passage[] = JSON.parse(
@@ -940,4 +942,122 @@ test("radio search handles invalid times, a failed search and a late response", 
   await button(page, "Clear radio search").click();
   await expect(dialog.locator(".radio-hit")).toHaveCount(0);
   await expect(button(page, "Next mention")).toBeDisabled();
+});
+
+test("Search replay matches all 12 recorded calls and links to the readback", async ({
+  page,
+}) => {
+  const traces: ModelTrace[] = JSON.parse(
+    readFileSync("public/model-methods.json", "utf8"),
+  );
+  await page.goto("/#lab");
+  await button(page, "Search replay").click();
+  const chooser = page.locator(".method-selector button");
+  await expect(chooser).toHaveCount(4);
+  await expect(page.locator(".live-method")).toHaveCount(0);
+  await audit(page);
+  await button(page, "All four answers").click();
+  const compare = page.locator("dialog.recorded-grid");
+  await expect(compare.locator(".method-answer")).toHaveCount(4);
+  await audit(page);
+  for (const [i, t] of traces.entries()) {
+    await expect(compare.locator(".method-answer > p").nth(i)).toHaveText(
+      t.answer,
+    );
+  }
+  const original = compare
+    .getByRole("button", { name: "Open source A5995" })
+    .first();
+  await original.click();
+  await expect(page.locator(".reader")).toContainText("form an arch");
+  await page.keyboard.press("Escape");
+  await expect(compare).toBeVisible();
+  await expect(original).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(button(page, "All four answers")).toBeFocused();
+  let calls = 0;
+  for (const [i, t] of traces.entries()) {
+    const item = chooser.nth(i);
+    await item.click();
+    await expect(item).toHaveAttribute("aria-pressed", "true");
+    const total = t.calls.reduce((sum, c) => sum + c.prompt + c.output, 0);
+    await expect(item).toHaveAccessibleName(
+      new RegExp(total.toLocaleString("en-US") + " tokens"),
+    );
+    await expect(page.locator(".recorded .method-answer > p")).toHaveText(
+      t.answer,
+    );
+    for (const [j, c] of t.calls.entries()) {
+      if (t.calls.length > 1)
+        await page.locator(".call-path button").nth(j).click();
+      const links = page.locator(".call-viewer .replay-sources button");
+      await expect(links).toHaveCount(c.sources.length);
+      for (const [k, id] of c.sources.entries())
+        await expect(links.nth(k)).toHaveAccessibleName("Open source " + id);
+      await button(page, "Inspect call").click();
+      await expect(page.locator(".replay-messages")).toBeVisible();
+      expect(
+        await page.locator(".replay-messages pre").allTextContents(),
+      ).toEqual([...c.messages.map((m) => m.content), c.reply]);
+      if (calls === 0) await audit(page);
+      await page.keyboard.press("Escape");
+      calls++;
+    }
+  }
+  expect(calls).toBe(12);
+  await button(page, "Previous model call").click();
+  await expect(button(page, "Local 3")).toHaveAttribute("aria-pressed", "true");
+  await button(page, "Next model call").click();
+  await expect(button(page, "Next model call")).toBeDisabled();
+});
+
+test("Search replay reconstructs all four Local prompts byte for byte on a phone", async ({
+  page,
+}) => {
+  const { variants } = JSON.parse(
+    readFileSync("public/prompt-variants.json", "utf8"),
+  );
+  const traces: ModelTrace[] = JSON.parse(
+    readFileSync("public/model-methods.json", "utf8"),
+  );
+  const local = traces.find((t) => t.mode === "local")!;
+  await page.setViewportSize({ width: 350, height: 780 });
+  await page.route("**/model-methods.json", (r) => r.fulfill({ status: 503 }), {
+    times: 1,
+  });
+  await page.goto("/#lab");
+  await button(page, "Search replay").click();
+  await expect(page.getByRole("alert")).toContainText(
+    "Couldn’t load the saved calls",
+  );
+  await button(page, "Retry").click();
+  await expect(page.locator(".variants")).toBeVisible();
+  await expect(page.locator(".readback")).toContainText("form an arch");
+  expect(variants).toHaveLength(4);
+  for (const v of variants) {
+    await page
+      .getByLabel("Community reports", { exact: true })
+      .setChecked(v.reports);
+    await page
+      .getByLabel("Entities and relationships", { exact: true })
+      .setChecked(v.graph);
+    await expect(page.locator(".variant-answer p")).toHaveText(v.answer);
+    await button(page, "Inspect prompt").click();
+    await expect(page.locator(".replay-messages")).toBeVisible();
+    const [system, question, reply] = await page
+      .locator(".replay-messages pre")
+      .allTextContents();
+    expect(createHash("sha256").update(system).digest("hex")).toBe(v.sha256);
+    expect(question).toBe(local.question);
+    expect(reply).toBe(v.answer);
+    expect(system.includes("-----Reports-----")).toBe(v.reports);
+    expect(system.includes("-----Entities-----")).toBe(v.graph);
+    await page.keyboard.press("Escape");
+  }
+  await audit(page);
+  expect(
+    await page
+      .locator("main")
+      .evaluate((el) => el.scrollWidth - el.clientWidth),
+  ).toBe(0);
 });

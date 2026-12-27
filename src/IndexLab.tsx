@@ -8,6 +8,7 @@ import {
   Crosshair,
   FileText,
   FlaskConical,
+  GitCompareArrows,
   Radio,
   ScanEye,
   Search,
@@ -33,6 +34,7 @@ import {
 } from "./lab";
 
 import { ModelAudit } from "./ModelAudit";
+import { ModelReplay } from "./ModelReplay";
 
 const presets = [
   "HOUSTON",
@@ -599,7 +601,7 @@ function ExperimentView({ lab }: { lab: Experiment }) {
 }
 
 export function IndexLab() {
-  const [audit, toggle] = useState(false);
+  const [tab, select] = useState<"phrases" | "audit" | "replay">("phrases");
   const [lab, load] = useState<Experiment | null>(null);
   const [error, fail] = useState(false);
   useEffect(() => {
@@ -614,18 +616,39 @@ export function IndexLab() {
           <div className="row lab-caption">
             <span className="eyebrow">
               <FlaskConical size={15} /> Index lab ·{" "}
-              {audit ? "Standard GraphRAG" : "FastGraphRAG"}
+              {tab === "phrases" ? "FastGraphRAG" : "Standard GraphRAG"}
             </span>
             <div className="tab-buttons">
-              <button aria-pressed={!audit} onClick={() => toggle(false)}>
+              <button
+                aria-pressed={tab === "phrases"}
+                onClick={() => select("phrases")}
+              >
                 <Radio size={15} /> Phrase pairs
               </button>
-              <button aria-pressed={audit} onClick={() => toggle(true)}>
+              <button
+                aria-pressed={tab === "audit"}
+                onClick={() => select("audit")}
+              >
                 <ScanEye size={15} /> Model audit
+              </button>
+              <button
+                aria-pressed={tab === "replay"}
+                onClick={() => select("replay")}
+              >
+                <GitCompareArrows size={15} /> Search replay
               </button>
             </div>
           </div>
-          {audit ? (
+          {tab === "replay" ? (
+            <>
+              <h1>Can more context hurt an answer?</h1>
+              <p>
+                One question, four GraphRAG searches. Replay the calls to Qwen3
+                on the seven passages in run 2. Then remove parts of the prompt
+                to see which answers changed.
+              </p>
+            </>
+          ) : tab === "audit" ? (
             <>
               <h1>Can you trust this answer?</h1>
               <p>
@@ -645,7 +668,9 @@ export function IndexLab() {
             </>
           )}
         </div>
-        {audit ? (
+        {tab === "replay" ? (
+          <ModelReplay />
+        ) : tab === "audit" ? (
           <ModelAudit />
         ) : lab ? (
           <ExperimentView lab={lab} />

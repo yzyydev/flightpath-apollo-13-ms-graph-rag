@@ -8,6 +8,10 @@ This experiment runs Qwen3 **inside** Microsoft's four query engines on the same
 
 ## Inspect the evidence
 
+Open **Index lab → Search replay** in the [default app](../README.md#run-it). Choose **All four answers** or select a method. For a method with multiple calls, step through the row under **Model calls**. Each step shows the records available at that point. **Inspect call** opens the exact messages and reply. The passage buttons open the original archive. No model installation is needed for the replay.
+
+![Search replay showing the second Local follow-up of a DRIFT search and the sources it retrieved](search-replay.jpg)
+
 | Method | Model calls | Input tokens | Output tokens | Distinct original passages in prompts | What the answer said |
 | --- | ---: | ---: | ---: | ---: | --- |
 | Basic | 1 | 1,020 | 39 | 5 | Described forming an arch. Check what it left out about fastening it. |
@@ -39,6 +43,10 @@ That claim about communication appeared in both answers with reports and neither
 ## Reproduce the searches
 
 Use [the CPU setup](standard.md#run-locally) with `llama-server` on your PATH. The commands use the [packaged Standard indexes](../public/standard-indexes.zip), with no repeat of the extraction step. Allow several minutes for DRIFT.
+
+For interactive use, run `npm run start:model` and return to **Index lab → Search replay**. Under **Run a new search with Qwen3**, choose an index and method and ask a question. **Export calls** saves your question, messages, replies, record IDs, elapsed time and token counts. A new search replaces the previous live result. The saved examples remain available above.
+
+To run from a terminal instead, use the following commands.
 
 ```sh
 npm run compare:model

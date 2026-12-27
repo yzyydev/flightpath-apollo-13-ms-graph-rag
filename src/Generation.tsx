@@ -12,7 +12,7 @@ type Draft = Pick<Answer, "blocks" | "question" | "engine" | "elapsed"> & {
 };
 
 export async function experiment<T>(
-  route: "study" | "draft",
+  route: "study" | "draft" | "model-method",
   body: object,
   signal?: AbortSignal,
 ): Promise<T> {

@@ -7,6 +7,7 @@ import "./graph.css";
 import "./pages.css";
 import "./radio.css";
 import "./lab.css";
+import "./replay.css";
 
 const root = createRoot(document.getElementById("root")!);
 fetchJSON<Graph>("/graph.json")

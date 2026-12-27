@@ -73,6 +73,14 @@ Select **Ask your own** and leave the pressure question in the box. Set **Starti
 
 The [language model guide](standard.md) explains how to enable live generation, rerun the seven-passage experiment and inspect the generated files.
 
+## Bonus · Follow a mistake back to a prompt
+
+Open **Index lab → Search replay**. Select **All four answers**. Before reading the notes, ask which answer the group would have trusted. Open `A5995` to see how Jack Swigert described fastening the cue card.
+
+Choose **Local → Inspect call**. Find “communication tool” in the system message. What object does the report describe? Which object does the answer describe? Switch to **DRIFT** and inspect the three numbered Local calls. Did any retrieve the readback?
+
+Under **Which inputs changed the answer?**, switch off **Community reports**. Which claim disappeared? Turn off **Entities and relationships** too. Check whether the arch reappeared. The four saved runs keep the original passages in precisely the same order. See [the experiment and its limits](model-methods.md#remove-one-input-at-a-time).
+
 ## Controls
 
 On desktop, drag to pan, scroll to zoom, or use the controls at the lower right. Press `/` to search entities. Tab to a graph node, use arrow keys to move, Home to return to the mission and Enter to inspect a node. Escape closes an open dialog or steps out of the selected view. On a touch screen use the graph controls or pinch, then scroll through details. The **How it works** lesson can also be followed without manipulating the map.
