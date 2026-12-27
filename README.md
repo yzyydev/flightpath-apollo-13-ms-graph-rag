@@ -2,6 +2,8 @@
 
 **How did duct tape save three astronauts?** About 90 hours after launch, Houston asked for gray tape, plastic bags and a cardboard cue card. A different record, written after the flight, reports the drop in carbon dioxide pressure after the improvised filter went into service. Flightpath lets you connect those records, read the evidence and see how four search methods approach the same question.
 
+**[Watch the 1:43 captioned demo](docs/flightpath.mp4)** · [Text captions](docs/flightpath.vtt) · [Run the interactive app](#run-it)
+
 ![Flightpath Explorer showing Apollo 13, its crew, spacecraft, systems and events linked in an interactive graph](docs/flightpath.jpg)
 
 Built with [Microsoft GraphRAG 3.3.0](https://github.com/microsoft/graphrag/tree/v3.3.0), React, TypeScript and FastAPI. The default demo needs **no API key or GPU**. The historical data, reviewed graph, phrase indexes and vectors ship with the repository. After setup, searches run locally on CPU.

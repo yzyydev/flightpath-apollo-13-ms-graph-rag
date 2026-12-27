@@ -2,6 +2,8 @@
 
 Start the [local app](../README.md#run-it). The **Guided tour** on the home screen gives a shorter version. For a live audience, try the sequence below.
 
+For a quick introduction without installing anything, download the [silent MP4](flightpath.mp4) or read the [timed captions](flightpath.vtt). The video follows the filter from the radio call to the investigators’ report. At `00:32` it compares four searches, at `00:47` it changes the size of the indexed passages, and at `00:58` it shows how an error can reach a model answer. The final experiment starts at `01:15`.
+
 ## 0:00 · A human problem
 
 > Three people are breathing in a spacecraft built for two. Spare filters are just a few feet away, but the parts don’t fit. What would you ask Houston for?

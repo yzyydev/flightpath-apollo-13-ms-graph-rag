@@ -151,6 +151,19 @@ curl -fsS http://127.0.0.1:3000/api/model-method \
 
 Generation is off by default. These requests require the local model server. One generation can run at a time. A busy service returns 429. Questions in the browser are separate from the CLI model cache. All POST bodies must use JSON and fit in 8,000 bytes, including whitespace.
 
+## Recreate the captioned tour
+
+The [recording script](../scripts/record.mjs) drives Chromium against the running demo. It makes real requests to each search engine, checks the cited records and visits the saved Qwen3 experiments. The chapter captions and cursor overlay sit outside the app. The recording holds individual states for reading and cuts out loading time. It does not represent live performance.
+
+Start the default demo on port 3000. Use a second terminal in the project directory with Node dependencies, Chromium and FFmpeg with libx264 available.
+
+```sh
+node scripts/record.mjs --check
+node scripts/record.mjs
+```
+
+The first command checks the interactions and saves still frames under `artifacts/recording-check/`. The second saves PNG frames, a silent H.264 MP4 with five chapters and a WebVTT transcript under `artifacts/recording/`. Allow a few minutes. Set `CHROMIUM_PATH` if needed and `FLIGHTPATH_PORT` if using a different local port. Rerunning the script leaves the published recording untouched.
+
 ## Operations and privacy
 
 - The React app needs the Python API for search. Static file hosting alone supports only the prebuilt data views. The Vite plugin forwards requests to a loopback process. The production FastAPI service serves same-origin assets and limits simultaneous query execution to three.
