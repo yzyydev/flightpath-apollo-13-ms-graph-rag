@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ArrowRight, Check, CircleHelp } from "lucide-react";
+import { ArrowRight, CircleHelp } from "lucide-react";
 import { EntityShape } from "../EntityMark";
 import { modeKeys, modes, type Mode } from "../model";
 import { Modal } from "../ui";
@@ -150,9 +150,6 @@ export function SearchGuide({ mode, action, onChoose, onClose }: GuideProps) {
         </div>
       </div>
       <div className="dialog-actions">
-        <span>
-          <Check size={14} /> {modes[mode].title} selected
-        </span>
         <button
           className="button primary"
           onClick={() => (current ? onClose() : onChoose(preview))}
