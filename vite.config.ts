@@ -4,7 +4,7 @@ import { createServer } from "node:net";
 import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
 import { imagetools, type TransformFactory } from "vite-imagetools";
-import { sourcePoints } from "./src/layout.ts";
+import { sourcePoints } from "./src/graph/layout.ts";
 
 // Extract each existing SVG portrait's square at build time. Sending just
 // the visible area keeps the first reveal usable on a slow connection.
@@ -19,8 +19,8 @@ const squareCrop: TransformFactory = ({ square }, { useParam }) => {
   };
 };
 
-// The repository walkthrough is private. Visitors without scripts can still
-// open the same two-minute movie as the interactive overview.
+// The protected site keeps the walkthrough on the same origin, including
+// the fallback for visitors without JavaScript.
 const hostedWalkthrough: Plugin = {
   name: "hosted-walkthrough",
   apply: (_, env) => env.command === "build" && env.mode === "hosted",
@@ -170,6 +170,25 @@ export default defineConfig({
     nativeApi(),
   ],
   server: {
+    // A dev server can serve files outside public/. Preserve Vite's denials
+    // when extending them to local models, benchmark reports and credentials.
+    fs: {
+      deny: [
+        ".env",
+        ".env.*",
+        "*.{crt,pem,key,p12,pfx,cer,der}",
+        ".npmrc",
+        ".yarnrc.yml",
+        "**/.git/**",
+        "*-password.txt",
+        "*-foundry-key.txt",
+        "*.gguf",
+        "**/.venv/**",
+        "**/.vercel/**",
+        "**/artifacts/**",
+        "**/data/foundry/**",
+      ],
+    },
     watch: {
       ignored: ["**/.venv/**", "**/artifacts/**", "**/test-results/**"],
     },

@@ -1,15 +1,17 @@
+import {
+  fetchJSON,
+  type LiveResult,
+  type SearchResults,
+  keepEvidence,
+  query,
+} from "./api";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Network, BookOpen } from "lucide-react";
 import {
   Mission,
-  fetchJSON,
   hosted,
-  type LiveResult,
-  type SearchResults,
   indexBy,
-  keepEvidence,
   modeKeys,
-  query,
   type Answer,
   type Focus,
   type Graph,
@@ -20,23 +22,23 @@ import {
 } from "./model";
 import { Header } from "./Navigation";
 import { changePage } from "./Motion";
-import { GuidedTour } from "./GuidedTour";
-import { tourQuestion } from "./questions";
-import { GraphMap } from "./GraphMap";
-import { pathBetween, through } from "./layout";
-import { Ask } from "./Ask";
-import { Inspector, PathFinder } from "./Details";
+import { GuidedTour } from "./explorer/GuidedTour";
+import { tourQuestion } from "./explorer/questions";
+import { GraphMap } from "./graph/GraphMap";
+import { pathBetween, through } from "./graph/layout";
+import { Ask } from "./explorer/Ask";
+import { Inspector, PathFinder } from "./explorer/Details";
 import { SourceReader } from "./ui";
-import { Compare } from "./Compare";
-import { Timeline } from "./Timeline";
-import { ArchivePage } from "./ArchivePage";
-import { IndexLab } from "./IndexLab";
-import { Guide } from "./Guide";
-import "./graph.css";
-import "./pages.css";
-import "./radio.css";
-import "./lab.css";
-import "./replay.css";
+import { Compare } from "./explorer/Compare";
+import { Timeline } from "./timeline/Timeline";
+import { ArchivePage } from "./pages/ArchivePage";
+import { IndexLab } from "./lab/IndexLab";
+import { Guide } from "./pages/Guide";
+import "./graph/graph.css";
+import "./pages/pages.css";
+import "./timeline/radio.css";
+import "./lab/lab.css";
+import "./lab/replay.css";
 
 const historyKey = "flightpath-history-v1";
 function loadHistory(): Investigation[] {

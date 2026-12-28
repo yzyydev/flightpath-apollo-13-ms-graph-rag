@@ -7,7 +7,7 @@ const executablePath =
   (existsSync("/usr/bin/chromium") ? "/usr/bin/chromium" : undefined);
 
 export default defineConfig({
-  testDir: "./tests",
+  testDir: "./tests/browser",
   testMatch: "**/*.spec.ts",
   timeout: 45000,
   expect: { timeout: 7500 },

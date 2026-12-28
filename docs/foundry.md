@@ -28,6 +28,8 @@ uv run --locked python -m atlas.foundry standard --baseline-only
 
 ### Measured local results
 
+These timings describe [the original measurement revision](https://github.com/yzyydev/ms-graph-rag-demo/tree/8a8de0c5fc74a5e7fd4a8f9a21a99a012a25bcb8). Rerun the paired benchmark on the release revision so the baseline and candidate share the same code and lockfile.
+
 This run used Python 3.12, Microsoft GraphRAG 3.3.0, single-threaded BLAS and a warm process. It cleared the question-vector cache before each request and used no saved answers. The timer wraps Flightpath’s actual server search and streaming logic. Network transfer to the browser, worker startup and interface animation are measured separately. The median and nearest-rank 95th percentile below include unsuccessful lookups. The 366 searches with nonempty answers had a median of 66.8 ms and a 95th percentile of 248.9 ms.
 
 | Local service measurement | Samples | Median | 95th percentile |
@@ -116,7 +118,7 @@ Use `npm run build` and `uv run --locked python -m atlas.server --foundry` for a
 Keep the current site live while reviewing results. Hold a release on failed requests, unsupported answers, incorrect citations or a material quality or latency regression. Review per-method and user-visible differences alongside aggregate scores. A person must decide whether any trade-off is worthwhile. The release command cannot make that judgment.
 
 1. Review the exact live report and run `uv run --locked python -m atlas.foundry package --reviewed <sha256>` with the digest printed by the paired benchmark. This is a separate, billable step. It checks matching code, data, model versions, deployments, index and complete measurements. It rejects mock transports, errors, failed abstentions and missing guided evidence.
-2. Review the resulting 29 × 4 startup answers and manifests under `data/foundry/`. Only those reviewed files belong with the image. No key, deployment name or endpoint is required to build it. The private server verifies the manifest and exact question set at startup. Run `npm run verify` and the [private container checks](implementation.md#password-protected-vercel-deployment).
+2. Review all 29 × 4 startup answers in `data/foundry/`. Git ignores this directory. The [Docker build](../.dockerignore) accepts only `examples.json`, `manifest.json` and `vectors.npz` from it. Supply the reviewed bundle to the private build context separately when building from a clean clone. No key, deployment name or endpoint is required to build it. The server verifies the manifest and exact question set at startup. Run `npm run verify` and the [private container checks](implementation.md#password-protected-vercel-deployment).
 3. Keep the existing password and Vercel protections. Supply the four Foundry values as server-side runtime settings, using `FOUNDRY_API_KEY` for the key. Set `FLIGHTPATH_SEARCH_BACKEND=foundry` only for the measured release. The [Vercel Git configuration](https://vercel.com/docs/project-configuration/git-configuration) currently disables automatic deployment from `main`. Remove the temporary `git.deploymentEnabled.main` entry in the reviewed release commit to restore the previous behavior.
 4. Verify the protected staged build before promotion. Check `/api/health` after sign-in, both search timings and source links. For rollback, return to the last known-good deployment or restore `FLIGHTPATH_SEARCH_BACKEND=local` and rebuild. The local index remains available.
 

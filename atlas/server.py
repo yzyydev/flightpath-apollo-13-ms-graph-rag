@@ -8,92 +8,29 @@ from contextlib import ExitStack, aclosing, asynccontextmanager
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from time import perf_counter
-from typing import Literal
 
 import uvicorn
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import JSONResponse, StreamingResponse
-from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel, ConfigDict, Field, field_validator
 
-from atlas import llama
+from atlas import dispatch, llama
 from atlas.corpus import ROOT
-from atlas.modes import Mode
 from atlas.synthesis import summarize
+from atlas.web import (
+    BoundedJSON,
+    Comparison,
+    Experiment,
+    MethodQuery,
+    Question,
+    RadioQuery,
+    WebFiles,
+)
 
 logger = logging.getLogger("uvicorn.error")
 STARTUP_SECONDS = 15
-SEARCH_SECONDS = 6
 LOOPBACK = {"localhost", "127.0.0.1", "::1"}
-
-
-class Prompt(BaseModel):
-    model_config = ConfigDict(str_strip_whitespace=True, extra="forbid", strict=True)
-    question: str = Field(min_length=1, max_length=400)
-
-
-class Question(Prompt):
-    mode: Mode = "local"
-
-
-class Comparison(Prompt):
-    modes: list[Mode] = Field(min_length=1, max_length=4)
-
-    @field_validator("modes")
-    @classmethod
-    def distinct(cls, modes):
-        if len(set(modes)) != len(modes):
-            raise ValueError("Request each method once.")
-        return modes
-
-
-class MethodQuery(Question):
-    run: int = Field(default=2, ge=1, le=2)
-
-
-class Experiment(Prompt):
-    run: int = Field(ge=1, le=2)
-    seeds: int = Field(default=5, ge=1, le=8)
-    generate: bool = False
-
-
-class RadioQuery(Prompt):
-    until: int = Field(ge=0, le=142 * 3600 + 55 * 60 + 12)
-    channel: Literal["A", "F", "both"] = "both"
-
-
-class BoundedJSON:
-    """Bound even chunked requests before FastAPI decodes the JSON."""
-
-    def __init__(self, app):
-        self.app = app
-
-    async def __call__(self, scope, receive, send):
-        if scope["type"] != "http" or scope["method"] != "POST":
-            return await self.app(scope, receive, send)
-        request = Request(scope, receive)
-        media = request.headers.get("content-type", "").split(";")[0].strip().lower()
-        if media != "application/json":
-            error = JSONResponse({"detail": "Send JSON."}, status_code=415)
-            return await error(scope, receive, send)
-        data = bytearray()
-        async for part in request.stream():
-            if len(data) + len(part) > 8000:
-                error = JSONResponse({"detail": "Request too large."}, status_code=413)
-                return await error(scope, receive, send)
-            data.extend(part)
-
-        async def replay():
-            nonlocal data
-            if data is None:
-                return await receive()
-            body = bytes(data)
-            data = None
-            return {"type": "http.request", "body": body, "more_body": False}
-
-        return await self.app(scope, replay, send)
 
 
 def load_index(state):
@@ -243,14 +180,6 @@ async def local_model(request):
             raise HTTPException(503, "Local generation failed. Try a shorter question.") from error
 
 
-async def retrieve(state, question):
-    # The index is read-only. CPU work runs off the event loop so assets and
-    # health checks are responsive even during a four-way comparison.
-    async with state.limit:
-        query = state.search.ask(question.question, question.mode)
-        return await asyncio.to_thread(asyncio.run, query)
-
-
 async def prepare(request: Request, question):
     """Return exact built-in examples only while this worker is starting."""
     state = request.app.state
@@ -263,59 +192,10 @@ async def prepare(request: Request, question):
     return {}, {"Server-Timing": f"startup;dur={(perf_counter() - started) * 1000:.1f}"}
 
 
-async def search(state, body, examples):
-    if body.mode in examples:
-        return {**examples[body.mode], "example": True}
-    async with asyncio.timeout(SEARCH_SECONDS):
-        answer = await retrieve(state, body)
-        if state.foundry:
-            from atlas.foundry.answers import preview
-
-            return preview(answer)
-        return answer
-
-
-async def results(state, question, modes, examples, *, progressive):
-    """Deliver retrieved evidence immediately, then each optional synthesis."""
-    queue = asyncio.Queue()
-    summaries = None
-    if state.foundry:
-        from atlas.foundry.answers import Summaries
-
-        summaries = Summaries(state.foundry)
-
-    async def run(mode):
-        answer = None
-        try:
-            answer = await search(state, Question(question=question, mode=mode), examples)
-            if summaries and answer["synthesis"]["status"] == "pending":
-                if progressive:
-                    queue.put_nowait({"mode": mode, "answer": answer, "stage": "evidence"})
-                answer = await summaries.finish(answer)
-        except Exception as error:  # noqa: BLE001 - never discard evidence or successful siblings
-            logger.warning("Search %s unavailable (%s)", mode, type(error).__name__)
-            if answer is not None and answer.get("synthesis"):
-                answer = {**answer, "synthesis": {**answer["synthesis"], "status": "unavailable"}}
-        queue.put_nowait({"mode": mode, "answer": answer})
-
-    jobs = [asyncio.create_task(run(m)) for m in modes]
-    remaining = len(jobs)
-    try:
-        while remaining:
-            event = await queue.get()
-            if "stage" not in event:
-                remaining -= 1
-            yield event
-    finally:
-        for job in jobs:
-            job.cancel()
-        await asyncio.gather(*jobs, return_exceptions=True)
-
-
 def stream(state, question, modes, examples, headers, *, progressive):
     async def events():
         async with aclosing(
-            results(state, question, modes, examples, progressive=progressive)
+            dispatch.results(state, question, modes, examples, progressive=progressive)
         ) as rows:
             async for row in rows:
                 yield "data: " + json.dumps(row, ensure_ascii=False) + "\n\n"
@@ -332,14 +212,14 @@ async def ask(body: Question, request: Request):
         if "text/event-stream" in request.headers.get("accept", ""):
             return stream(state, body.question, [body.mode], examples, headers, progressive=True)
         async with aclosing(
-            results(state, body.question, [body.mode], examples, progressive=False)
+            dispatch.results(state, body.question, [body.mode], examples, progressive=False)
         ) as rows:
             row = await anext(rows)
         if row["answer"] is None:
             raise HTTPException(503, "Search unavailable.")
         return JSONResponse(row["answer"], headers=headers)
     try:
-        result = await search(state, body, examples)
+        result = await dispatch.search(state, body.question, body.mode, examples)
     except TimeoutError as error:
         raise HTTPException(504, "Search timed out.") from error
     if not examples:
@@ -390,7 +270,7 @@ async def study(body: Experiment, request: Request):
 async def draft(body: Question, request: Request):
     async with local_model(request) as model:
         # Never accept client-provided facts, citations, system prompts or models.
-        result = await retrieve(request.app.state, body)
+        result = await dispatch.retrieve(request.app.state, body.question, body.mode)
         if not result["blocks"]:
             raise HTTPException(422, "No evidence was retrieved for this question.")
         return await asyncio.to_thread(summarize, model, result)
@@ -405,22 +285,6 @@ async def model_method(body: MethodQuery, request: Request):
         index = request.app.state.studies[body.run]
         query = run_method(index, model, body.mode, body.question)
         return await asyncio.to_thread(asyncio.run, query)
-
-
-class WebFiles(StaticFiles):
-    """Vite fingerprints the files in assets/. Revalidate stable URLs on every visit."""
-
-    async def get_response(self, path, scope):
-        response = await super().get_response(path, scope)
-        if path == "graph.json" and getattr(scope["app"].state, "foundry_dir", None):
-            response.headers["X-Flightpath-Search"] = "foundry"
-        if response.status_code in {200, 304}:
-            response.headers["Cache-Control"] = (
-                "public, max-age=31536000, immutable"
-                if Path(path).parts[:1] == ("assets",)
-                else "no-cache"
-            )
-        return response
 
 
 if (ROOT / "dist" / "index.html").is_file():

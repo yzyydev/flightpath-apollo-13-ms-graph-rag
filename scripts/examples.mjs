@@ -1,6 +1,6 @@
 // The browser and the private image use the same fixed set of example questions.
-import { events } from "../src/events.ts";
-import { methodQuestions, suggestions } from "../src/questions.ts";
+import { events } from "../src/timeline/events.ts";
+import { methodQuestions, suggestions } from "../src/explorer/questions.ts";
 
 const prompts = new Set([
   ...suggestions.map(({ q }) => q),

@@ -1,0 +1,8 @@
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Pinned SHA-256 of the public MiniLM tokenizer"
+condition = "AND"
+paths = ['''^atlas/embeddings\.py$''']
+regexes = ['''^da0e79933b9ed51798a3ae27893d3c5fa4a201126cef75586296df9b4d2c62a0$''']

@@ -3,7 +3,7 @@
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from atlas.server import WebFiles
+from atlas.web import WebFiles
 
 
 def test_fingerprinted_assets_can_be_cached_and_video_can_be_scrubbed(tmp_path):

@@ -1,18 +1,39 @@
+# Local runtimes and build output
 .venv/
-.vercel/
 node_modules/
 dist/
+*.tsbuildinfo
+
+# Local models, generated indexes and test output
 artifacts/
+cache/
+data/foundry/
 playwright-report/
 test-results/
 __pycache__/
 *.pyc
 .pytest_cache/
 .ruff_cache/
-*.tsbuildinfo
+.coverage
+coverage/
 *.log
+
+# Credentials and machine-specific settings
+.vercel/
 *.local
 .env
 .env.*
 !.env.example
+.npmrc
+.yarnrc.yml
+*.crt
+*.cer
+*.der
+*.pem
+*.key
+*.p12
+*.pfx
+*.gguf
+*-password.txt
+*-foundry-key.txt
 .DS_Store

@@ -2,15 +2,27 @@
 name = "flightpath"
 version = "1.0.0"
 description = "Explore the evidence behind the Apollo 13 rescue with Microsoft GraphRAG"
+license = "MIT"
 requires-python = ">=3.11,<3.14"
 dependencies = [
-  "graphrag==3.3.0",
-  "httpx>=0.28,<1",
-  "onnxruntime>=1.23,<2",
-  "tokenizers>=0.21,<1",
   "fastapi>=0.121,<1",
+  "graphrag==3.3.0",
+  "graphrag-llm==3.3.0",
+  "graphrag-vectors==3.3.0",
+  "httpx>=0.28,<1",
+  "lancedb>=0.38,<1",
+  "numpy>=2.4,<3",
+  "onnxruntime>=1.23,<2",
+  "pandas>=3,<4",
+  "pyarrow>=25,<26",
+  "pydantic>=2.13,<3",
+  "starlette>=1,<2",
+  "tokenizers>=0.21,<1",
   "uvicorn>=0.38,<1",
 ]
+
+[project.urls]
+Repository = "https://github.com/yzyydev/ms-graph-rag-demo"
 
 [dependency-groups]
 dev = ["pytest>=9", "ruff>=0.14"]

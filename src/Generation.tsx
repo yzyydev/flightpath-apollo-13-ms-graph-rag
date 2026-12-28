@@ -1,6 +1,7 @@
+import { experiment } from "./api";
 import { useEffect, useState } from "react";
 import { Cpu, LoaderCircle, RotateCcw, TriangleAlert } from "lucide-react";
-import { fetchJSON, hosted, modes, useMission, type Answer } from "./model";
+import { modes, useMission, type Answer } from "./model";
 import { Citation, CopyButton, Modal } from "./ui";
 
 export type Tokens = { prompt: number; output: number };
@@ -10,33 +11,6 @@ type Draft = Pick<Answer, "blocks" | "question" | "engine" | "elapsed"> & {
   newNumbers: string[];
   tokens: Tokens;
 };
-
-export async function experiment<T>(
-  route: "study" | "draft" | "model-method",
-  body: object,
-  signal?: AbortSignal,
-): Promise<T> {
-  const options = {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(body),
-    signal,
-  };
-  // Only the loopback app can run long CPU generation jobs.
-  if (hosted) return fetchJSON<T>("/api/" + route, options);
-  const response = await fetch("/api/" + route, options);
-  if (!response.ok) {
-    const message = {
-      429: "The local model is still working. Please try again in a moment.",
-      403: "Open the demo at its local address to generate text.",
-      404: "This server does not have local generation enabled.",
-      422: "Try a shorter question that the mission records can answer.",
-      503: "The local model couldn’t finish. Try a shorter question.",
-    }[response.status];
-    throw new Error(message || "The experiment could not run. Try again.");
-  }
-  return response.json();
-}
 
 export function ModelProgress() {
   const [seconds, set] = useState(0);

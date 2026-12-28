@@ -1,177 +1,10 @@
 Source,Line,Element,Event or native control,Observed in,Check
-src/App.tsx,82,button,onClick,Explorer,Browser event recorded
-src/App.tsx,89,button,onClick,Explorer,Browser event recorded
-src/App.tsx,435,button,onClick,Sources,Browser event recorded
-src/ArchivePage.tsx,146,button,onClick,Sources,Browser event recorded
-src/ArchivePage.tsx,157,button,onClick,Sources,Browser event recorded
-src/ArchivePage.tsx,168,button,onClick,Sources,Browser event recorded
-src/ArchivePage.tsx,179,input,onKeyDown,Sources,Browser event recorded
-src/ArchivePage.tsx,187,input,onChange,Sources,Browser event recorded
-src/ArchivePage.tsx,196,button,onClick,Sources,Browser event recorded
-src/ArchivePage.tsx,212,button,onClick,Sources,Browser event recorded
-src/ArchivePage.tsx,230,button,onClick,Sources,Browser event recorded
-src/ArchivePage.tsx,243,select,onChange,Sources,Browser event recorded
-src/ArchivePage.tsx,262,button,onClick,Sources,Browser event recorded
-src/ArchivePage.tsx,277,button,onClick,Sources,Browser event recorded
-src/ArchivePage.tsx,288,button,onClick,Sources,Browser event recorded
-src/ArchivePage.tsx,306,button,onClick,Sources,Browser event recorded
-src/ArchivePage.tsx,313,button,onClick,Sources,Browser event recorded
-src/ArchivePage.tsx,332,button,onClick,Sources,Browser event recorded
-src/ArchivePage.tsx,369,button,onClick,Sources,Browser event recorded
-src/ArchivePage.tsx,384,Modal,onClose,Sources,Browser event recorded
-src/ArchivePage.tsx,406,a,anchor,Sources,Browser event recorded
-src/ArchivePage.tsx,417,a,anchor,Sources,Browser event recorded
-src/ArchivePage.tsx,422,a,anchor,Sources,Browser event recorded
-src/Ask.tsx,75,textarea,onChange,Explorer,Browser event recorded
-src/Ask.tsx,76,textarea,onKeyDown,Explorer,Browser event recorded
-src/Ask.tsx,92,button,onClick,Explorer,Browser event recorded
-src/Ask.tsx,108,button,onClick,Explorer,Browser event recorded
-src/Ask.tsx,125,button,onClick,Explorer,Browser event recorded
-src/Ask.tsx,145,button,onClick,Explorer,Browser event recorded
-src/Ask.tsx,186,button,onClick,Explorer,Browser event recorded
-src/Ask.tsx,204,button,onClick,Explorer,Browser event recorded
-src/Ask.tsx,216,button,onClick,Explorer,Browser event recorded
-src/Ask.tsx,310,button,onClick,Explorer,Browser event recorded
-src/Ask.tsx,333,button,onClick,Explorer,Browser event recorded
-src/Ask.tsx,382,button,onClick,Explorer,Browser event recorded
-src/Ask.tsx,403,button,onClick,Explorer,Browser event recorded
-src/Ask.tsx,414,button,onClick,Explorer,Browser event recorded
-src/Ask.tsx,452,summary,summary,Explorer,Browser event recorded
-src/Ask.tsx,476,button,onClick,Explorer,Browser event recorded
-src/Ask.tsx,488,button,onClick,Explorer,Browser event recorded
-src/Ask.tsx,497,button,onClick,Explorer,Browser event recorded
-src/Ask.tsx,506,a,anchor,Explorer,Browser event recorded
-src/Ask.tsx,522,button,onClick,Explorer,Browser event recorded
-src/Ask.tsx,532,Modal,onClose,Explorer,Browser event recorded
-src/Ask.tsx,548,button,onClick,Explorer,Browser event recorded
-src/Ask.tsx,561,button,onClick,Explorer,Browser event recorded
-src/Compare.tsx,73,button,onClick,Explorer,Browser event recorded
-src/Compare.tsx,115,button,onClick,Explorer,Browser event recorded
-src/Compare.tsx,189,Modal,onClose,Explorer / How it works,Browser event recorded
-src/Details.tsx,22,button,onClick,Explorer,Browser event recorded
-src/Details.tsx,75,button,onClick,Explorer,Browser event recorded
-src/Details.tsx,119,button,onClick,Explorer,Browser event recorded
-src/Details.tsx,145,button,onClick,Explorer,Browser event recorded
-src/Details.tsx,150,button,onClick,Explorer,Browser event recorded
-src/Details.tsx,158,button,onClick,Explorer,Browser event recorded
-src/Details.tsx,172,button,onClick,Explorer,Browser event recorded
-src/Details.tsx,185,button,onClick,Explorer,Browser event recorded
-src/Details.tsx,194,button,onClick,Explorer,Browser event recorded
-src/Details.tsx,247,label,onClick,Explorer,Browser event recorded
-src/Details.tsx,252,select,onChange,Explorer,Browser event recorded
-src/Details.tsx,263,button,onClick,Explorer,Browser event recorded
-src/Details.tsx,269,label,onClick,Explorer,Browser event recorded
-src/Details.tsx,274,select,onChange,Explorer,Browser event recorded
-src/Evaluation.tsx,62,select,onChange,How it works,Browser event recorded
-src/Evaluation.tsx,95,button,onClick,How it works,Browser event recorded
-src/Evaluation.tsx,143,button,onClick,How it works,Browser event recorded
-src/Evaluation.tsx,191,a,anchor,How it works,Browser event recorded
-src/Evaluation.tsx,200,a,anchor,How it works,Browser event recorded
-src/Generation.tsx,100,button,onClick,Explorer,Browser event recorded
-src/Generation.tsx,112,Modal,onClose,Explorer,Browser event recorded
-src/Generation.tsx,130,button,onClick,Explorer,Browser event recorded
-src/GraphGlyph.tsx,79,image,onLoad,Explorer,Browser event recorded
-src/GraphMap.tsx,143,g,onClick,Explorer,Browser event recorded
-src/GraphMap.tsx,144,g,onKeyDown,Explorer,Browser event recorded
-src/GraphMap.tsx,244,button,onClick,Explorer,Browser event recorded
-src/GraphMap.tsx,1079,circle,onClick,Explorer,Browser event recorded
-src/GraphMap.tsx,1093,g,onMouseEnter,Explorer,Browser event recorded
-src/GraphMap.tsx,1094,g,onMouseLeave,Explorer,Browser event recorded
-src/GraphMap.tsx,1095,g,onClick,Explorer,Browser event recorded
-src/GraphMap.tsx,1142,svg,onWheel,Explorer,Browser event recorded
-src/GraphMap.tsx,1143,svg,onPointerDown,Explorer,Browser event recorded
-src/GraphMap.tsx,1144,svg,onPointerMove,Explorer,Browser event recorded
-src/GraphMap.tsx,1145,svg,onPointerUp,Explorer,Browser event recorded
-src/GraphMap.tsx,1146,svg,onPointerCancel,Explorer,Browser event recorded
-src/GraphMap.tsx,1147,svg,onPointerLeave,Explorer,Browser event recorded
-src/GraphMap.tsx,1153,svg,onClickCapture,Explorer,Browser event recorded
-src/GraphMap.tsx,1158,svg,onClick,Explorer,Browser event recorded
-src/GraphMap.tsx,1227,g,onClick,Explorer,Browser event recorded
-src/GraphMap.tsx,1342,g,onFocus,Explorer,Browser event recorded
-src/GraphMap.tsx,1346,g,onBlur,Explorer,Browser event recorded
-src/GraphMap.tsx,1348,g,onKeyDown,Explorer,Browser event recorded
-src/GraphMap.tsx,1359,g,onPointerMove,Explorer,Browser event recorded
-src/GraphMap.tsx,1367,g,onPointerLeave,Explorer,Browser event recorded
-src/GraphMap.tsx,1368,g,onClick,Explorer,Browser event recorded
-src/GraphMap.tsx,1457,button,onClick,Explorer,Browser event recorded
-src/GraphMap.tsx,1470,button,onClick,Explorer,Browser event recorded
-src/GraphMap.tsx,1485,button,onClick,Explorer,Browser event recorded
-src/GraphMap.tsx,1505,button,onClick,Explorer,Browser event recorded
-src/GraphMap.tsx,1516,input,onFocus,Explorer,Browser event recorded
-src/GraphMap.tsx,1518,input,onChange,Explorer,Browser event recorded
-src/GraphMap.tsx,1522,input,onKeyDown,Explorer,Browser event recorded
-src/GraphMap.tsx,1535,button,onClick,Explorer,Browser event recorded
-src/GraphMap.tsx,1553,button,onClick,Explorer,Browser event recorded
-src/GraphMap.tsx,1563,button,onClick,Explorer,Browser event recorded
-src/GraphMap.tsx,1580,button,onClick,Explorer,Browser event recorded
-src/GraphMap.tsx,1598,input,onChange,Explorer,Browser event recorded
-src/GraphMap.tsx,1615,input,onChange,Explorer,Browser event recorded
-src/GraphMap.tsx,1626,input,onChange,Explorer,Browser event recorded
-src/GraphMap.tsx,1641,button,onClick,Explorer,Browser event recorded
-src/GraphMap.tsx,1650,button,onClick,Explorer,Browser event recorded
-src/GraphMap.tsx,1658,button,onClick,Explorer,Browser event recorded
-src/GraphMap.tsx,1665,button,onClick,Explorer,Browser event recorded
-src/GraphMap.tsx,1669,button,onClick,Explorer,Browser event recorded
-src/GraphMap.tsx,1693,button,onClick,Explorer,Browser event recorded
-src/GraphMap.tsx,1713,button,onClick,Explorer,Browser event recorded
-src/Guide.tsx,109,button,onClick,How it works,Browser event recorded
-src/Guide.tsx,136,button,onClick,How it works,Browser event recorded
-src/Guide.tsx,144,button,onClick,How it works,Browser event recorded
-src/Guide.tsx,158,button,onClick,How it works,Browser event recorded
-src/Guide.tsx,162,button,onClick,How it works,Browser event recorded
-src/Guide.tsx,192,button,onClick,How it works,Browser event recorded
-src/Guide.tsx,200,button,onClick,How it works,Browser event recorded
-src/Guide.tsx,225,button,onClick,How it works,Browser event recorded
-src/Guide.tsx,231,button,onClick,How it works,Browser event recorded
-src/Guide.tsx,255,button,onClick,How it works,Browser event recorded
-src/Guide.tsx,262,button,onClick,How it works,Browser event recorded
-src/Guide.tsx,291,summary,summary,How it works,Browser event recorded
-src/Guide.tsx,305,summary,summary,How it works,Browser event recorded
-src/Guide.tsx,314,button,onClick,How it works,Browser event recorded
-src/Guide.tsx,319,summary,summary,How it works,Browser event recorded
-src/Guide.tsx,330,summary,summary,How it works,Browser event recorded
-src/Guide.tsx,343,summary,summary,How it works,Browser event recorded
-src/Guide.tsx,357,summary,summary,How it works,Browser event recorded
-src/Guide.tsx,370,a,anchor,How it works,Browser event recorded
-src/Guide.tsx,378,a,anchor,How it works,Browser event recorded
-src/Guide.tsx,392,a,anchor,How it works,Browser event recorded
-src/Guide.tsx,403,a,anchor,How it works,Browser event recorded
-src/GuidedTour.tsx,191,button,onClick,Explorer,Browser event recorded
-src/GuidedTour.tsx,223,button,onClick,Explorer,Browser event recorded
-src/GuidedTour.tsx,233,Modal,onClose,Explorer,Browser event recorded
-src/GuidedTour.tsx,242,button,onClick,Explorer,Browser event recorded
-src/GuidedTour.tsx,344,button,onClick,Explorer,Browser event recorded
-src/GuidedTour.tsx,351,button,onClick,Explorer,Browser event recorded
-src/GuidedTour.tsx,362,button,onClick,Explorer,Browser event recorded
-src/GuidedTour.tsx,368,button,onClick,Explorer,Browser event recorded
-src/IndexLab.tsx,102,div,onBlur,Index lab,Browser event recorded
-src/IndexLab.tsx,111,input,onChange,Index lab,Browser event recorded
-src/IndexLab.tsx,115,input,onClick,Index lab,Browser event recorded
-src/IndexLab.tsx,116,input,onFocus,Index lab,Browser event recorded
-src/IndexLab.tsx,117,input,onKeyDown,Index lab,Browser event recorded
-src/IndexLab.tsx,126,button,onClick,Index lab,Browser event recorded
-src/IndexLab.tsx,140,button,onClick,Index lab,Browser event recorded
-src/IndexLab.tsx,157,button,onClick,Index lab,Browser event recorded
-src/IndexLab.tsx,233,button,onClick,Index lab,Browser event recorded
-src/IndexLab.tsx,309,button,onClick,Index lab,Browser event recorded
-src/IndexLab.tsx,320,button,onClick,Index lab,Browser event recorded
-src/IndexLab.tsx,331,button,onClick,Index lab,Browser event recorded
-src/IndexLab.tsx,351,button,onClick,Index lab,Browser event recorded
-src/IndexLab.tsx,362,button,onClick,Index lab,Browser event recorded
-src/IndexLab.tsx,382,button,onClick,Index lab,Browser event recorded
-src/IndexLab.tsx,478,button,onClick,Index lab,Browser event recorded
-src/IndexLab.tsx,494,button,onClick,Index lab,Browser event recorded
-src/IndexLab.tsx,508,input,onKeyDown,Index lab,Browser event recorded
-src/IndexLab.tsx,514,input,onChange,Index lab,Browser event recorded
-src/IndexLab.tsx,524,button,onClick,Index lab,Browser event recorded
-src/IndexLab.tsx,562,button,onClick,Index lab,Browser event recorded
-src/IndexLab.tsx,573,button,onClick,Index lab,Browser event recorded
-src/IndexLab.tsx,591,summary,summary,Index lab,Browser event recorded
-src/IndexLab.tsx,609,a,anchor,Index lab,Browser event recorded
-src/IndexLab.tsx,618,a,anchor,Index lab,Browser event recorded
-src/IndexLab.tsx,672,button,onClick,Index lab,Browser event recorded
-src/IndexLab.tsx,678,button,onClick,Index lab,Browser event recorded
-src/IndexLab.tsx,684,button,onClick,Index lab,Browser event recorded
+src/App.tsx,84,button,onClick,Explorer,Browser event recorded
+src/App.tsx,91,button,onClick,Explorer,Browser event recorded
+src/App.tsx,437,button,onClick,Sources,Browser event recorded
+src/Generation.tsx,74,button,onClick,Explorer,Browser event recorded
+src/Generation.tsx,86,Modal,onClose,Explorer,Browser event recorded
+src/Generation.tsx,104,button,onClick,Explorer,Browser event recorded
 src/Launch.tsx,51,img,onLoad,Overview,Browser event recorded
 src/Launch.tsx,52,img,onError,Overview,Browser event recorded
 src/Launch.tsx,85,button,onClick,Overview,Browser event recorded
@@ -190,118 +23,287 @@ src/Launch.tsx,468,button,onClick,Intro 1 / Intro 2,Browser event recorded
 src/Launch.tsx,476,button,onClick,Intro 1 / Intro 2,Browser event recorded
 src/Launch.tsx,483,button,onClick,Intro 3,Browser event recorded
 src/Launch.tsx,487,button,onClick,Intro 3,Browser event recorded
-src/main.tsx,133,button,onClick,Explorer,Browser event recorded
-src/main.tsx,136,button,onClick,Explorer,Browser event recorded
-src/ModelAudit.tsx,86,button,onClick,Index lab,Browser event recorded
-src/ModelAudit.tsx,130,button,onClick,Index lab,Browser event recorded
-src/ModelAudit.tsx,140,button,onClick,Index lab,Browser event recorded
-src/ModelAudit.tsx,187,button,onClick,Index lab,Browser event recorded
-src/ModelAudit.tsx,191,button,onClick,Index lab,Browser event recorded
-src/ModelAudit.tsx,194,button,onClick,Index lab,Browser event recorded
-src/ModelAudit.tsx,260,button,onClick,Index lab,Browser event recorded
-src/ModelAudit.tsx,277,button,onClick,Index lab,Browser event recorded
-src/ModelAudit.tsx,288,summary,summary,Index lab,Browser event recorded
-src/ModelAudit.tsx,300,button,onClick,Index lab,Browser event recorded
-src/ModelAudit.tsx,326,button,onClick,Index lab,Browser event recorded
-src/ModelAudit.tsx,392,summary,summary,Index lab,Browser event recorded
-src/ModelAudit.tsx,426,summary,summary,Index lab,Browser event recorded
-src/ModelAudit.tsx,450,a,anchor,Index lab,Browser event recorded
-src/ModelAudit.tsx,459,a,anchor,Index lab,Browser event recorded
-src/ModelAudit.tsx,463,a,anchor,Index lab,Browser event recorded
-src/ModelAudit.tsx,501,button,onClick,Index lab,Browser event recorded
-src/ModelAudit.tsx,510,button,onClick,Index lab,Browser event recorded
-src/ModelReplay.tsx,155,Modal,onClose,Index lab,Browser event recorded
-src/ModelReplay.tsx,197,button,onClick,Index lab,Browser event recorded
-src/ModelReplay.tsx,227,button,onClick,Index lab,Browser event recorded
-src/ModelReplay.tsx,235,button,onClick,Index lab,Browser event recorded
-src/ModelReplay.tsx,243,button,onClick,Index lab,Browser event recorded
-src/ModelReplay.tsx,314,button,onClick,Index lab,Browser event recorded
-src/ModelReplay.tsx,331,button,onClick,Index lab,Browser event recorded
-src/ModelReplay.tsx,350,summary,summary,Index lab,Browser event recorded
-src/ModelReplay.tsx,360,Modal,onClose,Index lab,Browser event recorded
-src/ModelReplay.tsx,420,input,onChange,Index lab,Browser event recorded
-src/ModelReplay.tsx,432,input,onChange,Index lab,Browser event recorded
-src/ModelReplay.tsx,457,button,onClick,Index lab,Browser event recorded
-src/ModelReplay.tsx,520,form,onSubmit,Index lab,Browser event recorded
-src/ModelReplay.tsx,529,input,onChange,Index lab,Browser event recorded
-src/ModelReplay.tsx,536,select,onChange,Index lab,Browser event recorded
-src/ModelReplay.tsx,545,select,onChange,Index lab,Browser event recorded
-src/ModelReplay.tsx,554,button,button,Index lab,Browser event recorded
-src/ModelReplay.tsx,572,button,onClick,Index lab,Browser event recorded
-src/ModelReplay.tsx,613,button,onClick,Index lab,Browser event recorded
-src/ModelReplay.tsx,629,summary,summary,Index lab,Browser event recorded
-src/ModelReplay.tsx,636,summary,summary,Index lab,Browser event recorded
-src/ModelReplay.tsx,643,summary,summary,Index lab,Browser event recorded
-src/ModelReplay.tsx,654,a,anchor,Index lab,Browser event recorded
-src/ModelReplay.tsx,663,a,anchor,Index lab,Browser event recorded
-src/ModelReplay.tsx,666,a,anchor,Index lab,Browser event recorded
 src/Navigation.tsx,45,a,onClick,Explorer / Intro 1,Browser event recorded
 src/Navigation.tsx,57,button,button,Explorer,Private sign-out and access check
 src/Navigation.tsx,132,button,onClick,Explorer / Index lab / Overview / Sources / Timeline,Browser event recorded
 src/Navigation.tsx,146,a,onClick,Explorer / How it works / Index lab / Overview / Sources / Timeline,Browser event recorded
 src/Navigation.tsx,159,a,anchor,Overview,Browser event recorded
 src/Navigation.tsx,183,button,onClick,Explorer / Timeline,Browser event recorded
-src/RadioSearch.tsx,136,button,onClick,Timeline,Browser event recorded
-src/RadioSearch.tsx,162,summary,summary,Timeline,Browser event recorded
-src/RadioSearch.tsx,210,input,onFocus,Timeline,Browser event recorded
-src/RadioSearch.tsx,211,input,onChange,Timeline,Browser event recorded
-src/RadioSearch.tsx,216,input,onBlur,Timeline,Browser event recorded
-src/RadioSearch.tsx,217,input,onKeyDown,Timeline,Browser event recorded
-src/RadioSearch.tsx,227,button,onClick,Timeline,Browser event recorded
-src/RadioSearch.tsx,238,input,onChange,Timeline,Browser event recorded
-src/RadioSearch.tsx,244,button,onClick,Timeline,Browser event recorded
-src/RadioSearch.tsx,251,button,onClick,Timeline,Browser event recorded
-src/RadioSearch.tsx,322,Modal,onClose,Timeline,Browser event recorded
-src/RadioSearch.tsx,330,button,onClick,Timeline,Browser event recorded
-src/RadioSearch.tsx,349,input,onChange,Timeline,Browser event recorded
-src/RadioSearch.tsx,355,button,onClick,Timeline,Browser event recorded
-src/RadioSearch.tsx,364,select,onChange,Timeline,Browser event recorded
-src/RadioSearch.tsx,386,button,onClick,Timeline,Browser event recorded
-src/RadioSearch.tsx,393,button,onClick,Timeline,Browser event recorded
-src/RadioSearch.tsx,441,button,onClick,Timeline,Browser event recorded
-src/RadioSearch.tsx,464,button,onClick,Timeline,Browser event recorded
-src/RadioSearch.tsx,502,summary,summary,Timeline,Browser event recorded
-src/RadioSearch.tsx,521,button,onClick,Timeline,Browser event recorded
-src/Retrieval.tsx,86,Modal,onClose,Explorer,Browser event recorded
-src/Retrieval.tsx,95,select,onChange,Explorer,Browser event recorded
-src/Retrieval.tsx,120,button,onClick,Explorer,Browser event recorded
-src/Retrieval.tsx,133,button,onClick,Explorer,Browser event recorded
-src/Retrieval.tsx,164,button,onClick,Explorer,Browser event recorded
-src/Retrieval.tsx,180,button,onClick,Explorer,Browser event recorded
-src/Retrieval.tsx,208,button,onClick,Explorer,Browser event recorded
-src/Retrieval.tsx,237,summary,summary,Explorer,Browser event recorded
-src/Retrieval.tsx,259,button,onClick,Explorer,Browser event recorded
-src/Study.tsx,51,Modal,onClose,Index lab,Browser event recorded
-src/Study.tsx,73,button,onClick,Index lab,Browser event recorded
-src/Study.tsx,146,form,onSubmit,Index lab,Browser event recorded
-src/Study.tsx,155,textarea,onKeyDown,Index lab,Browser event recorded
-src/Study.tsx,167,textarea,onChange,Index lab,Browser event recorded
-src/Study.tsx,177,select,onChange,Index lab,Browser event recorded
-src/Study.tsx,186,button,button,Index lab,Browser event recorded
-src/Study.tsx,221,input,onChange,Index lab,Browser event recorded
-src/Study.tsx,311,button,onClick,Index lab,Browser event recorded
-src/Study.tsx,323,button,onClick,Index lab,Browser event recorded
-src/Study.tsx,360,a,anchor,Index lab,Browser event recorded
-src/Study.tsx,375,button,onClick,Index lab,Browser event recorded
-src/Telemetry.tsx,75,button,onClick,Timeline,Browser event recorded
-src/Telemetry.tsx,110,div,onPointerMove,Timeline,Browser event recorded
-src/Telemetry.tsx,118,div,onClick,Timeline,Browser event recorded
-src/Telemetry.tsx,209,input,onChange,Timeline,Browser event recorded
-src/Telemetry.tsx,215,a,anchor,Timeline,Browser event recorded
-src/Telemetry.tsx,220,a,anchor,Timeline,Browser event recorded
-src/Timeline.tsx,260,button,onClick,Timeline,Browser event recorded
-src/Timeline.tsx,267,button,onClick,Timeline,Browser event recorded
-src/Timeline.tsx,296,button,onClick,Timeline,Browser event recorded
-src/Timeline.tsx,311,button,onClick,Timeline,Browser event recorded
-src/Timeline.tsx,333,input,onChange,Timeline,Browser event recorded
-src/Timeline.tsx,340,button,onClick,Timeline,Browser event recorded
-src/Timeline.tsx,355,button,onClick,Timeline,Browser event recorded
-src/Timeline.tsx,392,button,onClick,Timeline,Browser event recorded
-src/Timeline.tsx,399,button,onClick,Timeline,Browser event recorded
-src/Timeline.tsx,415,Modal,onClose,Timeline,Browser event recorded
-src/Timeline.tsx,421,button,onClick,Timeline,Browser event recorded
-src/Timeline.tsx,434,button,onClick,Timeline,Browser event recorded
-src/Timeline.tsx,446,Modal,onClose,Timeline,Browser event recorded
+src/explorer/Ask.tsx,75,textarea,onChange,Explorer,Browser event recorded
+src/explorer/Ask.tsx,76,textarea,onKeyDown,Explorer,Browser event recorded
+src/explorer/Ask.tsx,92,button,onClick,Explorer,Browser event recorded
+src/explorer/Ask.tsx,108,button,onClick,Explorer,Browser event recorded
+src/explorer/Ask.tsx,125,button,onClick,Explorer,Browser event recorded
+src/explorer/Ask.tsx,145,button,onClick,Explorer,Browser event recorded
+src/explorer/Ask.tsx,186,button,onClick,Explorer,Browser event recorded
+src/explorer/Ask.tsx,204,button,onClick,Explorer,Browser event recorded
+src/explorer/Ask.tsx,216,button,onClick,Explorer,Browser event recorded
+src/explorer/Ask.tsx,267,button,onClick,Explorer,Browser test with simulated Foundry stream
+src/explorer/Ask.tsx,286,div,onFocusCapture,Explorer,Browser test with simulated Foundry stream
+src/explorer/Ask.tsx,310,button,onClick,Explorer,Browser event recorded
+src/explorer/Ask.tsx,333,button,onClick,Explorer,Browser event recorded
+src/explorer/Ask.tsx,382,button,onClick,Explorer,Browser event recorded
+src/explorer/Ask.tsx,403,button,onClick,Explorer,Browser event recorded
+src/explorer/Ask.tsx,414,button,onClick,Explorer,Browser event recorded
+src/explorer/Ask.tsx,452,summary,summary,Explorer,Browser event recorded
+src/explorer/Ask.tsx,476,button,onClick,Explorer,Browser event recorded
+src/explorer/Ask.tsx,488,button,onClick,Explorer,Browser event recorded
+src/explorer/Ask.tsx,497,button,onClick,Explorer,Browser event recorded
+src/explorer/Ask.tsx,506,a,anchor,Explorer,Browser event recorded
+src/explorer/Ask.tsx,522,button,onClick,Explorer,Browser event recorded
+src/explorer/Ask.tsx,532,Modal,onClose,Explorer,Browser event recorded
+src/explorer/Ask.tsx,548,button,onClick,Explorer,Browser event recorded
+src/explorer/Ask.tsx,561,button,onClick,Explorer,Browser event recorded
+src/explorer/Compare.tsx,75,button,onClick,Explorer,Browser event recorded
+src/explorer/Compare.tsx,117,button,onClick,Explorer,Browser event recorded
+src/explorer/Compare.tsx,191,Modal,onClose,Explorer / How it works,Browser event recorded
+src/explorer/Details.tsx,22,button,onClick,Explorer,Browser event recorded
+src/explorer/Details.tsx,75,button,onClick,Explorer,Browser event recorded
+src/explorer/Details.tsx,119,button,onClick,Explorer,Browser event recorded
+src/explorer/Details.tsx,145,button,onClick,Explorer,Browser event recorded
+src/explorer/Details.tsx,150,button,onClick,Explorer,Browser event recorded
+src/explorer/Details.tsx,158,button,onClick,Explorer,Browser event recorded
+src/explorer/Details.tsx,172,button,onClick,Explorer,Browser event recorded
+src/explorer/Details.tsx,185,button,onClick,Explorer,Browser event recorded
+src/explorer/Details.tsx,194,button,onClick,Explorer,Browser event recorded
+src/explorer/Details.tsx,247,label,onClick,Explorer,Browser event recorded
+src/explorer/Details.tsx,252,select,onChange,Explorer,Browser event recorded
+src/explorer/Details.tsx,263,button,onClick,Explorer,Browser event recorded
+src/explorer/Details.tsx,269,label,onClick,Explorer,Browser event recorded
+src/explorer/Details.tsx,274,select,onChange,Explorer,Browser event recorded
+src/explorer/GuidedTour.tsx,191,button,onClick,Explorer,Browser event recorded
+src/explorer/GuidedTour.tsx,223,button,onClick,Explorer,Browser event recorded
+src/explorer/GuidedTour.tsx,233,Modal,onClose,Explorer,Browser event recorded
+src/explorer/GuidedTour.tsx,242,button,onClick,Explorer,Browser event recorded
+src/explorer/GuidedTour.tsx,344,button,onClick,Explorer,Browser event recorded
+src/explorer/GuidedTour.tsx,351,button,onClick,Explorer,Browser event recorded
+src/explorer/GuidedTour.tsx,362,button,onClick,Explorer,Browser event recorded
+src/explorer/GuidedTour.tsx,368,button,onClick,Explorer,Browser event recorded
+src/explorer/Retrieval.tsx,86,Modal,onClose,Explorer,Browser event recorded
+src/explorer/Retrieval.tsx,95,select,onChange,Explorer,Browser event recorded
+src/explorer/Retrieval.tsx,120,button,onClick,Explorer,Browser event recorded
+src/explorer/Retrieval.tsx,133,button,onClick,Explorer,Browser event recorded
+src/explorer/Retrieval.tsx,164,button,onClick,Explorer,Browser event recorded
+src/explorer/Retrieval.tsx,180,button,onClick,Explorer,Browser event recorded
+src/explorer/Retrieval.tsx,208,button,onClick,Explorer,Browser event recorded
+src/explorer/Retrieval.tsx,237,summary,summary,Explorer,Browser event recorded
+src/explorer/Retrieval.tsx,259,button,onClick,Explorer,Browser event recorded
+src/graph/CommunityPlot.tsx,56,g,onClick,Explorer,Browser event recorded
+src/graph/CommunityPlot.tsx,57,g,onKeyDown,Explorer,Browser event recorded
+src/graph/GraphGlyph.tsx,79,image,onLoad,Explorer,Browser event recorded
+src/graph/GraphMap.tsx,97,button,onClick,Explorer,Browser event recorded
+src/graph/GraphMap.tsx,705,svg,onWheel,Explorer,Browser event recorded
+src/graph/GraphMap.tsx,706,svg,onPointerDown,Explorer,Browser event recorded
+src/graph/GraphMap.tsx,707,svg,onPointerMove,Explorer,Browser event recorded
+src/graph/GraphMap.tsx,708,svg,onPointerUp,Explorer,Browser event recorded
+src/graph/GraphMap.tsx,709,svg,onPointerCancel,Explorer,Browser event recorded
+src/graph/GraphMap.tsx,710,svg,onPointerLeave,Explorer,Browser event recorded
+src/graph/GraphMap.tsx,711,svg,onClickCapture,Explorer,Browser event recorded
+src/graph/GraphMap.tsx,712,svg,onClick,Explorer,Browser event recorded
+src/graph/GraphMap.tsx,781,g,onClick,Explorer,Browser event recorded
+src/graph/GraphMap.tsx,896,g,onFocus,Explorer,Browser event recorded
+src/graph/GraphMap.tsx,900,g,onBlur,Explorer,Browser event recorded
+src/graph/GraphMap.tsx,902,g,onKeyDown,Explorer,Browser event recorded
+src/graph/GraphMap.tsx,913,g,onPointerMove,Explorer,Browser event recorded
+src/graph/GraphMap.tsx,921,g,onPointerLeave,Explorer,Browser event recorded
+src/graph/GraphMap.tsx,922,g,onClick,Explorer,Browser event recorded
+src/graph/GraphMap.tsx,1013,button,onClick,Explorer,Browser event recorded
+src/graph/GraphMap.tsx,1026,button,onClick,Explorer,Browser event recorded
+src/graph/GraphMap.tsx,1041,button,onClick,Explorer,Browser event recorded
+src/graph/GraphMap.tsx,1061,button,onClick,Explorer,Browser event recorded
+src/graph/GraphMap.tsx,1072,input,onFocus,Explorer,Browser event recorded
+src/graph/GraphMap.tsx,1074,input,onChange,Explorer,Browser event recorded
+src/graph/GraphMap.tsx,1078,input,onKeyDown,Explorer,Browser event recorded
+src/graph/GraphMap.tsx,1091,button,onClick,Explorer,Browser event recorded
+src/graph/GraphMap.tsx,1109,button,onClick,Explorer,Browser event recorded
+src/graph/GraphMap.tsx,1119,button,onClick,Explorer,Browser event recorded
+src/graph/GraphMap.tsx,1136,button,onClick,Explorer,Browser event recorded
+src/graph/GraphMap.tsx,1154,input,onChange,Explorer,Browser event recorded
+src/graph/GraphMap.tsx,1167,input,onChange,Explorer,Browser event recorded
+src/graph/GraphMap.tsx,1178,input,onChange,Explorer,Browser event recorded
+src/graph/GraphMap.tsx,1193,button,onClick,Explorer,Browser event recorded
+src/graph/GraphMap.tsx,1202,button,onClick,Explorer,Browser event recorded
+src/graph/GraphMap.tsx,1210,button,onClick,Explorer,Browser event recorded
+src/graph/GraphMap.tsx,1217,button,onClick,Explorer,Browser event recorded
+src/graph/GraphMap.tsx,1221,button,onClick,Explorer,Browser event recorded
+src/graph/GraphMap.tsx,1245,button,onClick,Explorer,Browser event recorded
+src/graph/GraphMap.tsx,1259,button,onClick,Explorer,Browser event recorded
+src/graph/SourceLayer.tsx,56,circle,onClick,Explorer,Browser event recorded
+src/graph/SourceLayer.tsx,70,g,onMouseEnter,Explorer,Browser event recorded
+src/graph/SourceLayer.tsx,71,g,onMouseLeave,Explorer,Browser event recorded
+src/graph/SourceLayer.tsx,72,g,onClick,Explorer,Browser event recorded
+src/lab/IndexLab.tsx,102,div,onBlur,Index lab,Browser event recorded
+src/lab/IndexLab.tsx,111,input,onChange,Index lab,Browser event recorded
+src/lab/IndexLab.tsx,115,input,onClick,Index lab,Browser event recorded
+src/lab/IndexLab.tsx,116,input,onFocus,Index lab,Browser event recorded
+src/lab/IndexLab.tsx,117,input,onKeyDown,Index lab,Browser event recorded
+src/lab/IndexLab.tsx,126,button,onClick,Index lab,Browser event recorded
+src/lab/IndexLab.tsx,140,button,onClick,Index lab,Browser event recorded
+src/lab/IndexLab.tsx,157,button,onClick,Index lab,Browser event recorded
+src/lab/IndexLab.tsx,233,button,onClick,Index lab,Browser event recorded
+src/lab/IndexLab.tsx,309,button,onClick,Index lab,Browser event recorded
+src/lab/IndexLab.tsx,320,button,onClick,Index lab,Browser event recorded
+src/lab/IndexLab.tsx,331,button,onClick,Index lab,Browser event recorded
+src/lab/IndexLab.tsx,351,button,onClick,Index lab,Browser event recorded
+src/lab/IndexLab.tsx,362,button,onClick,Index lab,Browser event recorded
+src/lab/IndexLab.tsx,382,button,onClick,Index lab,Browser event recorded
+src/lab/IndexLab.tsx,478,button,onClick,Index lab,Browser event recorded
+src/lab/IndexLab.tsx,494,button,onClick,Index lab,Browser event recorded
+src/lab/IndexLab.tsx,508,input,onKeyDown,Index lab,Browser event recorded
+src/lab/IndexLab.tsx,514,input,onChange,Index lab,Browser event recorded
+src/lab/IndexLab.tsx,524,button,onClick,Index lab,Browser event recorded
+src/lab/IndexLab.tsx,562,button,onClick,Index lab,Browser event recorded
+src/lab/IndexLab.tsx,573,button,onClick,Index lab,Browser event recorded
+src/lab/IndexLab.tsx,591,summary,summary,Index lab,Browser event recorded
+src/lab/IndexLab.tsx,609,a,anchor,Index lab,Browser event recorded
+src/lab/IndexLab.tsx,618,a,anchor,Index lab,Browser event recorded
+src/lab/IndexLab.tsx,672,button,onClick,Index lab,Browser event recorded
+src/lab/IndexLab.tsx,678,button,onClick,Index lab,Browser event recorded
+src/lab/IndexLab.tsx,684,button,onClick,Index lab,Browser event recorded
+src/lab/ModelAudit.tsx,87,button,onClick,Index lab,Browser event recorded
+src/lab/ModelAudit.tsx,131,button,onClick,Index lab,Browser event recorded
+src/lab/ModelAudit.tsx,141,button,onClick,Index lab,Browser event recorded
+src/lab/ModelAudit.tsx,188,button,onClick,Index lab,Browser event recorded
+src/lab/ModelAudit.tsx,192,button,onClick,Index lab,Browser event recorded
+src/lab/ModelAudit.tsx,195,button,onClick,Index lab,Browser event recorded
+src/lab/ModelAudit.tsx,261,button,onClick,Index lab,Browser event recorded
+src/lab/ModelAudit.tsx,278,button,onClick,Index lab,Browser event recorded
+src/lab/ModelAudit.tsx,289,summary,summary,Index lab,Browser event recorded
+src/lab/ModelAudit.tsx,301,button,onClick,Index lab,Browser event recorded
+src/lab/ModelAudit.tsx,327,button,onClick,Index lab,Browser event recorded
+src/lab/ModelAudit.tsx,393,summary,summary,Index lab,Browser event recorded
+src/lab/ModelAudit.tsx,427,summary,summary,Index lab,Browser event recorded
+src/lab/ModelAudit.tsx,451,a,anchor,Index lab,Browser event recorded
+src/lab/ModelAudit.tsx,460,a,anchor,Index lab,Browser event recorded
+src/lab/ModelAudit.tsx,464,a,anchor,Index lab,Browser event recorded
+src/lab/ModelAudit.tsx,502,button,onClick,Index lab,Browser event recorded
+src/lab/ModelAudit.tsx,511,button,onClick,Index lab,Browser event recorded
+src/lab/ModelReplay.tsx,150,Modal,onClose,Index lab,Browser event recorded
+src/lab/ModelReplay.tsx,192,button,onClick,Index lab,Browser event recorded
+src/lab/ModelReplay.tsx,222,button,onClick,Index lab,Browser event recorded
+src/lab/ModelReplay.tsx,230,button,onClick,Index lab,Browser event recorded
+src/lab/ModelReplay.tsx,238,button,onClick,Index lab,Browser event recorded
+src/lab/ModelReplay.tsx,309,button,onClick,Index lab,Browser event recorded
+src/lab/ModelReplay.tsx,326,button,onClick,Index lab,Browser event recorded
+src/lab/ModelReplay.tsx,345,summary,summary,Index lab,Browser event recorded
+src/lab/ModelReplay.tsx,355,Modal,onClose,Index lab,Browser event recorded
+src/lab/ModelReplay.tsx,415,input,onChange,Index lab,Browser event recorded
+src/lab/ModelReplay.tsx,427,input,onChange,Index lab,Browser event recorded
+src/lab/ModelReplay.tsx,452,button,onClick,Index lab,Browser event recorded
+src/lab/ModelReplay.tsx,515,form,onSubmit,Index lab,Browser event recorded
+src/lab/ModelReplay.tsx,524,input,onChange,Index lab,Browser event recorded
+src/lab/ModelReplay.tsx,531,select,onChange,Index lab,Browser event recorded
+src/lab/ModelReplay.tsx,540,select,onChange,Index lab,Browser event recorded
+src/lab/ModelReplay.tsx,549,button,button,Index lab,Browser event recorded
+src/lab/ModelReplay.tsx,567,button,onClick,Index lab,Browser event recorded
+src/lab/ModelReplay.tsx,608,button,onClick,Index lab,Browser event recorded
+src/lab/ModelReplay.tsx,624,summary,summary,Index lab,Browser event recorded
+src/lab/ModelReplay.tsx,631,summary,summary,Index lab,Browser event recorded
+src/lab/ModelReplay.tsx,638,summary,summary,Index lab,Browser event recorded
+src/lab/ModelReplay.tsx,649,a,anchor,Index lab,Browser event recorded
+src/lab/ModelReplay.tsx,658,a,anchor,Index lab,Browser event recorded
+src/lab/ModelReplay.tsx,661,a,anchor,Index lab,Browser event recorded
+src/lab/Study.tsx,47,Modal,onClose,Index lab,Browser event recorded
+src/lab/Study.tsx,69,button,onClick,Index lab,Browser event recorded
+src/lab/Study.tsx,142,form,onSubmit,Index lab,Browser event recorded
+src/lab/Study.tsx,151,textarea,onKeyDown,Index lab,Browser event recorded
+src/lab/Study.tsx,163,textarea,onChange,Index lab,Browser event recorded
+src/lab/Study.tsx,173,select,onChange,Index lab,Browser event recorded
+src/lab/Study.tsx,182,button,button,Index lab,Browser event recorded
+src/lab/Study.tsx,217,input,onChange,Index lab,Browser event recorded
+src/lab/Study.tsx,307,button,onClick,Index lab,Browser event recorded
+src/lab/Study.tsx,319,button,onClick,Index lab,Browser event recorded
+src/lab/Study.tsx,356,a,anchor,Index lab,Browser event recorded
+src/lab/Study.tsx,371,button,onClick,Index lab,Browser event recorded
+src/main.tsx,134,button,onClick,Explorer,Browser event recorded
+src/main.tsx,137,button,onClick,Explorer,Browser event recorded
+src/pages/ArchivePage.tsx,146,button,onClick,Sources,Browser event recorded
+src/pages/ArchivePage.tsx,157,button,onClick,Sources,Browser event recorded
+src/pages/ArchivePage.tsx,168,button,onClick,Sources,Browser event recorded
+src/pages/ArchivePage.tsx,179,input,onKeyDown,Sources,Browser event recorded
+src/pages/ArchivePage.tsx,187,input,onChange,Sources,Browser event recorded
+src/pages/ArchivePage.tsx,196,button,onClick,Sources,Browser event recorded
+src/pages/ArchivePage.tsx,212,button,onClick,Sources,Browser event recorded
+src/pages/ArchivePage.tsx,230,button,onClick,Sources,Browser event recorded
+src/pages/ArchivePage.tsx,243,select,onChange,Sources,Browser event recorded
+src/pages/ArchivePage.tsx,262,button,onClick,Sources,Browser event recorded
+src/pages/ArchivePage.tsx,277,button,onClick,Sources,Browser event recorded
+src/pages/ArchivePage.tsx,288,button,onClick,Sources,Browser event recorded
+src/pages/ArchivePage.tsx,306,button,onClick,Sources,Browser event recorded
+src/pages/ArchivePage.tsx,313,button,onClick,Sources,Browser event recorded
+src/pages/ArchivePage.tsx,332,button,onClick,Sources,Browser event recorded
+src/pages/ArchivePage.tsx,369,button,onClick,Sources,Browser event recorded
+src/pages/ArchivePage.tsx,384,Modal,onClose,Sources,Browser event recorded
+src/pages/ArchivePage.tsx,406,a,anchor,Sources,Browser event recorded
+src/pages/ArchivePage.tsx,417,a,anchor,Sources,Browser event recorded
+src/pages/ArchivePage.tsx,422,a,anchor,Sources,Browser event recorded
+src/pages/Evaluation.tsx,56,select,onChange,How it works,Browser event recorded
+src/pages/Evaluation.tsx,89,button,onClick,How it works,Browser event recorded
+src/pages/Evaluation.tsx,137,button,onClick,How it works,Browser event recorded
+src/pages/Evaluation.tsx,185,a,anchor,How it works,Browser event recorded
+src/pages/Evaluation.tsx,194,a,anchor,How it works,Browser event recorded
+src/pages/Guide.tsx,112,button,onClick,How it works,Browser event recorded
+src/pages/Guide.tsx,139,button,onClick,How it works,Browser event recorded
+src/pages/Guide.tsx,147,button,onClick,How it works,Browser event recorded
+src/pages/Guide.tsx,161,button,onClick,How it works,Browser event recorded
+src/pages/Guide.tsx,165,button,onClick,How it works,Browser event recorded
+src/pages/Guide.tsx,195,button,onClick,How it works,Browser event recorded
+src/pages/Guide.tsx,203,button,onClick,How it works,Browser event recorded
+src/pages/Guide.tsx,228,button,onClick,How it works,Browser event recorded
+src/pages/Guide.tsx,234,button,onClick,How it works,Browser event recorded
+src/pages/Guide.tsx,258,button,onClick,How it works,Browser event recorded
+src/pages/Guide.tsx,265,button,onClick,How it works,Browser event recorded
+src/pages/Guide.tsx,294,summary,summary,How it works,Browser event recorded
+src/pages/Guide.tsx,308,summary,summary,How it works,Browser event recorded
+src/pages/Guide.tsx,317,button,onClick,How it works,Browser event recorded
+src/pages/Guide.tsx,322,summary,summary,How it works,Browser event recorded
+src/pages/Guide.tsx,333,summary,summary,How it works,Browser event recorded
+src/pages/Guide.tsx,346,summary,summary,How it works,Browser event recorded
+src/pages/Guide.tsx,360,summary,summary,How it works,Browser event recorded
+src/pages/Guide.tsx,373,a,anchor,How it works,Browser event recorded
+src/pages/Guide.tsx,381,a,anchor,How it works,Browser event recorded
+src/pages/Guide.tsx,395,a,anchor,How it works,Browser event recorded
+src/pages/Guide.tsx,406,a,anchor,How it works,Browser event recorded
+src/timeline/RadioSearch.tsx,136,button,onClick,Timeline,Browser event recorded
+src/timeline/RadioSearch.tsx,162,summary,summary,Timeline,Browser event recorded
+src/timeline/RadioSearch.tsx,210,input,onFocus,Timeline,Browser event recorded
+src/timeline/RadioSearch.tsx,211,input,onChange,Timeline,Browser event recorded
+src/timeline/RadioSearch.tsx,216,input,onBlur,Timeline,Browser event recorded
+src/timeline/RadioSearch.tsx,217,input,onKeyDown,Timeline,Browser event recorded
+src/timeline/RadioSearch.tsx,227,button,onClick,Timeline,Browser event recorded
+src/timeline/RadioSearch.tsx,238,input,onChange,Timeline,Browser event recorded
+src/timeline/RadioSearch.tsx,244,button,onClick,Timeline,Browser event recorded
+src/timeline/RadioSearch.tsx,251,button,onClick,Timeline,Browser event recorded
+src/timeline/RadioSearch.tsx,322,Modal,onClose,Timeline,Browser event recorded
+src/timeline/RadioSearch.tsx,330,button,onClick,Timeline,Browser event recorded
+src/timeline/RadioSearch.tsx,349,input,onChange,Timeline,Browser event recorded
+src/timeline/RadioSearch.tsx,355,button,onClick,Timeline,Browser event recorded
+src/timeline/RadioSearch.tsx,364,select,onChange,Timeline,Browser event recorded
+src/timeline/RadioSearch.tsx,386,button,onClick,Timeline,Browser event recorded
+src/timeline/RadioSearch.tsx,393,button,onClick,Timeline,Browser event recorded
+src/timeline/RadioSearch.tsx,441,button,onClick,Timeline,Browser event recorded
+src/timeline/RadioSearch.tsx,464,button,onClick,Timeline,Browser event recorded
+src/timeline/RadioSearch.tsx,502,summary,summary,Timeline,Browser event recorded
+src/timeline/RadioSearch.tsx,521,button,onClick,Timeline,Browser event recorded
+src/timeline/Telemetry.tsx,76,button,onClick,Timeline,Browser event recorded
+src/timeline/Telemetry.tsx,111,div,onPointerMove,Timeline,Browser event recorded
+src/timeline/Telemetry.tsx,119,div,onClick,Timeline,Browser event recorded
+src/timeline/Telemetry.tsx,210,input,onChange,Timeline,Browser event recorded
+src/timeline/Telemetry.tsx,216,a,anchor,Timeline,Browser event recorded
+src/timeline/Telemetry.tsx,221,a,anchor,Timeline,Browser event recorded
+src/timeline/Timeline.tsx,260,button,onClick,Timeline,Browser event recorded
+src/timeline/Timeline.tsx,267,button,onClick,Timeline,Browser event recorded
+src/timeline/Timeline.tsx,296,button,onClick,Timeline,Browser event recorded
+src/timeline/Timeline.tsx,311,button,onClick,Timeline,Browser event recorded
+src/timeline/Timeline.tsx,333,input,onChange,Timeline,Browser event recorded
+src/timeline/Timeline.tsx,340,button,onClick,Timeline,Browser event recorded
+src/timeline/Timeline.tsx,355,button,onClick,Timeline,Browser event recorded
+src/timeline/Timeline.tsx,392,button,onClick,Timeline,Browser event recorded
+src/timeline/Timeline.tsx,399,button,onClick,Timeline,Browser event recorded
+src/timeline/Timeline.tsx,415,Modal,onClose,Timeline,Browser event recorded
+src/timeline/Timeline.tsx,421,button,onClick,Timeline,Browser event recorded
+src/timeline/Timeline.tsx,434,button,onClick,Timeline,Browser event recorded
+src/timeline/Timeline.tsx,446,Modal,onClose,Timeline,Browser event recorded
 src/ui.tsx,53,dialog,onCancel,Explorer / How it works / Index lab / Overview / Sources / Timeline,Browser event recorded
 src/ui.tsx,57,dialog,onClick,Explorer / How it works / Index lab / Overview / Sources / Timeline,Browser event recorded
 src/ui.tsx,64,button,onClick,Explorer / How it works / Index lab / Overview / Timeline,Browser event recorded

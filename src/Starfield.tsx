@@ -1,5 +1,5 @@
 import { memo } from "react";
-import { stars } from "./layout";
+import { stars } from "./graph/layout";
 
 // Keep hundreds of decorative points outside the interactive SVG tree.
 // Percentages spread them across the frame while radii stay in CSS pixels.

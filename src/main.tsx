@@ -1,13 +1,14 @@
+import { loadGraph } from "./api";
 import { useEffect, useLayoutEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { preload } from "react-dom";
 import { portraits } from "./portraits";
-import { loadGraph, type Graph } from "./model";
+import { type Graph } from "./model";
 import { destinations, screenUrl, type Page, type Screen } from "./Navigation";
 import { Overview, Introduction } from "./Launch";
 import { changePage, MissionLoader } from "./Motion";
 import "./style.css";
-import "./panels.css";
+import "./explorer/panels.css";
 import "./navigation.css";
 import "./launch.css";
 import "./contrast.css";

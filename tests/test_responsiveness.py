@@ -2,13 +2,15 @@
 
 import asyncio
 import json
+from contextlib import aclosing
 from threading import Event
+from types import SimpleNamespace
 from unittest.mock import patch
 
 import pytest
 from fastapi.testclient import TestClient
 
-from atlas import server
+from atlas import dispatch, server
 from atlas.examples import build
 
 QUESTION = "How did duct tape save lives?"
@@ -114,16 +116,16 @@ def test_rejected_startup_is_retried_and_method_failure_is_isolated(private, mon
         if len(calls) == 1:
             raise OSError("Temporary failure")
 
-    async def retrieve(state, question):
-        if question.mode == "drift":
+    async def retrieve(state, question, mode):
+        if mode == "drift":
             raise RuntimeError("Single engine failure")
-        if question.mode == "global":
+        if mode == "global":
             await asyncio.sleep(10)
-        return {"mode": question.mode, "question": question.question, "elapsed": 0}
+        return {"mode": mode, "question": question, "elapsed": 0}
 
     monkeypatch.setattr(server, "load_index", loader)
-    monkeypatch.setattr(server, "retrieve", retrieve)
-    monkeypatch.setattr(server, "SEARCH_SECONDS", 0.03)
+    monkeypatch.setattr(dispatch, "retrieve", retrieve)
+    monkeypatch.setattr(dispatch, "SEARCH_SECONDS", 0.03)
     with TestClient(private) as client:
         assert client.post("/api/ask", json={"question": QUESTION}).status_code == 503
         data = {"question": QUESTION, "modes": ["global", "drift", "local", "basic"]}
@@ -137,3 +139,30 @@ def test_rejected_startup_is_retried_and_method_failure_is_isolated(private, mon
             == 504
         )
         assert len(calls) == 2
+
+
+def test_closing_comparison_after_one_result_cancels_the_other_method(monkeypatch):
+    async def consume_one():
+        started = asyncio.Event()
+        finished = asyncio.Event()
+
+        async def retrieve(state, question, mode):
+            if mode == "basic":
+                await started.wait()
+                return {"mode": mode}
+            try:
+                started.set()
+                await asyncio.Future()
+            finally:
+                finished.set()
+
+        monkeypatch.setattr(dispatch, "retrieve", retrieve)
+        state = SimpleNamespace(foundry=None)
+        results = dispatch.results(state, QUESTION, ["basic", "drift"], {}, progressive=True)
+        async with aclosing(results) as stream:
+            row = await asyncio.wait_for(anext(stream), timeout=1)
+            assert row["answer"] == {"mode": "basic"}
+            assert not finished.is_set()
+        assert finished.is_set()
+
+    asyncio.run(consume_one())

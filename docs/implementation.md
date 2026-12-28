@@ -34,7 +34,13 @@ flowchart TD
 
 ## Rebuild the graph
 
-Run the [three rebuild commands](../README.md#verify-and-rebuild) from the project root. Lockfiles pin the JavaScript and Python environments. All expensive workflows run ahead of time. A normal app start reads the snapshot.
+The app reads the checked-in snapshot at startup. To reproduce it, complete [local setup](../README.md#run-from-source) and run these commands from the repository root. They download the pinned inputs and regenerate tracked files. Check the resulting diff before committing.
+
+```sh
+uv run --locked python scripts/fetch_archive.py
+npm run index
+npm run index:lab
+```
 
 1. [fetch_archive.py](../scripts/fetch_archive.py) verifies the four source files. A radio passage ends before the next transmission when the gap exceeds 90 seconds, the accumulated word count has reached 110 or there are 12 lines. Review Board passages follow paragraphs and sections. The reader preserves the original words, elapsed time and speaker label. The source manifest lists transformations and gaps.
 2. [corpus.py](../atlas/corpus.py) validates the reviewed graph against these stable passage IDs. A relationship has two named endpoints, a label, a weight, a description and references. Entity references include the sources for incident relationships.
@@ -65,7 +71,7 @@ For instance, after rebuilding, inspect the statement behind the carbon dioxide 
 uv run --locked python -c "import pandas as pd; df = pd.read_parquet('artifacts/index/relationships.parquet'); print(df[df.id == 'R115'].T)"
 ```
 
-The checked-in layout and report prose are specific to Apollo 13. Adding a new entity means updating the entity file, links, [map coordinates](../src/layout.ts), related topic vocabulary and possibly report assignments. Preserve existing relationship row order because it determines the `R` IDs. Rebuild and rerun tests after changing the data.
+The checked-in layout and report prose are specific to Apollo 13. Adding a new entity means updating the entity file, links, [map coordinates](../src/graph/layout.ts), related topic vocabulary and possibly report assignments. Preserve existing relationship row order because it determines the `R` IDs. Rebuild and rerun tests after changing the data.
 
 ## Follow a search
 
@@ -90,7 +96,9 @@ For direct requests such as “What did Houston say about gray tape?”, the exc
 
 ## API
 
-With either server running, inspect `GET /api/health` and submit a search to `POST /api/ask`.
+For a local production build, stop Vite and run `npm run build` followed by `npm start`. With either server running, inspect `GET /api/health` and submit a search to `POST /api/ask`.
+
+The [browser client](../src/api.ts) handles request deadlines and reads the comparison stream. [Request validation](../atlas/web.py) limits the body and checks the fields before the [API routes](../atlas/server.py) call the [shared search code](../atlas/dispatch.py). The benchmark calls that same code without HTTP.
 
 ```sh
 curl -fsS http://127.0.0.1:3000/api/health
@@ -184,11 +192,11 @@ Generation is off by default. These requests require the local model server. One
 
 ## How the Explorer opens
 
-[GuidedTour](../src/GuidedTour.tsx) draws a small subset of the reviewed graph for each step. The crew portraits, relationship labels and community come from the same records as [GraphMap](../src/GraphMap.tsx). The opening question goes through the normal Local search endpoint. Its response supplies the answer, links and citation numbers. If the service is unavailable, the visitor can retry or read the original records by ID.
+[GuidedTour](../src/explorer/GuidedTour.tsx) draws a small subset of the reviewed graph for each step. The crew portraits, relationship labels and community come from the same records as [GraphMap](../src/graph/GraphMap.tsx). The opening question goes through the normal Local search endpoint. Its response supplies the answer, links and citation numbers. If the service is unavailable, the visitor can retry or read the original records by ID.
 
-[Page changes](../src/Motion.tsx) use a 240 ms dissolve in browsers with same-document view transitions. [Tour links](../src/tour.css) draw over 740 ms, starting 120 ms apart. The [camera](../src/useCamera.ts) eases a single SVG group to its destination in 540 ms. Direct manipulation takes over from the current transform. Reduced motion skips those effects. Search, navigation and reading never wait on animation timers.
+[Page changes](../src/Motion.tsx) use a 240 ms dissolve in browsers with same-document view transitions. [Tour links](../src/explorer/tour.css) draw over 740 ms, starting 120 ms apart. The [camera](../src/graph/useCamera.ts) eases a single SVG group to its destination in 540 ms. Direct manipulation takes over from the current transform. Reduced motion skips those effects. Search, navigation and reading never wait on animation timers.
 
-Vite runs [the passage layout](../src/layout.ts) against `public/graph.json` at build time. The Explorer bundle contains the resulting coordinates, so opening the map skips the search for space around each landmark. Numbered citations still follow the live answer and camera. Rebuild the app after changing the index.
+Vite runs [the passage layout](../src/graph/layout.ts) against `public/graph.json` at build time. The Explorer bundle contains the resulting coordinates, so opening the map skips the search for space around each landmark. Numbered citations still follow the live answer and camera. Rebuild the app after changing the index.
 
 ## Recreate the captioned tour
 
@@ -219,7 +227,7 @@ ffmpeg -ss 14 -i docs/flightpath.mp4 -t 49 -map 0:v:0 -vf crop=1600:900:0:0 \
 - During the Vite build, `vite-imagetools` produces 640 and 960 pixel versions of the 1,536 pixel spacecraft illustration. A small inline preview stays visible until the chosen image arrives. The [portrait crops](../src/portraits.ts) come from the original [NASA photographs and insignia](../src/photos). The Explorer requests the patch alongside the graph. The three crew images load as their nodes appear. Icons remain usable when downloads fail.
 - The local production build marks fingerprinted `assets/` URLs immutable for a year. Stable URLs such as the HTML and mission JSON revalidate on each visit. The private deployment below overrides these policies with `private, no-store`. Preserve byte-range requests for the movie at any reverse proxy.
 - In the default setup, searches stay on the demo server. Enabling [Microsoft Foundry](foundry.md) sends Explorer questions, generated follow-ups and relevant evidence to the configured resource. Local storage holds up to 20 successful searches and a separate `flightpath-introduction-v1` preference after someone completes or skips the introduction. Clear searches from **Question history**. The server may retain a bounded in-memory embedding cache until restart. Exported JSON contains the question. Treat it accordingly.
-- Compose binds to `127.0.0.1`. For public access, put the default service behind an HTTPS reverse proxy with request limits per client. Allow for the four requests made by a single **Compare methods** action. For a private client review, add sign-in at the proxy. The app has no user accounts. Keep the optional Qwen3 server on loopback.
+- Compose binds to `127.0.0.1` on port 3000 by default. Change the host port with `FLIGHTPATH_PORT`. For public access, use an HTTPS reverse proxy with per-client limits. One **Compare methods** request can start up to four searches. For a private client review, add sign-in at the proxy or use the protected server below. The app has no user accounts. Keep the optional Qwen3 server on loopback.
 - Check `/api/health` after deployment. From a fresh browser, verify the path from **Start exploring** to a numbered source. Confirm that a shared device can clear its question history and that the video can seek without a full reload.
 - If a network uses a private certificate authority, supply the trusted CA bundle only during the Docker build. For example, on a machine whose system bundle already includes that CA, run the following. BuildKit keeps the secret out of the image layers.
 

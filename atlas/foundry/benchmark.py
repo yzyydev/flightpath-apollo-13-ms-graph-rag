@@ -13,6 +13,7 @@ from time import perf_counter
 from types import SimpleNamespace
 
 from atlas.corpus import PUBLIC, table
+from atlas.dispatch import results
 from atlas.foundry.client import CHAT, EMBED, FoundryError
 from atlas.foundry.index import (
     FORMAT,
@@ -155,8 +156,6 @@ def aggregate(rows):
 
 
 async def trial(state, row, modes):
-    from atlas.server import results
-
     encoder = state.search.archive.encoder
     if state.foundry:
         encoder.clear()

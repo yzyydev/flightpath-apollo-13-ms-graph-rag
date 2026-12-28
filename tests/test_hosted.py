@@ -10,7 +10,7 @@ from fastapi.testclient import TestClient
 
 from atlas import hosted
 from atlas.hosted import COOKIE, MAX_AGE, PrivateSite
-from atlas.server import BoundedJSON, WebFiles
+from atlas.web import BoundedJSON, WebFiles
 
 ORIGIN = "https://demo.example"
 

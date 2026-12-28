@@ -41,4 +41,4 @@ npm run evaluate
 
 The interactive chart measures only the Explorer’s extractive answers. It excludes the separate generative model experiment.
 
-The [starter question checks](../tests/prompts.spec.ts) exercise 12 questions from the Explorer and 22 from Timeline through the production HTTP API. Some questions recur in both places. These are regression tests for the classroom experience. Each requires a reference and an expected phrase in a Local answer. They do not form an independent benchmark.
+The [starter question checks](../tests/browser/prompts.spec.ts) exercise 12 questions from the Explorer and 22 from Timeline through the production HTTP API. Some questions recur in both places. These are regression tests for the classroom experience. Each requires a reference and an expected phrase in a Local answer. They do not form an independent benchmark.
