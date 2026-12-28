@@ -27,8 +27,6 @@ This is a small, deliberately inspectable case study. One variable changed in th
 
 ## Run locally
 
-To repeat the same seven-passage study with different weights, see [Qwen and Liquid AI](small-models.md#repeat-the-experiment).
-
 Use the [local tools setup](../README.md#run-it), including the encoder download. The additional dependency is [llama.cpp](https://github.com/ggml-org/llama.cpp/releases/tag/b13723) with `llama-server` on your PATH. The saved runs used [b13723](https://github.com/ggml-org/llama.cpp/commit/a08d6ab729313aececdd998b2c803edce9600b87) on Linux. A matching precompiled release can work. To build the tested target from the project root with Git, a C++ toolchain, CMake, Ninja and OpenMP, use the following commands.
 
 ```sh
@@ -64,7 +62,7 @@ Open **Index lab → Model audit → Ask your own** in the default app. Enter a 
 
 With `llama-server` on PATH, choose one local service. The first launch verifies the weights and downloads them if needed. Use the loopback address in the console. To change the port, append `-- --port 4279`.
 
-- `npm run start:model` enables **Draft with LFM2.5-230M** in Explorer. Read the [LFM Open License](https://huggingface.co/LiquidAI/LFM2.5-230M-GGUF/blob/03502067c64ce32ac4fe87b0cec0310a1a13d3e9/LICENSE) before downloading the 153 MB file. The model picks a sentence or declines. Flightpath checks for gaps and assembles excerpts. See the [prompt comparison](small-models.md#tuning-draft).
+- `npm run start:model` enables **Draft with LFM2.5-230M** in Explorer. Read the [LFM Open License](https://huggingface.co/LiquidAI/LFM2.5-230M-GGUF/blob/03502067c64ce32ac4fe87b0cec0310a1a13d3e9/LICENSE) before downloading the 153 MB file. The model picks a sentence or declines. Flightpath checks for gaps and assembles excerpts.
 - `npm run start:qwen` enables the original Qwen3 draft, Study and Search replay on the [published tables](../public/standard-indexes.zip). There is no need to run `index:standard` first.
 
 The [model endpoints](implementation.md#compare-the-two-standard-indexes) serve different experiments. Study uses the native Microsoft `LocalSearch` class to retrieve and generate on the unreviewed indexes. Draft summarizes the selected evidence from any Explorer method after retrieval. A [comparison of all four methods](model-methods.md) captures individual Qwen3 calls inside the native engines. All three can make mistakes. The service uses a temporary folder for the live LanceDB collections and llama.cpp log. Stop it with Ctrl+C. The default Docker, Vite and Python servers leave generation off.

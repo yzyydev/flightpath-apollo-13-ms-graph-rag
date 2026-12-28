@@ -1,6 +1,7 @@
 """Fetch only the requested public GGUFs after reviewing their model licenses."""
 
 import argparse
+import hashlib
 import json
 from pathlib import Path
 from tempfile import NamedTemporaryFile
@@ -8,7 +9,20 @@ from urllib.parse import quote
 from urllib.request import urlopen
 
 from atlas import llama
-from scripts.slm.run import MODELS, WORK, verify
+from atlas.corpus import ROOT
+
+MODELS = json.loads(Path(__file__).with_name("models.json").read_text(encoding="utf-8"))
+WEIGHTS_DIR = ROOT / "artifacts"
+
+
+def verify(path, name):
+    pin = MODELS[name]
+    with path.open("rb") as stream:
+        if (
+            path.stat().st_size != pin["bytes"]
+            or hashlib.file_digest(stream, "sha256").hexdigest() != pin["sha256"]
+        ):
+            raise ValueError(f"{name} checksum mismatch")
 
 
 def source(name):
@@ -28,7 +42,7 @@ def source(name):
 
 
 def download(name):
-    target = WORK.parent / f"{name}-Q4_K_M.gguf"
+    target = WEIGHTS_DIR / f"{name}-Q4_K_M.gguf"
     if target == llama.WEIGHTS:
         llama.prepare()
     if target.exists():

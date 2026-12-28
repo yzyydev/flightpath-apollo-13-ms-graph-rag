@@ -1,6 +1,7 @@
 """The local draft may select evidence. Only the server can supply it."""
 
-import csv
+import hashlib
+import io
 import json
 from contextlib import contextmanager
 from types import SimpleNamespace
@@ -9,10 +10,9 @@ import pytest
 from fastapi.testclient import TestClient
 
 from atlas import excerpts, llama, synthesis
-from atlas.corpus import ROOT
 from atlas.modes import MODES
 from atlas.server import app
-from scripts.slm import tune
+from scripts.slm import download
 
 QUESTION = "Which circuit supplied the pump?"
 FACT = "The primary circuit supplied the pump at about 38 V."
@@ -36,11 +36,13 @@ def reply(content="B", stop="stop"):
 def test_draft_request_grammar_and_sampling(monkeypatch):
     server = llama.Llama(7654, "test", MODEL)
     monkeypatch.setattr(server, "request", lambda route, args: args)
-    args = server.generate([], choices="ABX", seed=41, **tune.PUBLISHER[tune.LIQUID])
+    args = server.generate(
+        [], choices="ABX", seed=41, temperature=0.1, top_k=50, repeat_penalty=1.05
+    )
     assert args["grammar"] == 'root ::= "A" | "B" | "X"'
     assert args["temperature"] == 0.1 and args["top_k"] == 50 and args["repeat_penalty"] == 1.05
     assert args["seed"] == 41 and "response_format" not in args
-    args = server.generate([], **tune.PUBLISHER[tune.QWEN])
+    args = server.generate([], temperature=0.7, top_p=0.8, top_k=20, min_p=0)
     assert args["temperature"] == 0.7 and args["top_p"] == 0.8
     assert args["top_k"] == 20 and args["min_p"] == 0
     assert not args["chat_template_kwargs"]["enable_thinking"]
@@ -51,7 +53,7 @@ def test_draft_request_grammar_and_sampling(monkeypatch):
         server.generate([], schema={"type": "object"}, choices="A")
 
 
-def test_runtime_and_trials_use_the_same_question_and_sources():
+def test_runtime_passes_the_question_and_both_sources_to_the_selector():
     requests = []
 
     def generate(**args):
@@ -60,36 +62,21 @@ def test_runtime_and_trials_use_the_same_question_and_sources():
 
     server = SimpleNamespace(generate=generate, model=MODEL)
     result = synthesis.summarize(server, ANSWER, extractive=True)
-    messages, _ = synthesis.draft_prompt(ANSWER)
-    panel = {"messages": messages, "max_tokens": 240}
-    row = tune.attempt(server, tune.LIQUID, panel, "select", 13)
-    assert result["draft"] == row["text"] == FACT
+    assert result["draft"] == FACT
     assert result["newNumbers"] == [] and result["tokens"] == {"prompt": 64, "output": 2}
-    assert {**requests[0], "seed": 13, "temperature": 0} == requests[1]
-    assert requests[0]["choices"] == "ABX" and requests[0]["max_tokens"] == 4
-    assert requests[0]["messages"][0]["content"] == excerpts.PROMPT
-    assert QUESTION in requests[0]["messages"][1]["content"]
-    assert row["choice"] == "B"
-    for profile in (
-        "original",
-        "short",
-        "brief",
-        "balanced",
-        "balanced-low",
-        "balanced-penalty",
-        "publisher",
-    ):
-        tune.attempt(server, tune.QWEN, panel, profile, 41)
-        call = requests[-1]
-        assert call["messages"][0]["content"].endswith(OTHER + "\n\n" + FACT)
-        assert call["messages"][1] == messages[1]
-        assert call["max_tokens"] == 240
-        assert call["temperature"] == tune.sampling(tune.QWEN, profile)["temperature"]
-        if profile.startswith("balanced-"):
-            assert call["repeat_penalty"] == (1.05 if profile.endswith("penalty") else 1)
-        elif profile != "publisher":
-            assert call["temperature"] == 0
-    assert panel["messages"] == synthesis.draft_prompt(ANSWER)[0]
+    assert requests == [
+        {
+            "messages": [
+                {"role": "system", "content": excerpts.PROMPT},
+                {
+                    "role": "user",
+                    "content": f"{QUESTION}\n\nA. {OTHER}\nB. {FACT}\nX. None of the above.",
+                },
+            ],
+            "choices": "ABX",
+            "max_tokens": 4,
+        }
+    ]
 
 
 @pytest.mark.parametrize(
@@ -111,9 +98,6 @@ def test_unusable_selection_never_returns_the_control_or_raw_model_text(response
     server = SimpleNamespace(generate=lambda **args: response)
     with pytest.raises(ValueError):
         synthesis.summarize(server, ANSWER, extractive=True)
-    messages, _ = synthesis.draft_prompt(ANSWER)
-    row = tune.attempt(server, tune.LIQUID, {"messages": messages, "max_tokens": 240}, "select", 13)
-    assert row["status"] != "stop" and not row.get("text")
 
 
 def test_choice_breaks_ties_and_respects_the_source_with_changed_numbers():
@@ -158,50 +142,84 @@ def test_excerpt_context_overrides_a_passing_mention_and_preserves_times():
     assert excerpts.assemble(q, e, lines, "X") == excerpts.MISSING
 
 
-def test_replay_the_synthetic_checks_with_recorded_choices():
-    """Make changes in assembly visible even on machines without either GGUF."""
-    with (ROOT / "docs/draft-probes.csv").open(encoding="utf-8", newline="") as stream:
-        cases = list(csv.DictReader(stream))
-    assert [row["ID"] for row in cases] == [
-        f"{group}{i:02}" for group in ("h", "u") for i in range(1, 31)
-    ]
-    for row in cases:
-        evidence = row["Evidence"].replace(r"\n", "\n")
-        lines = excerpts.sentences(evidence)
-        expected = row["Expected"].casefold()
-        for model in ("q", "l", "control"):
-            choice = None if model == "control" else row[f"{model}_choice"]
-            answer = excerpts.assemble(row["Question"], evidence, lines, choice)
-            hit = (
-                all(phrase in answer.casefold() for phrase in expected.split("|"))
-                if expected
-                else answer == excerpts.MISSING
-            )
-            assert hit == bool(int(row[f"{model}_hit"])), (row["ID"], model, answer)
-
-
-def test_tuning_requires_the_complete_question_set_and_uncached_timing(tmp_path):
-    path = tmp_path / "panel.json"
-    cases = {
-        f"q{i:02}": {"request": {}, "refs": ["hidden"], "kind": "lookup"} for i in range(1, 41)
+def test_draft_prompt_keeps_the_same_quote_evidence_and_limit():
+    answer = {
+        "question": QUESTION,
+        "engine": "local",
+        "blocks": [{"text": "Tape.", "quote": "Gray."}, {"text": "Filters."}],
     }
-    path.write_text(json.dumps({**cases, "extra": {}}))
-    prompts = tune.panel(path)
-    assert len(prompts) == 40 and all(v == {} for v in prompts.values())
-    cases.pop("q01")
-    path.write_text(json.dumps(cases))
-    with pytest.raises(ValueError):
-        tune.panel(path)
-    rows = [{"key": k, "status": "stop", "ms": i + 1, "cached": 0} for i, k in enumerate(prompts)]
-    rows[0]["status"] = "length"
-    stats = tune.summary(rows, prompts)
-    assert stats["failed"] == 1 and stats["medianMs"] == 20.5 and stats["p95Ms"] == 38
-    assert tune.summary(rows[::-1], prompts) == stats
-    for change in ({"ms": float("nan")}, {"ms": -1}, {"cached": 4}, {"key": "q02"}):
-        with pytest.raises(ValueError):
-            tune.summary([{**rows[0], **change}, *rows[1:]], prompts)
-    with pytest.raises(ValueError, match="cache counter"):
-        tune.summary([{**rows[0], "status": "stop", "cached": None}, *rows[1:]], prompts)
+    messages, evidence = synthesis.draft_prompt(answer)
+    assert evidence == "Gray.\nTape.\n\nFilters."
+    assert messages[0]["content"] == synthesis.INSTRUCTION + evidence
+
+    def chat(sent, max_tokens):
+        assert sent == messages and max_tokens == 240
+        return "Filters.", {"prompt_tokens": 2, "completion_tokens": 1}
+
+    draft = synthesis.summarize(SimpleNamespace(chat=chat, model="trial"), answer)
+    assert draft["model"] == "trial" and draft["draft"] == "Filters."
+    assert draft["blocks"] == answer["blocks"]
+    with pytest.raises(ValueError, match="No evidence"):
+        synthesis.draft_prompt({"blocks": []})
+
+
+def test_downloader_resolves_only_the_exact_revision_and_verifies_bytes(tmp_path, monkeypatch):
+    assert download.MODELS[llama.NAME.removesuffix("-Q4_K_M")]["sha256"] == llama.DIGEST
+    assert llama.DRAFT_MODEL in download.MODELS
+    name = llama.DRAFT_MODEL
+    digest = hashlib.sha256(b"demo").hexdigest()
+    pin = {"sha256": digest, "bytes": 4, "revision": "a" * 40}
+    monkeypatch.setitem(download.MODELS, name, pin)
+    monkeypatch.setattr(download, "WEIGHTS_DIR", tmp_path)
+    urls = []
+    data = b"demo"
+
+    def fetch(url, timeout):
+        urls.append(url)
+        if "/api/models/" in url:
+            return io.BytesIO(
+                json.dumps(
+                    {
+                        "sha": pin["revision"],
+                        "siblings": [
+                            {"rfilename": "LICENSE"},
+                            {"rfilename": "weights here.gguf", "lfs": {"sha256": digest}},
+                        ],
+                    }
+                ).encode()
+            )
+        return io.BytesIO(data)
+
+    monkeypatch.setattr(download, "urlopen", fetch)
+    path = download.download(name)
+    assert path == tmp_path / f"{name}-Q4_K_M.gguf" and path.read_bytes() == b"demo"
+    assert download.download(name) == path and len(urls) == 2
+    assert (
+        urls[1]
+        == f"https://huggingface.co/LiquidAI/{name}-GGUF/resolve/{pin['revision']}/weights%20here.gguf"
+    )
+    path.write_bytes(b"oops")
+    with pytest.raises(ValueError, match="checksum"):
+        download.download(name)
+    monkeypatch.setattr(download, "WEIGHTS_DIR", tmp_path / "next")
+    data = b"extra"
+    with pytest.raises(ValueError, match="size"):
+        download.download(name)
+    assert not list((tmp_path / "next").iterdir())
+
+
+def test_server_defaults_and_opt_in_reasoning_template(monkeypatch):
+    server = llama.Llama(7654, "test", "trial")
+    monkeypatch.setattr(server, "request", lambda route, args: args)
+    defaults = server.generate([])
+    assert (defaults["model"], defaults["temperature"], defaults["seed"]) == ("trial", 0, 13)
+    assert not defaults["chat_template_kwargs"]["enable_thinking"]
+    assert "reasoning_budget_tokens" not in defaults and "response_format" not in defaults
+    schema = {"type": "object", "properties": {"answer": {"type": "string"}}}
+    changed = server.generate([], schema, reasoning_budget=0)
+    assert changed["chat_template_kwargs"]["enable_thinking"]
+    assert changed["reasoning_budget_tokens"] == 0
+    assert changed["response_format"]["json_schema"]["schema"] == schema
 
 
 def test_lfm_lifecycle_only_exposes_explorer_drafts(monkeypatch):

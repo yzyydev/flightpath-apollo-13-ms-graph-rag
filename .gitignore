@@ -18,6 +18,22 @@ __pycache__/
 coverage/
 *.log
 
+# Local model benchmarks, evaluation sets and review notes
+/benchmarks/
+/evals/
+/data/selection/
+/docs/selection/
+/docs/small-models.md
+/docs/small-models-review.csv
+/docs/draft-probes.csv
+/docs/draft-review.csv
+/tests/test_selection.py
+/tests/test_slm.py
+/scripts/slm/*
+# The optional Explorer draft needs the downloader and pinned model metadata.
+!/scripts/slm/download.py
+!/scripts/slm/models.json
+
 # Credentials and machine-specific settings
 .vercel/
 *.local
