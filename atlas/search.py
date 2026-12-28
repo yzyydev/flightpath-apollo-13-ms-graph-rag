@@ -22,14 +22,13 @@ from graphrag.query.structured_search.local_search.search import LocalSearch
 
 from atlas.adapters import BasicCompletion, Embedder, EvidenceModel, Lookup, TokenBudget
 from atlas.corpus import report_text
+from atlas.modes import MODES
 from atlas.ranking import Archive, top
-
-MODES = ("local", "global", "drift", "basic")
 
 
 class Search:
-    def __init__(self):
-        self.archive = Archive()
+    def __init__(self, archive=None):
+        self.archive = archive if archive is not None else Archive()
         self.tokenizer = TokenBudget()
         self.embedder = Embedder(self.archive.encoder)
         a = self.archive

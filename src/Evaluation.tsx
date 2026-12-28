@@ -44,7 +44,7 @@ type Snapshot = {
 };
 
 function Chart({ snapshot }: { snapshot: Snapshot }) {
-  const { compare, ask } = useMission();
+  const { compare, ask, graph } = useMission();
   const [selected, select] = useState(-1);
   const row = snapshot.rows[selected];
   const absent = row?.kind === "missing";
@@ -110,7 +110,8 @@ function Chart({ snapshot }: { snapshot: Snapshot }) {
       </div>
       <div className="score-viz" aria-live="polite">
         <div className="micro">
-          Saved run · {absent ? "Expected no answer" : "Evidence targets"}
+          {graph.foundry ? "MiniLM baseline" : "Saved run"} ·{" "}
+          {absent ? "Expected no answer" : "Evidence targets"}
         </div>
         {!absent && (
           <div className="score-legend">

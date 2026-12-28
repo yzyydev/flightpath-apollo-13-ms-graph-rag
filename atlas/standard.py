@@ -9,6 +9,7 @@ from collections import Counter
 from hashlib import sha256
 from importlib.metadata import version
 from pathlib import Path
+from time import perf_counter
 
 import pandas as pd
 from graphrag import api
@@ -93,10 +94,10 @@ class LocalEmbeddings(Embedder):
         return self.embedding(**params)
 
 
-async def as_stream(text):
+async def as_stream(text, model=llama.NAME):
     yield LLMCompletionChunk(
         id="local",
-        model=llama.NAME,
+        model=model,
         created=0,
         object="chat.completion.chunk",
         choices=[{"index": 0, "delta": {"content": text}, "finish_reason": "stop"}],
@@ -105,6 +106,9 @@ async def as_stream(text):
 
 class LocalCompletion:
     """Use a constrained schema for extraction and GraphRAG's report model for summaries."""
+
+    model_name = llama.NAME
+    revision = llama.DIGEST
 
     def __init__(self, server, folder, minimum):
         self.minimum = minimum
@@ -139,7 +143,7 @@ class LocalCompletion:
                 schema["properties"]["claims"]["minItems"] = self.minimum
         else:
             stage = "describe"
-        args = {"model": llama.DIGEST, "messages": messages, "schema": schema, "stage": stage}
+        args = {"model": self.revision, "messages": messages, "schema": schema, "stage": stage}
         key = sha256(json.dumps(args, sort_keys=True).encode()).hexdigest()
         # CLI rebuilds opt into the cache. Interactive questions are never
         # written to the CLI cache or to the published study.
@@ -149,7 +153,7 @@ class LocalCompletion:
             content, usage = cached["content"], cached["usage"]
         else:
             if file is not None:
-                print(f"Qwen3 · {stage}", flush=True)
+                print(f"{self.model_name} · {stage}", flush=True)
             content, usage = self.server.chat(messages, schema, 768 if schema else 300)
             if not content:
                 raise ValueError(f"No text in {stage} response")
@@ -170,24 +174,36 @@ class LocalCompletion:
             }
         )
         if stream:
-            return as_stream(content)
+            return as_stream(content, self.model_name)
         if stage == "extract":
             content = records(Extraction.model_validate_json(content))
         result = create_completion_response(content)
-        result.model = llama.NAME
+        result.model = self.model_name
         if response_format:
             result.formatted_response = response_format.model_validate_json(content)
         return result
 
 
-def prepare_inputs(dest: Path, reuse: bool):
-    bodies = {p["id"]: as_text(p) for p in passages() if p["id"] in STUDY}
+def input_bodies(selection):
+    wanted = set(selection)
+    bodies = {p["id"]: as_text(p) for p in passages() if p["id"] in wanted}
+    # Native GraphRAG hashes the text to identify a unit. Seven pairs of
+    # report passages contain identical prose at distinct source locations.
+    counts = Counter(bodies.values())
+    return {
+        uid: text if counts[text] == 1 else f"[Source {uid}]\n{text}"
+        for uid, text in bodies.items()
+    }
+
+
+def prepare_inputs(dest: Path, reuse: bool, selection=STUDY):
+    bodies = input_bodies(selection)
     input_dir = dest / "input"
     input_dir.mkdir(parents=True, exist_ok=True)
-    expected = {input_dir / f"{uid}.txt" for uid in STUDY}
+    expected = {input_dir / f"{uid}.txt" for uid in selection}
     if any(p not in expected or p.is_symlink() for p in input_dir.iterdir()):
         raise ValueError(f"Unexpected input documents in {input_dir}.")
-    for uid in STUDY:
+    for uid in selection:
         path = input_dir / f"{uid}.txt"
         if reuse:
             if not path.is_file() or path.read_text(encoding="utf-8") != bodies[uid]:
@@ -211,17 +227,19 @@ def setup(server, dest: Path, minimum: int):
     return config, completion
 
 
-def make_config(dest):
+def make_config(dest, *, completion=None, embedding=None, dimensions=384):
     return GraphRagConfig(
         completion_models={
-            "default_completion_model": {
+            "default_completion_model": completion
+            or {
                 "type": "flightpath-llama",
                 "model_provider": "local",
                 "model": llama.NAME,
             }
         },
         embedding_models={
-            "default_embedding_model": {
+            "default_embedding_model": embedding
+            or {
                 "type": "flightpath-minilm",
                 "model_provider": "local",
                 "model": "MiniLM",
@@ -235,7 +253,11 @@ def make_config(dest):
         cache={"type": "memory"},
         reporting={"base_dir": str(dest / "logs")},
         snapshots={"raw_graph": True},
-        vector_store={"type": "lancedb", "vector_size": 384, "db_uri": str(dest / "vectors")},
+        vector_store={
+            "type": "lancedb",
+            "vector_size": dimensions,
+            "db_uri": str(dest / "vectors"),
+        },
         extract_graph={
             "prompt": str(PROMPTS / "extract.txt"),
             "max_gleanings": 0,
@@ -263,12 +285,14 @@ def context_ids(context):
     }
 
 
-def snapshot(tables, calls, workflows, responses):
+def snapshot(
+    tables, calls, workflows, responses, *, selection=STUDY, model=llama.NAME, weights=llama.DIGEST
+):
     documents = {r.id: Path(r.title).stem for r in tables["documents"].itertuples()}
-    if set(documents.values()) != set(STUDY):
+    if set(documents.values()) != set(selection):
         raise ValueError(f"Incorrect study documents {list(documents.values())}.")
     units = {r.id: documents[r.document_id] for r in tables["text_units"].itertuples()}
-    if len(units) != len(STUDY) or set(units.values()) != set(STUDY):
+    if len(units) != len(selection) or set(units.values()) != set(selection):
         raise ValueError("Expected one text unit per passage.")
 
     def origins(row):
@@ -326,9 +350,9 @@ def snapshot(tables, calls, workflows, responses):
         }
     return {
         "version": version("graphrag"),
-        "model": llama.NAME,
-        "sha256": llama.DIGEST,
-        "passages": list(STUDY),
+        "model": model,
+        **({"sha256": weights} if weights else {}),
+        "passages": list(selection),
         "unit_ids": source_numbers,
         "workflows": workflows,
         "prompts": {
@@ -343,12 +367,12 @@ def snapshot(tables, calls, workflows, responses):
     }
 
 
-def proposals(model):
+def proposals(model, selection=STUDY):
     """Match each call to the actual input text before duplicate/self-link filtering."""
-    source = {as_text(p).strip(): p["id"] for p in passages() if p["id"] in STUDY}
     prompt = (PROMPTS / "extract.txt").read_text(encoding="utf-8")
     index = {
-        prompt.format(input_text=text, entity_types="concept"): uid for text, uid in source.items()
+        prompt.format(input_text=text.strip(), entity_types="concept"): uid
+        for uid, text in input_bodies(selection).items()
     }
     items = {}
     for call in model.calls:
@@ -358,14 +382,15 @@ def proposals(model):
         payload = json.loads(file.read_text(encoding="utf-8"))
         uid = index[payload["messages"][0]["content"]]
         items[uid] = Extraction.model_validate_json(payload["content"]).model_dump()["claims"]
-    if set(items) != set(STUDY):
-        raise ValueError(f"Missing extraction calls: {set(STUDY) - set(items)}")
-    return {uid: items[uid] for uid in STUDY}
+    if set(items) != set(selection):
+        raise ValueError(f"Missing extraction calls: {set(selection) - set(items)}")
+    return {uid: items[uid] for uid in selection}
 
 
-async def run(server, dest, question, reuse, minimum):
-    prepare_inputs(dest, reuse)
-    config, model = setup(server, dest, minimum)
+async def run(server, dest, question, reuse, minimum, *, factory=setup, selection=STUDY):
+    prepare_inputs(dest, reuse, selection)
+    config, model = factory(server, dest, minimum)
+    started = perf_counter()
     if reuse:
         summary = json.loads((dest / "result.json").read_text(encoding="utf-8"))
         workflows = summary["workflows"]
@@ -377,6 +402,7 @@ async def run(server, dest, question, reuse, minimum):
             if result.error:
                 raise RuntimeError(f"GraphRAG failed at {result.workflow}") from result.error
         workflows = [r.workflow for r in results]
+    timings = {"indexMs": round((perf_counter() - started) * 1000)} if not reuse else {}
     tables = {
         k: pd.read_parquet(dest / "output" / (k + ".parquet"))
         for k in [
@@ -394,6 +420,7 @@ async def run(server, dest, question, reuse, minimum):
         questions["lookup"] = LOOKUP
     responses = {}
     for label, prompt in questions.items():
+        started = perf_counter()
         answer, context = await api.local_search(
             config=config,
             community_level=0,
@@ -402,14 +429,24 @@ async def run(server, dest, question, reuse, minimum):
             response_type="two short sentences",
             **{k: v for k, v in tables.items() if k != "documents"},
         )
+        timings[label + "Ms"] = round((perf_counter() - started) * 1000)
         print(f"Local search: {prompt}\n{answer}", flush=True)
         responses[label] = (prompt, answer, context)
-    data = snapshot(tables, model.calls, workflows, responses)
+    data = snapshot(
+        tables,
+        model.calls,
+        workflows,
+        responses,
+        selection=selection,
+        model=model.model_name,
+        weights=llama.DIGEST if model.model_name == llama.NAME else None,
+    )
     data["minimum"] = minimum
-    data["proposals"] = summary["proposals"] if reuse else proposals(model)
+    data["proposals"] = summary["proposals"] if reuse else proposals(model, selection)
     out = dest / ("query.json" if reuse else "result.json")
     out.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"Saved {out}")
+    return data, timings
 
 
 def main():

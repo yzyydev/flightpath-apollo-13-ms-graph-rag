@@ -4,8 +4,10 @@ import {
   Mission,
   fetchJSON,
   hosted,
+  type LiveResult,
   type SearchResults,
   indexBy,
+  keepEvidence,
   modeKeys,
   query,
   type Answer,
@@ -269,11 +271,27 @@ export default function App({
       setSelecting(selecting === "start" ? "end" : "start");
     } else select({ kind: "node", id });
   }
-  async function ask(raw: string, method: Mode = mode, touring = false) {
+  async function ask(
+    raw: string,
+    method: Mode = mode,
+    touring = false,
+    live?: LiveResult,
+  ) {
     const q = raw.trim();
     if (!q) return;
     if (!touring) step(-1);
-    const controller = new AbortController();
+    // Reopening the graph from Compare must keep the original stream alive.
+    if (
+      answer?.question === q &&
+      answer.mode === method &&
+      answer.synthesis?.status === "pending"
+    ) {
+      route("explorer", true);
+      setFocus(null);
+      setStack([]);
+      return;
+    }
+    const controller = live?.controller ?? new AbortController();
     clear(true);
     const results = resultsFor(q);
     request.current = controller;
@@ -281,10 +299,46 @@ export default function App({
     changeMode(method);
     setQuestion(q);
     wait(true);
-    let data: Answer;
+    let latest: Answer;
+    let revealed = false;
+    let scheduled = false;
+    function show(data: Answer) {
+      if (controller.signal.aborted || latest === data) return;
+      latest = data;
+      results.saved[method] = keepEvidence(data);
+      if (revealed) {
+        setAnswer(data);
+        return;
+      }
+      if (scheduled) return;
+      scheduled = true;
+      function reveal() {
+        if (controller.signal.aborted) return;
+        revealed = true;
+        setAnswer(latest);
+        wait(false);
+        save((previous) =>
+          [
+            { question: q, mode: method },
+            ...previous.filter((v) => v.question !== q || v.mode !== method),
+          ].slice(0, 20),
+        );
+      }
+      // Only transition once, even if a summary arrives during the dissolve.
+      if (touring && document.querySelector(".tour-stage[data-searching]"))
+        changePage(reveal);
+      else reveal();
+    }
+    if (live) {
+      live.finish = show;
+      show(live.preview);
+      return;
+    }
     try {
-      data =
-        results.saved[method] ?? (await query(q, method, controller.signal));
+      show(
+        results.saved[method] ??
+          (await query(q, method, controller.signal, show)),
+      );
     } catch (reason) {
       if (controller.signal.aborted) return;
       setError(
@@ -295,27 +349,6 @@ export default function App({
       wait(false);
       return;
     }
-    const reveal = () => {
-      if (controller.signal.aborted) return;
-      results.saved[method] = data;
-      setAnswer(data);
-      wait(false);
-      save((previous) =>
-        [
-          { question: q, mode: method },
-          ...previous.filter((v) => v.question !== q || v.mode !== method),
-        ].slice(0, 20),
-      );
-    };
-    // The crew and repair diagrams have no nodes in common. Dissolve
-    // between them only if this search is still on the tour screen.
-    if (
-      touring &&
-      !controller.signal.aborted &&
-      document.querySelector(".tour-stage[data-searching]")
-    )
-      changePage(reveal);
-    else reveal();
   }
   function tourTo(n: number) {
     route("explorer");
@@ -485,7 +518,16 @@ export default function App({
       ) : (
         <Guide intro={() => navigate("intro")} />
       )}
-      {comparison && <Compare results={comparison} close={() => compare("")} />}
+      {comparison && (
+        <Compare
+          results={comparison}
+          currentAnswer={answer}
+          openLive={(live) =>
+            void ask(live.preview.question, live.preview.mode, false, live)
+          }
+          close={() => compare("")}
+        />
+      )}
       {reader && (
         <SourceReader
           uid={reader}

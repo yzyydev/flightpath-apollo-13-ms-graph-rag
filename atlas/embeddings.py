@@ -59,6 +59,9 @@ def prepare():
 
 
 class Encoder:
+    model_name = "all-MiniLM-L6-v2"
+    dimensions = 384
+
     def __init__(self, *, threads=None):
         ort.disable_telemetry_events()
         prepare()

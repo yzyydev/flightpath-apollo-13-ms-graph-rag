@@ -153,7 +153,7 @@ def serve(log: Path):
         "--n-gpu-layers",
         "0",
     ]
-    env = {k: v for k, v in os.environ.items() if not k.startswith("LLAMA_ARG_")}
+    env = {k: v for k, v in os.environ.items() if not k.startswith(("LLAMA_ARG_", "FOUNDRY_"))}
     env["LLAMA_API_KEY"] = server.token
     with log.open("w", encoding="utf-8") as file:
         process = subprocess.Popen(

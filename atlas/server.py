@@ -4,7 +4,7 @@ import argparse
 import asyncio
 import json
 import logging
-from contextlib import ExitStack, asynccontextmanager
+from contextlib import ExitStack, aclosing, asynccontextmanager
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from time import perf_counter
@@ -20,12 +20,12 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from atlas import llama
 from atlas.corpus import ROOT
+from atlas.modes import Mode
 from atlas.synthesis import summarize
 
 logger = logging.getLogger("uvicorn.error")
 STARTUP_SECONDS = 15
 SEARCH_SECONDS = 6
-Mode = Literal["local", "global", "drift", "basic"]
 LOOPBACK = {"localhost", "127.0.0.1", "::1"}
 
 
@@ -100,15 +100,24 @@ def load_index(state):
     from atlas.radio import RadioIndex
     from atlas.search import Search
 
-    state.search = Search()
-    state.radio = RadioIndex(state.search)
+    # Radio and the two historical Qwen audits use the original 384-D corpus.
+    # Mixing it with a Foundry query vector would invalidate those experiments.
+    local = Search()
+    state.radio = RadioIndex(local)
+    state.lab_encoder = local.archive.encoder
+    if state.foundry:
+        from atlas.foundry.index import load_archive
+
+        state.search = Search(load_archive(state.foundry, state.foundry_dir))
+    else:
+        state.search = local
 
 
 def load_lab(state, stack):
     from atlas.study import load_studies
 
     folder = Path(stack.enter_context(TemporaryDirectory(prefix="flightpath-")))
-    state.studies = load_studies(folder, state.search.archive.encoder, state.model)
+    state.studies = load_studies(folder, state.lab_encoder, state.model)
     stack.callback(state.studies.clear)
 
 
@@ -118,7 +127,22 @@ async def lifespan(app):
     state.limit = asyncio.Semaphore(3)
     state.generation = asyncio.Lock()
     state.model = None
+    state.foundry = None
     with ExitStack() as stack:
+        if state.foundry_dir:
+            from atlas.foundry.client import Client, Settings
+
+            if state.use_model:
+                raise ValueError("Select one answer provider.")
+            state.foundry = stack.enter_context(Client(Settings.from_env(), per_minute=120))
+            state.examples = {}
+            if getattr(state, "private", False):
+                from atlas.foundry.index import open_bundle
+                from atlas.hosted import load_examples
+
+                state.examples = open_bundle(
+                    state.foundry, state.foundry_dir, questions=load_examples().keys()
+                )
         if state.use_model:
             folder = Path(stack.enter_context(TemporaryDirectory(prefix="flightpath-")))
             state.model = stack.enter_context(llama.serve(folder / "llama.log"))
@@ -144,6 +168,9 @@ async def lifespan(app):
         finally:
             await asyncio.gather(*jobs.values(), return_exceptions=True)
             state.model = None
+            if state.foundry:
+                state.examples = {}
+                state.foundry = None
 
 
 async def ready(state, *, lab=False):
@@ -160,6 +187,7 @@ async def ready(state, *, lab=False):
 
 app = FastAPI(title="Flightpath", version="1.0", lifespan=lifespan, docs_url=None, redoc_url=None)
 app.state.use_model = False
+app.state.foundry_dir = None
 app.state.examples = {}
 app.add_middleware(GZipMiddleware, minimum_size=1200)
 app.add_middleware(BoundedJSON)
@@ -181,12 +209,22 @@ async def health(request: Request):
         "entities": len(archive.nodes),
         "relationships": len(archive.edges),
         "communityLevels": len({group["level"] for group in archive.groups.values()}),
-        "completion": "extractive",
-        "embedding": "all-MiniLM-L6-v2",
+        "completion": "gpt-6.1-luna" if state.foundry else "extractive",
+        "embedding": archive.encoder.model_name,
         "languageModel": llama.NAME if state.model else None,
         "studyRuns": list(state.studies),
         "savedQuestions": len(state.examples),
     }
+
+
+def require_loopback(request: Request):
+    """Keep local inference and paid model tests on the app's own origin."""
+    if (
+        request.url.hostname not in LOOPBACK
+        or request.headers.get("origin") not in {None, str(request.base_url).rstrip("/")}
+        or request.headers.get("sec-fetch-site") not in {None, "same-origin", "none"}
+    ):
+        raise HTTPException(403, "Use the local app for generation.")
 
 
 @asynccontextmanager
@@ -195,12 +233,7 @@ async def local_model(request):
     state = request.app.state
     if not state.model:
         raise HTTPException(404, "Local generation is disabled.")
-    if (
-        request.url.hostname not in LOOPBACK
-        or request.headers.get("origin") not in {None, str(request.base_url).rstrip("/")}
-        or request.headers.get("sec-fetch-site") not in {None, "same-origin", "none"}
-    ):
-        raise HTTPException(403, "Use the local app for generation.")
+    require_loopback(request)
     if state.generation.locked():
         raise HTTPException(429, "The local model is busy. Try again shortly.")
     async with state.generation:
@@ -218,8 +251,11 @@ async def retrieve(state, question):
         return await asyncio.to_thread(asyncio.run, query)
 
 
-async def prepare(state, question):
+async def prepare(request: Request, question):
     """Return exact built-in examples only while this worker is starting."""
+    state = request.app.state
+    if state.foundry and not getattr(state, "private", False):
+        require_loopback(request)
     started = perf_counter()
     if not state.warm().done() and question in state.examples:
         return state.examples[question], {"Server-Timing": 'example;desc="Saved GraphRAG run"'}
@@ -231,13 +267,77 @@ async def search(state, body, examples):
     if body.mode in examples:
         return {**examples[body.mode], "example": True}
     async with asyncio.timeout(SEARCH_SECONDS):
-        return await retrieve(state, body)
+        answer = await retrieve(state, body)
+        if state.foundry:
+            from atlas.foundry.answers import preview
+
+            return preview(answer)
+        return answer
+
+
+async def results(state, question, modes, examples, *, progressive):
+    """Deliver retrieved evidence immediately, then each optional synthesis."""
+    queue = asyncio.Queue()
+    summaries = None
+    if state.foundry:
+        from atlas.foundry.answers import Summaries
+
+        summaries = Summaries(state.foundry)
+
+    async def run(mode):
+        answer = None
+        try:
+            answer = await search(state, Question(question=question, mode=mode), examples)
+            if summaries and answer["synthesis"]["status"] == "pending":
+                if progressive:
+                    queue.put_nowait({"mode": mode, "answer": answer, "stage": "evidence"})
+                answer = await summaries.finish(answer)
+        except Exception as error:  # noqa: BLE001 - never discard evidence or successful siblings
+            logger.warning("Search %s unavailable (%s)", mode, type(error).__name__)
+            if answer is not None and answer.get("synthesis"):
+                answer = {**answer, "synthesis": {**answer["synthesis"], "status": "unavailable"}}
+        queue.put_nowait({"mode": mode, "answer": answer})
+
+    jobs = [asyncio.create_task(run(m)) for m in modes]
+    remaining = len(jobs)
+    try:
+        while remaining:
+            event = await queue.get()
+            if "stage" not in event:
+                remaining -= 1
+            yield event
+    finally:
+        for job in jobs:
+            job.cancel()
+        await asyncio.gather(*jobs, return_exceptions=True)
+
+
+def stream(state, question, modes, examples, headers, *, progressive):
+    async def events():
+        async with aclosing(
+            results(state, question, modes, examples, progressive=progressive)
+        ) as rows:
+            async for row in rows:
+                yield "data: " + json.dumps(row, ensure_ascii=False) + "\n\n"
+
+    headers["X-Accel-Buffering"] = "no"
+    return StreamingResponse(events(), media_type="text/event-stream", headers=headers)
 
 
 @app.post("/api/ask")
 async def ask(body: Question, request: Request):
     state = request.app.state
-    examples, headers = await prepare(state, body.question)
+    examples, headers = await prepare(request, body.question)
+    if state.foundry:
+        if "text/event-stream" in request.headers.get("accept", ""):
+            return stream(state, body.question, [body.mode], examples, headers, progressive=True)
+        async with aclosing(
+            results(state, body.question, [body.mode], examples, progressive=False)
+        ) as rows:
+            row = await anext(rows)
+        if row["answer"] is None:
+            raise HTTPException(503, "Search unavailable.")
+        return JSONResponse(row["answer"], headers=headers)
     try:
         result = await search(state, body, examples)
     except TimeoutError as error:
@@ -251,28 +351,16 @@ async def ask(body: Question, request: Request):
 async def compare(body: Comparison, request: Request):
     """A single worker streams each missing method as soon as it finishes."""
     state = request.app.state
-    examples, headers = await prepare(state, body.question)
+    examples, headers = await prepare(request, body.question)
 
-    async def run(mode):
-        try:
-            result = await search(state, Question(question=body.question, mode=mode), examples)
-        except Exception as error:  # noqa: BLE001 - never discard successful sibling results
-            logger.warning("Comparison %s unavailable (%s)", mode, type(error).__name__)
-            result = None
-        return {"mode": mode, "answer": result}
-
-    async def events():
-        jobs = [asyncio.create_task(run(m)) for m in body.modes]
-        try:
-            for job in asyncio.as_completed(jobs):
-                yield "data: " + json.dumps(await job, ensure_ascii=False) + "\n\n"
-        finally:
-            for job in jobs:
-                job.cancel()
-            await asyncio.gather(*jobs, return_exceptions=True)
-
-    headers["X-Accel-Buffering"] = "no"
-    return StreamingResponse(events(), media_type="text/event-stream", headers=headers)
+    return stream(
+        state,
+        body.question,
+        body.modes,
+        examples,
+        headers,
+        progressive="text/event-stream" in request.headers.get("accept", ""),
+    )
 
 
 @app.post("/api/radio")
@@ -324,6 +412,8 @@ class WebFiles(StaticFiles):
 
     async def get_response(self, path, scope):
         response = await super().get_response(path, scope)
+        if path == "graph.json" and getattr(scope["app"].state, "foundry_dir", None):
+            response.headers["X-Flightpath-Search"] = "foundry"
         if response.status_code in {200, 304}:
             response.headers["Cache-Control"] = (
                 "public, max-age=31536000, immutable"
@@ -341,11 +431,17 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--port", default=3000, type=int)
     parser.add_argument("--host", default="127.0.0.1")
-    parser.add_argument("--model", action="store_true", help="Enable local Qwen3 generation")
+    models = parser.add_mutually_exclusive_group()
+    models.add_argument("--model", action="store_true", help="Enable local Qwen3 generation")
+    models.add_argument("--foundry", action="store_true", help="Test the Microsoft Foundry index")
     args = parser.parse_args()
-    if args.model and args.host not in LOOPBACK:
-        parser.error("--model requires a loopback host, such as 127.0.0.1.")
+    if (args.model or args.foundry) and args.host not in LOOPBACK:
+        parser.error("Model testing requires a loopback host, such as 127.0.0.1.")
     app.state.use_model = args.model
+    if args.foundry:
+        from atlas.foundry.index import WORK
+
+        app.state.foundry_dir = WORK
     uvicorn.run(app, host=args.host, port=args.port, access_log=False)
 
 

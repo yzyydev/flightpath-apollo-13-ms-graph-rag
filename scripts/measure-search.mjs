@@ -40,12 +40,43 @@ async function measure(browser, origin, password) {
     const start = performance.now();
     await action();
     const elapsed = Math.round(performance.now() - start);
+    // Measure both stages of the same interaction. The guided scene always
+    // shows the reviewed fact. Its summary is available on exit to Explorer.
+    let synthesis;
+    if (expected.length) {
+      const selector =
+        expected[0] === "/api/compare"
+          ? ".compare-grid article[data-synthesis]"
+          : ".tour-stage[data-synthesis], .rail .synthesis[data-synthesis]";
+      const count = await page.locator(selector).count();
+      if (count) {
+        await page
+          .locator(`:is(${selector})[data-synthesis="pending"]`)
+          .first()
+          .waitFor({ state: "detached" });
+        const finalMs = Math.round(performance.now() - start);
+        const statuses = await page
+          .locator(selector)
+          .evaluateAll((elements) =>
+            elements.map((el) => el.getAttribute("data-synthesis")),
+          );
+        assert.equal(statuses.length, expected[0] === "/api/compare" ? 4 : 1);
+        assert(
+          statuses.every((status) =>
+            ["ready", "abstained", "no-evidence"].includes(status),
+          ),
+          "Failed synthesis",
+        );
+        synthesis = { finalMs, statuses };
+      }
+    }
     const trace = calls.slice(offset);
     console.log(
       JSON.stringify({
         step,
         ...(paced ? { visitMs: Math.round(performance.now() - entered) } : {}),
         ms: elapsed,
+        ...synthesis,
         requests: trace.length,
         ...(trace.length === 1
           ? { networkMs: trace[0].networkMs, server: trace[0].server }

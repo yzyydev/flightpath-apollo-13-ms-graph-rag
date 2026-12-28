@@ -54,6 +54,8 @@ To repeat the full browser sweep on the production build, run `npm run build` an
 
 ## Coverage
 
+The [Microsoft Foundry benchmark](foundry.md) extends the original evaluation with ten questions and measures the time to evidence and to a final answer separately. The [Foundry browser tests](../tests/foundry.spec.ts) exercise delayed and interrupted responses, switching between summary and sources, keyboard focus, the guided repair and opening Compare during generation. Their controlled responses test the interface only. Model quality requires the live comparison.
+
 | Area | How it was checked |
 | --- | --- |
 | Overview and introduction | Spacecraft hotspots, keyboard and touch, video playback, captions, transcript, unavailable media, overview links, every step, Back, Skip, direct links and disabled storage. |

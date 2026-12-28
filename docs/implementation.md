@@ -69,6 +69,8 @@ The checked-in layout and report prose are specific to Apollo 13. Adding a new e
 
 ## Follow a search
 
+This section describes the default MiniLM backend. The [Microsoft Foundry comparison](foundry.md) uses the same reviewed graph with an independently embedded archive and a second stage for cited summaries.
+
 [search.py](../atlas/search.py) creates the Microsoft GraphRAG data models and query engines. [ranking.py](../atlas/ranking.py) scores candidates and [adapters.py](../atlas/adapters.py) implements the model, tokenizer and read-only vector search interfaces. This application uses library imports pinned to 3.3.0. Upstream internals can change across releases.
 
 | Requested mode | Native implementation | What the local adapter does |
@@ -111,6 +113,8 @@ The question must contain 1–400 characters after trimming. The mode is `local`
 | `example` | Present and true for an exact built-in question served while a hosted worker starts. Its trace and elapsed time describe the build-time GraphRAG run. |
 
 ### Comparing methods
+
+In the opt-in Foundry mode, sending `Accept: text/event-stream` to either question endpoint enables an early `stage: "evidence"` event for each answer that needs synthesis. The final event for a method omits `stage`. It includes the same `blocks` and a separate `synthesis` object with its status, claims, references and timing. Clients without that header receive the final answer as JSON from `/api/ask` and one final event per method from `/api/compare`.
 
 `POST /api/compare` takes one question and one to four distinct methods. Try it after running Local.
 
@@ -214,7 +218,7 @@ ffmpeg -ss 14 -i docs/flightpath.mp4 -t 49 -map 0:v:0 -vf crop=1600:900:0:0 \
 - The React app needs the Python API for search. Static file hosting alone supports only the prebuilt data views. The Vite plugin forwards requests to a loopback process. The production FastAPI service serves same-origin assets and limits simultaneous query execution to three.
 - During the Vite build, `vite-imagetools` produces 640 and 960 pixel versions of the 1,536 pixel spacecraft illustration. A small inline preview stays visible until the chosen image arrives. The [portrait crops](../src/portraits.ts) come from the original [NASA photographs and insignia](../src/photos). The Explorer requests the patch alongside the graph. The three crew images load as their nodes appear. Icons remain usable when downloads fail.
 - The local production build marks fingerprinted `assets/` URLs immutable for a year. Stable URLs such as the HTML and mission JSON revalidate on each visit. The private deployment below overrides these policies with `private, no-store`. Preserve byte-range requests for the movie at any reverse proxy.
-- The server sends no question to a hosted model. Local storage holds up to 20 successful searches and a separate `flightpath-introduction-v1` preference after someone completes or skips the introduction. Clear searches from **Question history**. The server may retain a bounded in-memory embedding cache until restart. Exported JSON contains the question. Treat it accordingly.
+- In the default setup, searches stay on the demo server. Enabling [Microsoft Foundry](foundry.md) sends Explorer questions, generated follow-ups and relevant evidence to the configured resource. Local storage holds up to 20 successful searches and a separate `flightpath-introduction-v1` preference after someone completes or skips the introduction. Clear searches from **Question history**. The server may retain a bounded in-memory embedding cache until restart. Exported JSON contains the question. Treat it accordingly.
 - Compose binds to `127.0.0.1`. For public access, put the default service behind an HTTPS reverse proxy with request limits per client. Allow for the four requests made by a single **Compare methods** action. For a private client review, add sign-in at the proxy. The app has no user accounts. Keep the optional Qwen3 server on loopback.
 - Check `/api/health` after deployment. From a fresh browser, verify the path from **Start exploring** to a numbered source. Confirm that a shared device can clear its question history and that the video can seek without a full reload.
 - If a network uses a private certificate authority, supply the trusted CA bundle only during the Docker build. For example, on a machine whose system bundle already includes that CA, run the following. BuildKit keeps the secret out of the image layers.
@@ -225,6 +229,8 @@ docker compose up --no-build
 ```
 
 ## Password-protected Vercel deployment
+
+The [Foundry release procedure](foundry.md#private-release) applies before switching search providers. It requires a completed, reviewed comparison and keeps credentials outside the build.
 
 The [Vercel configuration](../vercel.json) routes the entire origin to the `private` Docker stage. [The hosted entrypoint](../atlas/hosted.py) checks the session before serving the app, videos, files or API. Keep the project’s Vercel Authentication settings in place for generated deployment URLs. The production domain uses the demo password. Use the private stage behind HTTPS only.
 

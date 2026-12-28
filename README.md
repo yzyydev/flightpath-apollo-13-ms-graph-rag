@@ -81,6 +81,17 @@ The normal setup runs both live searches and shows the saved model answers. For 
 
 The model can misread units, invent details or give a wrong answer even when it retrieves the right passage. Model drafts never modify the reviewed graph.
 
+### Microsoft Foundry comparison
+
+The [Foundry experiment](docs/foundry.md) keeps the Apollo graph fixed, rebuilds its vectors with `text-embedding-3-large` and asks GPT-6.1 Luna to summarize cited evidence. It requires a verified Microsoft Foundry deployment of each model. The default backend remains local. To measure it without a service key, run the following after local setup.
+
+```sh
+uv run --locked python -m atlas.foundry benchmark --baseline-only --repeats 3
+uv run --locked python -m scripts.foundry_report --baseline-only
+```
+
+Open `artifacts/foundry/baseline.html` to inspect timings, compare modes and check each answer against the cited passages offline.
+
 ## Private hosting
 
 [Vercel setup and verification](docs/implementation.md#password-protected-vercel-deployment) covers the protected container, password rotation and a live HTTPS smoke test. The browser, media and full Python search API use one origin. The local Compose and Vite commands above stay on loopback and do not require a password.

@@ -46,6 +46,7 @@ export type Group = {
   highlights: string[];
 };
 export type Graph = {
+  foundry?: boolean;
   version: string;
   units: number;
   nodes: Node[];
@@ -95,6 +96,17 @@ export type Answer = {
   engine: Mode;
   elapsed: number;
   example?: boolean;
+  embedding?: string;
+  synthesis?: {
+    model: string;
+    status: "pending" | "ready" | "unavailable" | "abstained" | "no-evidence";
+    elapsed?: number;
+    claims: {
+      text: string;
+      refs: string[];
+      supports: { item: number; fragment: string }[];
+    }[];
+  };
   blocks: { text: string; edge?: string; quote?: string; refs: string[] }[];
   trace: {
     scope?: { reason: string; lookup: string } | null;
@@ -231,7 +243,14 @@ export function useMission() {
   return value;
 }
 export function queryTime(answer: Answer) {
-  return answer.example ? "Saved GraphRAG run" : answer.elapsed + " ms";
+  if (answer.example) return "Saved GraphRAG run";
+  return (
+    answer.elapsed +
+    " ms" +
+    (answer.synthesis?.elapsed !== undefined
+      ? " retrieval · " + answer.synthesis.elapsed + " ms synthesis"
+      : "")
+  );
 }
 
 // The deadline includes reading the body. A connection can stall after its
@@ -272,22 +291,75 @@ export function fetchJSON<T>(url: string, options: RequestInit = {}) {
   return requestData<T>(url, options, (response) => response.json());
 }
 
+export function loadGraph(signal: AbortSignal) {
+  return requestData<Graph>("/graph.json", { signal }, async (response) => ({
+    ...(await response.json()),
+    foundry: response.headers.get("X-Flightpath-Search") === "foundry",
+  }));
+}
+
 function post(body: object, signal?: AbortSignal): RequestInit {
   return {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: {
+      "Content-Type": "application/json",
+      Accept: "text/event-stream, application/json",
+    },
     body: JSON.stringify(body),
     signal,
   };
 }
 
-export function query(question: string, mode: Mode, signal: AbortSignal) {
-  return fetchJSON<Answer>("/api/ask", post({ question, mode }, signal));
+// A cached preview must remain usable after the associated stream closes.
+export function keepEvidence(answer: Answer): Answer {
+  return answer.synthesis?.status === "pending"
+    ? { ...answer, synthesis: { ...answer.synthesis, status: "unavailable" } }
+    : answer;
+}
+
+export async function query(
+  question: string,
+  mode: Mode,
+  signal: AbortSignal,
+  onAnswer: (answer: Answer) => void,
+): Promise<Answer> {
+  return requestData(
+    "/api/ask",
+    post({ question, mode }, signal),
+    async (response) => {
+      if (
+        !response.headers.get("content-type")?.startsWith("text/event-stream")
+      )
+        return response.json();
+      let result: Answer | undefined;
+      let complete = false;
+      try {
+        await readResults(response, question, [mode], (_, answer) => {
+          if (!answer || complete) return;
+          result = keepEvidence(answer);
+          complete = answer.synthesis?.status !== "pending";
+          onAnswer(answer);
+        });
+      } catch (reason) {
+        if (!result || signal.aborted) throw reason;
+      }
+      if (!result) throw new Error("Missing search result");
+      return result;
+    },
+  );
 }
 
 export type SearchResults = {
   question: string;
   saved: Partial<Record<Mode, Answer>>;
+};
+
+// Transfer ownership of an unfinished comparison to the Explorer. Only
+// the selected method can update the rail. Other methods may finish in cache.
+export type LiveResult = {
+  controller: AbortController;
+  preview: Answer;
+  finish?: (answer: Answer) => void;
 };
 
 export async function compareMethods(
@@ -296,38 +368,51 @@ export async function compareMethods(
   signal: AbortSignal,
   onResult: (mode: Mode, answer: Answer | null) => void,
 ) {
-  // The endpoint emits one JSON data line per method, in completion order.
-  // Chunks may split a line or even a UTF-8 character in a citation.
   await requestData(
     "/api/compare",
     post({ question, modes }, signal),
-    async (response) => {
-      const reader = response.body!.getReader();
-      const decoder = new TextDecoder();
-      let buffer = "";
-      try {
-        while (true) {
-          const { value, done } = await reader.read();
-          if (done) return;
-          const lines = (
-            buffer + decoder.decode(value, { stream: true })
-          ).split("\n");
-          buffer = lines.pop()!;
-          for (const line of lines) {
-            if (!line.startsWith("data:")) continue;
-            const { mode, answer }: { mode: Mode; answer: Answer | null } =
-              JSON.parse(line.slice(5));
-            if (
-              modes.includes(mode) &&
-              (answer === null ||
-                (answer?.mode === mode && answer.question === question))
-            )
-              onResult(mode, answer);
-          }
-        }
-      } finally {
-        await reader.cancel().catch(() => {});
-      }
-    },
+    (response) => readResults(response, question, modes, onResult),
   );
+}
+
+// Each line is a complete JSON event. A network chunk may end in the middle
+// of the line or even a UTF-8 character in a citation.
+async function readResults(
+  response: Response,
+  question: string,
+  modes: Mode[],
+  onResult: (mode: Mode, answer: Answer | null) => void,
+) {
+  const unfinished = new Set(modes);
+  const reader = response.body!.getReader();
+  const decoder = new TextDecoder();
+  let buffer = "";
+  try {
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) return;
+      const lines = (buffer + decoder.decode(value, { stream: true })).split(
+        "\n",
+      );
+      buffer = lines.pop()!;
+      for (const line of lines) {
+        if (!line.startsWith("data:")) continue;
+        const { mode, answer }: { mode: Mode; answer: Answer | null } =
+          JSON.parse(line.slice(5));
+        if (
+          unfinished.has(mode) &&
+          (answer === null ||
+            (answer?.mode === mode && answer.question === question))
+        ) {
+          onResult(mode, answer);
+          if (answer?.synthesis?.status !== "pending") unfinished.delete(mode);
+          // Render immediately, but drain to EOF. Cancelling on the last
+          // event can tear down a successful connection before its final
+          // chunk. The same deadline still covers a stalled response.
+        }
+      }
+    }
+  } finally {
+    await reader.cancel().catch(() => {});
+  }
 }

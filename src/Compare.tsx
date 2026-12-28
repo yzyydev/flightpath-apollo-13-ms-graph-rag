@@ -3,7 +3,9 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowUpRight, ChevronDown, RotateCcw } from "lucide-react";
 import {
   compareMethods,
+  keepEvidence,
   queryTime,
+  type LiveResult,
   type SearchResults,
   modeKeys,
   modes,
@@ -19,6 +21,10 @@ import { AnswerText, MethodTrace } from "./Ask";
 type Results = Partial<Record<Mode, Answer | null>>;
 
 function excerpt(answer: Answer, results: Results) {
+  if (answer.synthesis?.status === "ready")
+    return "Luna · " + answer.synthesis.claims.map((c) => c.text).join(" ");
+  if (answer.synthesis?.status === "abstained")
+    return "The retrieved evidence didn’t answer this question.";
   const block = answer.blocks[0];
   if (!block) return "No supporting evidence";
   // A shared first sentence can disguise different claims or citations.
@@ -27,6 +33,7 @@ function excerpt(answer: Answer, results: Results) {
     .slice(0, modeKeys.indexOf(answer.mode))
     .find(
       (key) =>
+        !results[key]?.synthesis &&
         JSON.stringify(results[key]?.blocks) === JSON.stringify(answer.blocks),
     );
   if (same) return "Same answer and sources as " + modes[same].title + ".";
@@ -53,7 +60,7 @@ function ComparisonRow({
   const { title, icon: Icon, subtitle } = modes[mode];
   const count = a && unique(a.blocks.flatMap((b) => b.refs)).length;
   return (
-    <article aria-label={title}>
+    <article aria-label={title} data-synthesis={a?.synthesis?.status}>
       <div className="comparison-row">
         <button
           className="result-method"
@@ -118,17 +125,28 @@ function ComparisonRow({
 
 export function Compare({
   results,
+  currentAnswer,
+  openLive,
   close,
 }: {
   results: SearchResults;
+  currentAnswer: Answer | null;
+  openLive: (live: LiveResult) => void;
   close: () => void;
 }) {
   const { question, saved } = results;
-  const [answers, update] = useState<Results>(() => ({ ...saved }));
+  const [incoming, update] = useState<Results>(() => ({ ...saved }));
+  // The single-search stream belongs to Explorer. Its first result may
+  // still be waiting for a summary while this dialog is open.
+  const answers =
+    currentAnswer?.question === question && saved[currentAnswer.mode]
+      ? { ...incoming, [currentAnswer.mode]: currentAnswer }
+      : incoming;
   const searching = modeKeys.some((mode) => answers[mode] === undefined);
   const ready = modeKeys.filter((mode) => answers[mode]).length;
   const progress = ready + " of " + modeKeys.length;
   const requests = useRef<AbortController | null>(null);
+  const transfer = useRef<LiveResult | null>(null);
   const { ask } = useMission();
   const run = useCallback(
     async (missing: Mode[]) => {
@@ -136,9 +154,16 @@ export function Compare({
       if (!signal || signal.aborted || !missing.length) return;
       const pending = new Set(missing);
       function finish(mode: Mode, answer: Answer | null) {
-        if (signal?.aborted || !pending.delete(mode)) return;
-        if (answer) saved[mode] = answer;
-        update((prev) => ({ ...prev, [mode]: answer }));
+        if (signal?.aborted || !pending.has(mode)) return;
+        if (answer?.synthesis?.status !== "pending") pending.delete(mode);
+        if (answer) saved[mode] = keepEvidence(answer);
+        const live = transfer.current;
+        if (live) {
+          if (live.preview.mode === mode && !pending.has(mode))
+            live.finish?.(saved[mode] ?? keepEvidence(live.preview));
+          return;
+        }
+        update((prev) => ({ ...prev, [mode]: answer ?? saved[mode] ?? null }));
       }
       try {
         await compareMethods(question, missing, signal, finish);
@@ -154,7 +179,9 @@ export function Compare({
     const controller = new AbortController();
     requests.current = controller;
     void run(modeKeys.filter((m) => !saved[m]));
-    return () => controller.abort();
+    return () => {
+      if (transfer.current?.controller !== controller) controller.abort();
+    };
   }, [saved, run]);
   return (
     <Modal
@@ -191,6 +218,17 @@ export function Compare({
               }}
               openGraph={() => {
                 close();
+                const preview = answers[mode];
+                const controller = requests.current;
+                if (
+                  preview?.synthesis?.status === "pending" &&
+                  preview !== currentAnswer &&
+                  controller
+                ) {
+                  transfer.current = { controller, preview };
+                  openLive(transfer.current);
+                  return;
+                }
                 ask(question, mode);
               }}
             />

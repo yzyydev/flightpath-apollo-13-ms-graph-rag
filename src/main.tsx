@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { preload } from "react-dom";
 import { portraits } from "./portraits";
-import { fetchJSON, type Graph } from "./model";
+import { loadGraph, type Graph } from "./model";
 import { destinations, screenUrl, type Page, type Screen } from "./Navigation";
 import { Overview, Introduction } from "./Launch";
 import { changePage, MissionLoader } from "./Motion";
@@ -52,10 +52,7 @@ function Flightpath() {
     // Load the scene's first landmark alongside the graph, before the
     // portraits and archive compete for bandwidth.
     if (view === "explorer") preload(portraits.apollo, { as: "image" });
-    Promise.all([
-      import("./App"),
-      fetchJSON<Graph>("/graph.json", { signal: controller.signal }),
-    ])
+    Promise.all([import("./App"), loadGraph(controller.signal)])
       .then(([mod, graph]) => {
         if (!controller.signal.aborted) load({ app: mod.default, graph });
       })

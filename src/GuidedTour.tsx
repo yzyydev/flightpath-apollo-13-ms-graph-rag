@@ -307,6 +307,7 @@ export function GuidedTour({
       ref={page}
       data-tour-step={scene + 1}
       data-searching={showLoad || undefined}
+      data-synthesis={answer?.synthesis?.status}
     >
       <div className="tour-frame">
         <section className="tour-tip" aria-label="Guided tour">

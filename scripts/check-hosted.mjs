@@ -51,10 +51,17 @@ const login = (p) =>
     body: new URLSearchParams({ password: p }),
     headers: { origin: url },
   });
+const internalPaths = [
+  "/artifacts/warm/examples.json",
+  "/artifacts/foundry/benchmark.json",
+  "/data/foundry/manifest.json",
+  "/data/foundry/examples.json",
+  "/data/foundry/vectors.npz",
+];
 const paths = [
   "/index.html",
   "/graph.json",
-  "/artifacts/warm/examples.json",
+  ...internalPaths,
   "/archive.json",
   "/phrases.json",
   "/model-methods.json",
@@ -180,7 +187,23 @@ assert.equal(health.entities, 65);
 assert.equal(health.relationships, 144);
 assert.equal(health.languageModel, null);
 assert.equal(health.savedQuestions, 29, "Incomplete hosted examples");
-await get("/artifacts/warm/examples.json", 404);
+for (const path of internalPaths) await get(path, 404);
+const graph = await get("/graph.json");
+const foundry = graph.headers.get("x-flightpath-search") === "foundry";
+assert.equal(health.completion, foundry ? "gpt-6.1-luna" : "extractive");
+assert.equal(
+  health.embedding,
+  foundry ? "text-embedding-3-large" : "all-MiniLM-L6-v2",
+);
+if (foundry) {
+  assert.equal(answer.synthesis.status, "ready");
+  assert(answer.synthesis.claims.length > 0);
+  for (const { answer: item } of live) {
+    assert.equal(item.embedding, health.embedding);
+    assert.equal(item.synthesis.model, health.completion);
+    assert(["ready", "abstained"].includes(item.synthesis.status));
+  }
+}
 console.log(
   "Microsoft GraphRAG",
   health.graphrag,
@@ -210,7 +233,7 @@ await post("/api/draft", { question: q }, 404);
 await post("/api/model-method", { question: q }, 404);
 await post("/api/ask", { question: "" }, 422);
 assert.equal((await (await get("/archive.json")).json()).length, 2545);
-assert.equal((await (await get("/graph.json")).json()).nodes.length, 65);
+assert.equal((await graph.json()).nodes.length, 65);
 for (const path of [
   ...paths.filter((p) => p !== "/openapi.json"),
   mainjs,

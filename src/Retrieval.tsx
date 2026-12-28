@@ -35,7 +35,7 @@ const stageNotes: Record<string, string> = {
     "Read one batch of community reports and keep the most relevant findings.",
   "Reduce reports": "Combine the individual batches and reduce repetition.",
   Passages:
-    "Retrieve passages near the question in MiniLM vector space. Extract lines from these passages.",
+    "Find passages close to the question in vector space. Extract lines from these passages.",
 };
 
 const recordTypes = ["Links", "Reports", "Passages"] as const;

@@ -50,7 +50,7 @@ class Embedder:
     def embedding(self, *, input, **kwargs):
         return LLMEmbeddingResponse(
             object="list",
-            model="all-MiniLM-L6-v2",
+            model=self.encoder.model_name,
             data=[
                 {"object": "embedding", "index": i, "embedding": self.encoder.vector(s).tolist()}
                 for i, s in enumerate(input)
@@ -304,6 +304,8 @@ class EvidenceModel:
                 edges, _ = self.record("Primer", messages)
                 choices = top(self.main.edges, 3, edges)
                 self.followups = [self.follow_up(key) for key in choices]
+                if hasattr(self.archive.encoder, "prefetch"):
+                    self.archive.encoder.prefetch(self.followups)
                 parsed = response_format(
                     intermediate_answer="\n".join(map(self.finding, choices)),
                     score=80,

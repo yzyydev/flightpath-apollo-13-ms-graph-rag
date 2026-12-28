@@ -38,7 +38,7 @@ type ComposerProps = {
   setValue: (v: string) => void;
 };
 export function Composer({ mode, changeMode, value, setValue }: ComposerProps) {
-  const { ask } = useMission();
+  const { ask, graph } = useMission();
   const input = useRef<HTMLTextAreaElement>(null);
   const menu = useRef<HTMLDivElement>(null);
   const [open, toggle] = useState(false);
@@ -69,6 +69,7 @@ export function Composer({ mode, changeMode, value, setValue }: ComposerProps) {
     <div className="composer">
       <textarea
         aria-label="Ask about Apollo 13"
+        aria-describedby={graph.foundry ? "search-privacy" : undefined}
         ref={input}
         value={value}
         onChange={(e) => setValue(e.target.value)}
@@ -125,6 +126,11 @@ export function Composer({ mode, changeMode, value, setValue }: ComposerProps) {
           <ArrowUp size={21} strokeWidth={2.25} />
         </button>
       </div>
+      {graph.foundry && (
+        <small id="search-privacy" className="search-privacy">
+          Questions are sent to Microsoft Foundry.
+        </small>
+      )}
     </div>
   );
 }
@@ -148,9 +154,13 @@ export function MethodTrace({ answer }: { answer: Answer }) {
           </p>
           <p>
             {modes[engine].subtitle}{" "}
-            {engine === "basic"
-              ? "These excerpts come from the closest passages in MiniLM vector space."
-              : "A local extractive model selects reviewed statements or matching quotes from the retrieved context."}
+            {answer.embedding
+              ? "Microsoft Foundry embeds the question with " +
+                answer.embedding +
+                ". GPT-6.1 Luna can summarize the selected evidence. Check each claim against its sources."
+              : engine === "basic"
+                ? "These excerpts come from the closest passages in MiniLM vector space."
+                : "A local extractive model selects reviewed statements or matching quotes from the retrieved context."}
           </p>
           {!!trace.topics.length && (
             <p>
@@ -226,6 +236,10 @@ export function AnswerText({ answer }: { answer: Answer }) {
   const speech = answer.trace.speech;
   const scope = answer.trace.scope;
   const { go, select } = useMission();
+  const { synthesis } = answer;
+  const [reading, setReading] = useState(false);
+  const generated = synthesis?.status === "ready" && !reading;
+  const shown: Answer["blocks"] = generated ? synthesis.claims : answer.blocks;
   return (
     <>
       {answer.engine !== answer.mode && answer.blocks.length > 0 && (
@@ -240,13 +254,46 @@ export function AnswerText({ answer }: { answer: Answer }) {
           describes a documented association.
         </p>
       )}
-      <div className="answers" aria-live="polite">
-        {answer.blocks.map((block, i) => (
+      {synthesis && synthesis.status !== "no-evidence" && (
+        <div className="synthesis" data-synthesis={synthesis.status}>
+          {synthesis.status === "ready" ? (
+            <>
+              <span className="micro">
+                {reading ? "Evidence" : "GPT-6.1 Luna · AI"}
+              </span>
+              <button
+                type="button"
+                className="text-button"
+                onClick={() => setReading(!reading)}
+              >
+                {reading ? "View AI summary" : "View evidence"}
+              </button>
+            </>
+          ) : synthesis.status === "pending" ? (
+            <MissionLoader compact label="Luna is reading the evidence…" />
+          ) : (
+            <small role="status">
+              {synthesis.status === "abstained"
+                ? "Luna found no direct answer. These records may help."
+                : "AI summary unavailable. Showing the retrieved evidence."}
+            </small>
+          )}
+        </div>
+      )}
+      <div
+        className="answers"
+        aria-live="polite"
+        onFocusCapture={() => {
+          // A late summary must never remove a focused citation.
+          if (synthesis?.status === "pending") setReading(true);
+        }}
+      >
+        {shown.map((block, i) => (
           <div key={i}>
             {block.quote && <div className="quote-label">{block.quote}</div>}
             <p>
               {block.quote ? "“" + block.text + "”" : block.text}{" "}
-              <span className="citation-set">
+              <span className={generated ? "claim-citations" : "citation-set"}>
                 {block.refs.map((r) => (
                   <Citation
                     key={r}
@@ -360,7 +407,7 @@ export function Ask({
         )}
         {answer && (
           <>
-            <AnswerText answer={answer} />
+            <AnswerText key={answer.mode} answer={answer} />
             <div className="answer-actions">
               <button
                 className="button secondary"
@@ -378,6 +425,13 @@ export function Ask({
                     modes[answer.engine].title +
                     " search" +
                     "\n\n" +
+                    (answer.synthesis?.status === "ready"
+                      ? "GPT-6.1 Luna · AI summary\n" +
+                        answer.synthesis.claims
+                          .map((c) => c.text + " [" + c.refs.join(", ") + "]")
+                          .join("\n") +
+                        "\n\nEvidence\n"
+                      : "") +
                     answer.blocks
                       .map(
                         (b) =>

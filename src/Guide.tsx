@@ -321,12 +321,9 @@ export function Guide({ intro }: { intro: () => void }) {
                 <ChevronDown size={17} />
               </summary>
               <p>
-                MiniLM matches related meanings. Mission terms help rank the
-                results. By default, Flightpath selects sentences from retrieved
-                facts or transcripts. If the graph has no close match, it tries
-                Basic search. Even a close match can miss the point. You can
-                inspect the evidence and, on servers running Qwen3, compare an
-                optional generated draft.
+                {graph.foundry
+                  ? "Flightpath uses text-embedding-3-large to match questions to the archive. GPT-6.1 Luna summarizes the evidence returned by Microsoft GraphRAG. The summary can be wrong. Select View evidence to check it against the reviewed facts and transcripts."
+                  : "MiniLM matches related meanings. Mission terms help rank the results. Flightpath selects sentences from retrieved facts or transcripts. If the graph has no close match, it tries Basic search. You can inspect the evidence and, on servers running Qwen3, compare an optional generated draft."}
               </p>
             </details>
             <details>
@@ -362,9 +359,11 @@ export function Guide({ intro }: { intro: () => void }) {
                 <ChevronDown size={17} />
               </summary>
               <p>
-                This demo’s server runs the searches locally. Your browser
-                remembers the last 20 successful searches. Clear them from
-                History beside “Ask the graph”.
+                {graph.foundry
+                  ? "Explorer sends your question and retrieved evidence to Microsoft Foundry. Keep personal information out of searches. Radio and the Qwen3 audit run on the demo server."
+                  : "This demo’s server runs the searches locally."}{" "}
+                Your browser remembers the last 20 successful searches. Clear
+                them from History beside “Ask the graph”.
               </p>
             </details>
             <div className="resources">

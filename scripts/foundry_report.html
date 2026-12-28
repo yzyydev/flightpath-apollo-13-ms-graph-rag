@@ -1,0 +1,728 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"
+    />
+    <meta name="color-scheme" content="dark" />
+    <title>Flightpath · Apollo 13 search benchmark</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        color: #f6f7f8;
+        background: #0b0c0e;
+        font:
+          16px/1.53 system-ui,
+          sans-serif;
+        font-variant-numeric: tabular-nums;
+      }
+      main,
+      header,
+      footer {
+        max-width: 1080px;
+        padding: 0 clamp(18px, 5vw, 56px);
+        margin: auto;
+      }
+      header,
+      header strong,
+      .controls,
+      .modes,
+      .refs {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      header {
+        justify-content: space-between;
+        padding-top: 26px;
+      }
+      header strong {
+        font-size: 20px;
+        letter-spacing: -0.7px;
+      }
+      .mono,
+      small,
+      label,
+      footer {
+        color: #b4bbc5;
+        font:
+          12px/1.6 ui-monospace,
+          monospace;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      h1 {
+        font-size: clamp(34px, 6.1vw, 68px);
+        line-height: 1.04;
+        font-weight: 510;
+        letter-spacing: -0.06em;
+        margin: 48px 0 15px;
+      }
+      h2 {
+        font-size: clamp(23px, 3vw, 31px);
+        letter-spacing: -0.04em;
+        font-weight: 520;
+        line-height: 1.22;
+      }
+      h3 {
+        margin: 12px 0;
+        font-weight: 560;
+        font-size: 19px;
+        letter-spacing: -0.02em;
+      }
+      p {
+        max-width: 73ch;
+        color: #c2c7ce;
+      }
+      section,
+      footer {
+        border-top: 1px solid #363940;
+        margin-top: 32px;
+        padding-top: 24px;
+      }
+      .metrics,
+      .answers {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(204px, 100%), 1fr));
+        gap: 22px;
+        margin-top: 32px;
+      }
+      .answers {
+        grid-template-columns: repeat(auto-fit, minmax(min(345px, 100%), 1fr));
+      }
+      .metrics strong {
+        display: block;
+        font-size: clamp(26px, 4vw, 36px);
+        font-weight: 500;
+        letter-spacing: -0.05em;
+        line-height: 1.25;
+      }
+      .metrics span {
+        color: #c2c7ce;
+        font-size: 14px;
+      }
+      .modes {
+        gap: 4px;
+      }
+      button,
+      select {
+        background: #16181b;
+        color: inherit;
+        border: 1px solid #464a51;
+        border-radius: 6px;
+        min-height: 42px;
+        padding: 9px 14px;
+        font: inherit;
+        cursor: pointer;
+        max-width: 100%;
+      }
+      button:hover {
+        background: #33363c;
+        color: #fff;
+      }
+      button[aria-pressed="true"] {
+        background: #f5f6fa;
+        color: #0b0c0e;
+      }
+      :focus-visible {
+        outline: 2px solid #fff;
+        outline-offset: 3px;
+      }
+      .controls {
+        justify-content: space-between;
+        gap: 12px;
+        margin: 20px 0;
+      }
+      label {
+        display: block;
+        margin: 10px 0 6px;
+      }
+      .question {
+        width: 100%;
+        text-overflow: ellipsis;
+      }
+      .row {
+        display: grid;
+        grid-template-columns: 110px 1fr 90px 90px 92px;
+        align-items: center;
+        gap: 8px;
+        min-height: 48px;
+        border-bottom: 1px solid #25272c;
+        text-align: right;
+        font-size: 15px;
+      }
+      .row > :first-child {
+        text-align: left;
+      }
+      .row .bar {
+        position: relative;
+        background: #4f565f;
+        height: 6px;
+        display: block;
+        border-radius: 1px;
+      }
+      .bar i {
+        position: absolute;
+        background: #e6e9ed;
+        height: 100%;
+        left: 0;
+      }
+      .caption {
+        color: #b4bbc5;
+        font-size: 14px;
+        margin: 11px 0 0;
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+        margin: 14px 0;
+        font-variant-numeric: tabular-nums;
+        font-size: clamp(13px, 2.4vw, 15px);
+      }
+      th,
+      td {
+        text-align: right;
+        padding: 8px 0 8px 6px;
+        border-bottom: 1px solid #34383e;
+        font-weight: 400;
+      }
+      th:first-child {
+        padding-left: 0;
+        text-align: left;
+      }
+      tr > :nth-child(n + 2) {
+        white-space: nowrap;
+      }
+      caption {
+        text-align: left;
+        margin: 6px 0;
+        font-weight: 600;
+      }
+      .answers p {
+        color: #e2e4e6;
+      }
+      article {
+        min-width: 0;
+        overflow-wrap: anywhere;
+      }
+      article p {
+        margin: 10px 0;
+      }
+      .refs {
+        gap: 6px;
+        margin: 8px 0 18px;
+      }
+      .refs button {
+        padding: 5px 10px;
+        min-height: 35px;
+        font:
+          13px ui-monospace,
+          monospace;
+        border-radius: 4px;
+      }
+      details {
+        border-top: 1px solid #34383e;
+        margin-top: 20px;
+        padding: 15px 0 0;
+      }
+      summary {
+        cursor: pointer;
+        font-weight: 530;
+        min-height: 34px;
+      }
+      details p {
+        font-size: 15px;
+        margin-top: 8px;
+      }
+      dialog {
+        background: #14171a;
+        color: inherit;
+        border: 1px solid #60656a;
+        border-radius: 12px;
+        padding: 22px;
+        width: min(665px, 94%);
+        max-height: 86vh;
+      }
+      dialog::backdrop {
+        background: #000b;
+      }
+      dialog .controls {
+        margin-top: 0;
+      }
+      #source {
+        white-space: pre-line;
+        overflow-wrap: anywhere;
+      }
+      footer {
+        margin-bottom: 36px;
+        font-size: 11px;
+        overflow-wrap: anywhere;
+      }
+      @media (max-width: 680px) {
+        header {
+          padding-top: 18px;
+        }
+        h1 {
+          margin-top: 32px;
+        }
+        .metrics {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 16px;
+        }
+        .row {
+          grid-template-columns: 1fr 1fr 1fr 1fr;
+          gap: 3px;
+          min-height: 42px;
+          font-size: 14px;
+        }
+        .row .bar,
+        .row .track {
+          display: none;
+        }
+        .row .mono {
+          font-size: 10px;
+        }
+        .modes {
+          width: 100%;
+          display: grid;
+          grid-template-columns: repeat(4, 1fr);
+        }
+        button {
+          font-size: 14px;
+          padding: 6px;
+        }
+        .controls select {
+          font-size: 15px;
+        }
+        header small {
+          font-size: 10px;
+        }
+        .answers {
+          margin-top: 18px;
+        }
+      }
+      @media print {
+        body {
+          color: black;
+          background: white;
+        }
+        p,
+        .caption,
+        .answers p,
+        small,
+        footer,
+        label,
+        .mono,
+        .metrics span {
+          color: #333;
+        }
+        button,
+        select {
+          color: black;
+          background: white;
+        }
+        button[aria-pressed="false"] {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <strong
+        ><svg
+          width="32"
+          height="32"
+          aria-hidden="true"
+          viewBox="0 0 36 36"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+        >
+          <circle cx="18" cy="18" r="13" />
+          <path d="M2 32C10 10 16 24 33 3" />
+          <circle cx="31" cy="5.5" r="2.8" fill="currentColor" /></svg
+        >Flightpath</strong
+      >
+      <small id="date"></small>
+    </header>
+    <main>
+      <h1>Apollo 13 search benchmark</h1>
+      <p id="subtitle"></p>
+      <div id="metrics"></div>
+      <section aria-labelledby="speeds">
+        <h2 id="speeds">Time to evidence</h2>
+        <p class="caption">
+          Times are in milliseconds. The last column shows the share of expected
+          sources cited in final answers.
+        </p>
+        <div id="timing"></div>
+        <details>
+          <summary>From first evidence to final answer</summary>
+          <p>
+            All times are in milliseconds. The extra wait is measured for each
+            nonempty answer. Local search returns evidence directly, so its
+            extra wait is zero.
+          </p>
+          <div id="durations"></div>
+        </details>
+        <details>
+          <summary>What the numbers mean</summary>
+          <p>
+            Each pass covers 40 questions in four modes and six extra four-way
+            comparisons. The question-vector cache is cleared between requests.
+            The timer measures the running server, including model calls.
+            Startup and browser rendering are excluded.
+          </p>
+          <p>
+            Of the 40 questions, 32 have 51 source targets between them. The
+            other eight should be declined. Citing a target does not prove a
+            claim is correct. Open any source below to check it. Only successful
+            searches enter final-answer timing. A failed summary still counts
+            toward time to evidence if evidence arrived.
+          </p>
+          <p>
+            The lighter bar runs to the median. The whole bar reaches the 95th
+            percentile. All methods use the same scale.
+          </p>
+        </details>
+        <details id="review-notes" hidden>
+          <summary>Did the answer address the question?</summary>
+          <p>
+            An AI reviewer read each distinct answer with the method visible.
+            The ratings reflect what a reader could learn without opening the
+            sources. They are subjective. Each method had 32 answerable
+            questions. The eight unsupported questions are scored separately.
+          </p>
+          <div id="reading"></div>
+          <p>
+            Direct answers give all requested information. Partial answers give
+            some of it. A miss includes silence or unrelated material. Select a
+            question below to see the criterion and review note.
+          </p>
+        </details>
+      </section>
+      <section aria-labelledby="review">
+        <h2 id="review">Check an answer</h2>
+        <div class="controls">
+          <div
+            class="modes"
+            id="modes"
+            role="group"
+            aria-label="Search method"
+          ></div>
+          <select id="run" aria-label="Benchmark pass"></select>
+        </div>
+        <label for="question">Question</label
+        ><select class="question" id="question"></select>
+        <div class="controls">
+          <button id="prev">← Previous</button><small id="position"></small
+          ><button id="next">Next →</button>
+        </div>
+        <div id="answers" aria-live="polite"></div>
+      </section>
+    </main>
+    <footer id="footer"></footer>
+    <dialog aria-labelledby="source-name">
+      <div class="controls">
+        <h2 id="source-name"></h2>
+        <button id="close" autofocus>Close</button>
+      </div>
+      <p id="source"></p>
+    </dialog>
+    <script type="application/json" id="data">
+      __MEASUREMENTS__
+    </script>
+    <script>
+      "use strict";
+      const byId = (id) => document.getElementById(id);
+      const data = JSON.parse(byId("data").textContent);
+      const modes = {
+        local: "Local",
+        global: "Global",
+        drift: "DRIFT",
+        basic: "Basic",
+      };
+      const paired = data.arms.length === 2;
+      const label = (a) =>
+        a.name === "baseline"
+          ? "MiniLM · Extractive"
+          : "Foundry · GPT-6.1 Luna";
+      const add = (parent, tag, text = "", cls = "") => {
+        const el = document.createElement(tag);
+        el.textContent = text;
+        el.className = cls;
+        parent.append(el);
+        return el;
+      };
+      const rate = (n, total) =>
+        total ? ((100 * n) / total).toFixed(1) + "%" : "—";
+      const latency = (x, k = "p50") => (x ? x[k] + " ms" : "—");
+      function table(title, header, rows, section = "durations") {
+        const table = add(byId(section), "table");
+        add(table, "caption", title);
+        const head = add(add(table, "thead"), "tr");
+        for (const cell of header) add(head, "th", cell).scope = "col";
+        const body = add(table, "tbody");
+        for (const [name, ...values] of rows) {
+          const row = add(body, "tr");
+          add(row, "th", name).scope = "row";
+          for (const v of values) add(row, "td", v);
+        }
+      }
+      byId("date").textContent =
+        "GraphRAG 3.3.0 · " + data.created.slice(0, 10);
+      byId("subtitle").textContent = paired
+        ? "Paired measurements of the local service and Microsoft Foundry on the same reviewed graph."
+        : "Local baseline · Microsoft Foundry results are pending. The current service uses MiniLM and returns evidence directly.";
+      byId("footer").textContent =
+        "Flightpath · Local report · Source SHA-256 " + data.sha;
+      const rowsByArm = data.arms.map((a) =>
+        Object.entries(modes).map(([m, title]) => {
+          const scores = a.methods[m];
+          return {
+            title,
+            ms: scores.evidenceMs,
+            cited: rate(scores.answerCovered, scores.targets),
+          };
+        }),
+      );
+      const max = Math.max(1, ...rowsByArm.flat().map((r) => r.ms?.p95 || 0));
+      data.arms.forEach((a, i) => {
+        const s = a.all,
+          c = a.compare;
+        table(
+          label(a),
+          ["Stage", "Runs", "Median", "95th"],
+          [
+            ["Single · first evidence", s.evidenceMs],
+            ["Single · final result", s.finalMs],
+            ["Nonempty answer", s.answeredMs],
+            ["Extra wait", a.wait],
+            ["Compare · first result", c.firstEvidenceMs],
+            ["Compare · all evidence", c.allEvidenceMs],
+            ["Compare · all final", c.allFinalMs],
+          ].map(([name, v]) => [name, v?.n ?? 0, v?.p50 ?? "—", v?.p95 ?? "—"]),
+        );
+        if (paired) add(byId("metrics"), "h3", label(a));
+        const cards = add(byId("metrics"), "div", "", "metrics");
+        for (const [value, name] of [
+          [s.runs, "Uncached searches"],
+          [latency(s.evidenceMs), "Median to evidence"],
+          [rate(s.answerCovered, s.targets), "Source targets cited"],
+          [rate(s.abstained, s.missing), "Correct refusals"],
+        ]) {
+          const card = add(cards, "div");
+          add(card, "strong", value);
+          add(card, "span", name);
+        }
+        const area = byId("timing");
+        if (paired) add(area, "h3", label(a));
+        const head = add(area, "div", "", "row");
+        for (const [j, l] of ["Mode", "", "Median", "95th", "Cited"].entries())
+          add(head, "span", l, j === 1 ? "track" : "mono");
+        for (const r of rowsByArm[i]) {
+          const row = add(area, "div", "", "row");
+          add(row, "span", r.title);
+          const bar = add(row, "span", "", "bar");
+          bar.style.width = (100 * (r.ms?.p95 || 0)) / max + "%";
+          const mark = add(bar, "i");
+          mark.style.width = (100 * (r.ms?.p50 || 0)) / (r.ms?.p95 || 1) + "%";
+          add(row, "span", r.ms ? r.ms.p50.toFixed(1) : "—");
+          add(row, "span", r.ms ? r.ms.p95.toFixed(1) : "—");
+          add(row, "span", r.cited);
+        }
+        add(
+          area,
+          "p",
+          "Compare · " +
+            c.requests +
+            " requests. Median time to the first result was " +
+            latency(c.firstEvidenceMs) +
+            " and all four returned evidence in " +
+            latency(c.allEvidenceMs) +
+            "." +
+            (paired
+              ? " All four finished in " + latency(c.allFinalMs) + "."
+              : ""),
+          "caption",
+        );
+        add(
+          area,
+          "p",
+          (paired
+            ? "Median time to final answer was " + latency(s.finalMs) + ". "
+            : "") +
+            (s.errors + c.errors) +
+            " errors across all searches and comparisons.",
+          "caption",
+        );
+      });
+      if (paired) {
+        table(
+          "Foundry compared with the same local searches",
+          ["Mode", "Higher", "Same", "Lower", "Failed"],
+          Object.entries(modes).map(([m, name]) => {
+            const p = data.paired[m];
+            return [
+              name,
+              p.higherScore,
+              p.sameScore,
+              p.lowerScore,
+              p.failedPairs,
+            ];
+          }),
+        );
+        add(
+          byId("durations"),
+          "p",
+          "A higher score means a final answer cited more of the expected sources, or correctly declined a question the archive cannot answer. Check the passages to judge accuracy.",
+        );
+      }
+      if (data.review) {
+        byId("review-notes").hidden = false;
+        const grades = ["Direct", "Partial", "Missed"];
+        table(
+          "Distinct answers by method",
+          ["Mode", ...grades],
+          Object.values(modes).map((name) => [
+            name,
+            ...grades.map(
+              (grade) => data.review.filter((r) => r[name] === grade).length,
+            ),
+          ]),
+          "reading",
+        );
+      }
+      let mode = "local";
+      const question = byId("question"),
+        run = byId("run");
+      data.cases.forEach((r, i) =>
+        question.add(new Option(r.question, String(i))),
+      );
+      question.selectedIndex = Math.max(
+        0,
+        data.cases.findIndex(
+          (c) => c.question === "How did duct tape save lives?",
+        ),
+      );
+      for (let i = 1; i <= data.repeats; i++)
+        run.add(new Option("Pass " + i, String(i)));
+      function sourceButtons(parent, ids) {
+        const refs = add(parent, "div", "", "refs");
+        for (const uid of ids) {
+          const button = add(refs, "button", uid);
+          button.setAttribute("aria-label", "Read source " + uid);
+          button.onclick = () => {
+            byId("source-name").textContent = uid;
+            byId("source").textContent = data.sources[uid];
+            document.querySelector("dialog").showModal();
+          };
+        }
+      }
+      function showBlocks(parent, blocks) {
+        for (const b of blocks) {
+          if (b.quote) add(parent, "small", b.quote);
+          add(parent, "p", b.text);
+          sourceButtons(parent, b.refs);
+        }
+      }
+      function render() {
+        const c = data.cases[question.selectedIndex];
+        for (const b of byId("modes").children)
+          b.setAttribute("aria-pressed", String(b.dataset.mode === mode));
+        byId("position").textContent =
+          question.selectedIndex + 1 + " of " + data.cases.length;
+        const output = byId("answers");
+        output.replaceChildren();
+        add(output, "h3", c.question);
+        add(output, "p", "Reference · " + c.reason);
+        if (c.anchors.length) sourceButtons(output, c.anchors.flat());
+        const group = add(output, "div", "", "answers");
+        for (const arm of data.arms) {
+          const r = arm.rows.find(
+            (row) =>
+              row.run === Number(run.value) &&
+              row.mode === mode &&
+              row.q === c.question,
+          );
+          const article = add(group, "article");
+          add(article, "div", label(arm), "mono");
+          const fallback =
+            r.engine && r.engine !== mode
+              ? " · " + modes[r.engine] + " fallback"
+              : "";
+          const result = r.hits.length
+            ? r.hits.filter(Boolean).length +
+              " of " +
+              r.hits.length +
+              " targets cited"
+            : ["no-evidence", "abstained"].includes(r.status)
+              ? "Declined as expected"
+              : "Expected a decline";
+          add(article, "h3", result + fallback);
+          if (data.review) {
+            const review = data.review[question.selectedIndex];
+            const notes = add(article, "details");
+            add(notes, "summary", "AI review · " + review[modes[mode]]);
+            add(notes, "p", review.Criterion);
+            add(notes, "p", review["Review note"]);
+          }
+          add(
+            article,
+            "small",
+            r.ms + " ms to first event · " + r.final + " ms to final",
+          );
+          const states = {
+            "no-evidence": "No supporting evidence.",
+            abstained: "The model declined.",
+            unavailable: "Summary unavailable.",
+            error: "Search failed.",
+          };
+          if (states[r.status]) add(article, "p", states[r.status]);
+          if (arm.name === "baseline") showBlocks(article, r.blocks);
+          else {
+            showBlocks(article, r.claims);
+            if (r.blocks.length) {
+              const details = add(article, "details");
+              add(details, "summary", "Retrieved evidence");
+              showBlocks(details, r.blocks);
+            }
+          }
+        }
+      }
+      for (const [id, title] of Object.entries(modes)) {
+        const b = add(byId("modes"), "button", title);
+        b.dataset.mode = id;
+        b.onclick = () => {
+          mode = id;
+          render();
+        };
+      }
+      function move(step) {
+        question.selectedIndex =
+          (question.selectedIndex + step + data.cases.length) %
+          data.cases.length;
+        render();
+      }
+      byId("prev").onclick = () => move(-1);
+      byId("next").onclick = () => move(1);
+      run.onchange = question.onchange = render;
+      byId("close").onclick = () => document.querySelector("dialog").close();
+      render();
+    </script>
+  </body>
+</html>

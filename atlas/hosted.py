@@ -149,7 +149,15 @@ def main():
     from atlas.server import app
 
     app.state.private = True
-    app.state.examples = load_examples()
+    backend = os.environ.get("FLIGHTPATH_SEARCH_BACKEND", "local")
+    if backend == "foundry":
+        from atlas.foundry.index import BUNDLE
+
+        app.state.foundry_dir = BUNDLE
+    elif backend == "local":
+        app.state.examples = load_examples()
+    else:
+        raise ValueError("Unrecognized search backend.")
     app.add_middleware(PrivateSite, password=os.environ.pop("FLIGHTPATH_PASSWORD", ""))
     uvicorn.run(app, host="0.0.0.0", port=int(os.environ.get("PORT", "3000")), access_log=False)
 

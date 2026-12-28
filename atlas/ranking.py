@@ -161,7 +161,7 @@ class Ranking:
 class Archive:
     """Immutable data shared by requests. Scores and native search state stay per question."""
 
-    def __init__(self):
+    def __init__(self, *, encoder=None, vectors_file=DATA / "vectors.npz"):
         graph = json.loads((PUBLIC / "graph.json").read_text(encoding="utf-8"))
         units = passages()
         self.graph = graph
@@ -173,14 +173,19 @@ class Archive:
         # A query encodes short strings. Parallelism is across methods and
         # visitors here. Extra ONNX threads spin while competing for the same
         # small CPU allocation. Bulk index builds retain their own thread pool.
-        self.encoder = Encoder(threads=1)
+        self.encoder = encoder if encoder is not None else Encoder(threads=1)
         self.vectors = {}
-        with np.load(DATA / "vectors.npz", allow_pickle=False) as arrays:
+        with np.load(vectors_file, allow_pickle=False) as arrays:
             for name, texts in embedding_inputs(graph, units).items():
                 digest = hashlib.sha256(json.dumps(texts).encode()).hexdigest()
                 if digest != arrays[name + "_hash"].item():
-                    raise RuntimeError(f"Stale {name} vectors. Run python -m atlas.index.")
-                self.vectors[name] = arrays[name].astype(np.float32)
+                    raise RuntimeError(f"Stale {name} vectors. Rebuild the selected index.")
+                rows = arrays[name].astype(np.float32)
+                if rows.shape != (len(texts), self.encoder.dimensions) or not np.allclose(
+                    np.linalg.norm(rows, axis=1), 1, atol=0.002
+                ):
+                    raise RuntimeError(f"Invalid {name} vectors for the selected encoder.")
+                self.vectors[name] = rows
         self.topics = [
             (r["topic"], {normalize(t) for t in r["phrases"].split(",")}, r["links"].split())
             for r in table("topics")
