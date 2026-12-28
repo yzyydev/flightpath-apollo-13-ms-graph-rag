@@ -28,6 +28,7 @@ import {
 import { MissionLoader } from "../Motion";
 import { Back, Citation, CopyButton, Modal, SourceList } from "../ui";
 import { Retrieval } from "./Retrieval";
+import { GuideButton, methodGuide, SearchGuide } from "./SearchGuide";
 import { DraftButton } from "../Generation";
 import { suggestions } from "./questions";
 
@@ -41,28 +42,40 @@ export function Composer({ mode, changeMode, value, setValue }: ComposerProps) {
   const { ask, graph } = useMission();
   const input = useRef<HTMLTextAreaElement>(null);
   const menu = useRef<HTMLDivElement>(null);
-  const [open, toggle] = useState(false);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const [panel, setPanel] = useState<"menu" | "guide" | null>(null);
   const Icon = modes[mode].icon;
   useEffect(() => {
-    function outside(e: PointerEvent) {
-      if (!menu.current?.contains(e.target as HTMLElement)) toggle(false);
+    if (panel !== "menu") return;
+    function outside(e: PointerEvent | FocusEvent) {
+      if (!menu.current?.contains(e.target as HTMLElement)) setPanel(null);
     }
     function escape(e: KeyboardEvent) {
-      if (e.key === "Escape") toggle(false);
+      if (e.key === "Escape") {
+        setPanel(null);
+        trigger.current?.focus();
+      }
     }
     window.addEventListener("pointerdown", outside);
+    window.addEventListener("focusin", outside);
     window.addEventListener("keydown", escape);
     return () => {
       window.removeEventListener("pointerdown", outside);
+      window.removeEventListener("focusin", outside);
       window.removeEventListener("keydown", escape);
     };
-  }, []);
+  }, [panel]);
+  function choose(key: Mode) {
+    changeMode(key);
+    setPanel(null);
+    trigger.current?.focus();
+  }
   function submit() {
     if (!value.trim()) {
       input.current?.focus();
       return;
     }
-    toggle(false);
+    setPanel(null);
     ask(value.trim(), mode);
   }
   return (
@@ -86,40 +99,55 @@ export function Composer({ mode, changeMode, value, setValue }: ComposerProps) {
       <div className="row">
         <div ref={menu} className="mode-wrap">
           <button
+            ref={trigger}
             className="mode-trigger"
-            aria-expanded={open}
+            aria-expanded={panel === "menu"}
             aria-label={modes[mode].title + " search, choose search method"}
-            onClick={() => toggle(!open)}
+            onClick={() => setPanel(panel === "menu" ? null : "menu")}
             title={modes[mode].subtitle}
           >
             <Icon size={16} />
             {modes[mode].title} search
             <ChevronDown size={14} />
           </button>
-          {open && (
+          {panel === "menu" && (
             <div className="popover mode-list">
-              <div className="micro">Search method</div>
+              <div className="row mode-heading">
+                <span className="micro">Search method</span>
+                <GuideButton
+                  onClick={() => {
+                    // The launcher disappears when the menu closes.
+                    trigger.current?.focus();
+                    setPanel("guide");
+                  }}
+                />
+              </div>
               {modeKeys.map((key) => {
                 const Method = modes[key].icon;
                 return (
                   <button
                     key={key}
                     aria-pressed={key === mode}
-                    onClick={() => {
-                      changeMode(key);
-                      toggle(false);
-                    }}
+                    onClick={() => choose(key)}
                   >
                     <Method size={17} />
-                    <div>
+                    <span>
                       <strong>{modes[key].title} search</strong>
-                      <small>{modes[key].subtitle}</small>
-                    </div>
+                      <small>{methodGuide[key].title}</small>
+                    </span>
                     {key === mode && <Check size={14} />}
                   </button>
                 );
               })}
             </div>
+          )}
+          {panel === "guide" && (
+            <SearchGuide
+              mode={mode}
+              action="Use"
+              onChoose={choose}
+              onClose={() => setPanel(null)}
+            />
           )}
         </div>
         <button className="send" aria-label="Ask the graph" onClick={submit}>
@@ -366,23 +394,38 @@ export function Ask({
   const { ask, go, compare, graph } = useMission();
   const [page, shuffle] = useState(0);
   const [showHistory, historyOpen] = useState(false);
+  const [guideOpen, showGuide] = useState(false);
   const refs = unique(answer?.blocks.flatMap((b) => b.refs) ?? []);
-  const { mode, changeMode } = composer;
+  const { mode } = composer;
+  // The next question can have a different method from the visible answer.
+  const answerMode = answer?.mode ?? mode;
   if (answer || pending || error)
     return (
       <div className="rail-body detail-body" key={question}>
-        <Back close={clear}>New question</Back>
+        <div className="row">
+          <Back close={clear}>New question</Back>
+          <GuideButton onClick={() => showGuide(true)} />
+        </div>
+        {guideOpen && (
+          <SearchGuide
+            mode={answerMode}
+            action="Run"
+            onClose={() => showGuide(false)}
+            onChoose={(key) => {
+              showGuide(false);
+              ask(question, key);
+            }}
+          />
+        )}
         <h2 className="question">{question}</h2>
         <div className="method-tabs">
           {modeKeys.map((key) => (
             <button
               key={key}
-              aria-pressed={mode === key}
-              disabled={pending && mode === key}
-              onClick={() => {
-                changeMode(key);
-                ask(question, key);
-              }}
+              aria-pressed={answerMode === key}
+              title={methodGuide[key].title}
+              disabled={pending && answerMode === key}
+              onClick={() => ask(question, key)}
             >
               {modes[key].title}
             </button>
