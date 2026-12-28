@@ -76,14 +76,25 @@
 }
 .guide-trigger {
   gap: 6px;
-  padding: 6px;
+  margin-inline: -4px;
+  padding: 6px 10px;
   min-height: 32px;
-  border-radius: 5px;
+  border-radius: 6px;
   color: var(--muted);
   font-size: 12px;
 }
-.guide-trigger:hover {
-  background: var(--hover);
+button.guide-trigger:hover {
+  background-color: #ffffff0d;
+}
+@media (hover: none) {
+  button.guide-trigger:hover {
+    background-color: transparent;
+    color: var(--muted);
+  }
+}
+button.guide-trigger:active {
+  background-color: var(--selected);
+  color: var(--white);
 }
 .search-guide {
   width: min(490px, 95vw);
