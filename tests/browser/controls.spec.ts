@@ -132,6 +132,49 @@ test("previewing search methods keeps the draft and only runs a search on reques
   expect(requests).toEqual(["local", "basic"]);
 });
 
+test.describe("mobile search guide", () => {
+  test.use({
+    viewport: { width: 320, height: 568 },
+    isMobile: true,
+    hasTouch: true,
+  });
+
+  test("opens directly from both screens and previews all four methods", async ({
+    page,
+  }) => {
+    await page.goto("/#explorer");
+    const open = button(page, "Search guide");
+    const guide = page.getByRole("dialog", { name: "Search guide" });
+    const preview = (name: string) =>
+      guide.getByRole("button", { name, exact: true });
+    await expect(open).toBeInViewport({ ratio: 1 });
+    const field = page.getByLabel("Ask about Apollo 13");
+    await field.fill(tourQuestion);
+    await open.tap();
+    for (const mode of modeKeys) {
+      const option = preview(modes[mode].title);
+      await expect(option).toBeInViewport({ ratio: 1 });
+      await option.tap();
+      await expect(guide).toContainText(methodQuestions[mode]);
+    }
+    await preview("Use Basic search").tap();
+    await expect(field).toHaveValue(tourQuestion);
+    await expect(
+      button(page, "Basic search, choose search method"),
+    ).toBeVisible();
+    await button(page, "Ask the graph").tap();
+    await expect(page.locator(".answers")).toBeVisible();
+    await expect(open).toBeInViewport({ ratio: 1 });
+    await open.tap();
+    await expect(preview("Basic")).toHaveAttribute("aria-pressed", "true");
+    await preview("Local").tap();
+    await preview("Run Local search").tap();
+    await expect(page.locator(".question")).toHaveText(tourQuestion);
+    await expect(button(page, "Local")).toHaveAttribute("aria-pressed", "true");
+    await expect(page.locator(".answers")).toContainText("7.5");
+  });
+});
+
 test("on a narrow screen the guide sets the next method independently", async ({
   page,
 }) => {

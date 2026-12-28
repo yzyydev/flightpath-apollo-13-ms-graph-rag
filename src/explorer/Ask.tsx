@@ -399,24 +399,31 @@ export function Ask({
   const { mode } = composer;
   // The next question can have a different method from the visible answer.
   const answerMode = answer?.mode ?? mode;
-  if (answer || pending || error)
+  const showingAnswer = !!(answer || pending || error);
+  const guide = (
+    <>
+      <GuideButton onClick={() => showGuide(true)} />
+      {guideOpen && (
+        <SearchGuide
+          mode={answerMode}
+          action={showingAnswer ? "Run" : "Use"}
+          onClose={() => showGuide(false)}
+          onChoose={(key) => {
+            showGuide(false);
+            if (showingAnswer) ask(question, key);
+            else composer.changeMode(key);
+          }}
+        />
+      )}
+    </>
+  );
+  if (showingAnswer)
     return (
       <div className="rail-body detail-body" key={question}>
         <div className="row">
           <Back close={clear}>New question</Back>
-          <GuideButton onClick={() => showGuide(true)} />
+          {guide}
         </div>
-        {guideOpen && (
-          <SearchGuide
-            mode={answerMode}
-            action="Run"
-            onClose={() => showGuide(false)}
-            onChoose={(key) => {
-              showGuide(false);
-              ask(question, key);
-            }}
-          />
-        )}
         <h2 className="question">{question}</h2>
         <div className="method-tabs">
           {modeKeys.map((key) => (
@@ -509,7 +516,10 @@ export function Ask({
   return (
     <>
       <div className="rail-body home-body">
-        <div className="mission-date">Apollo 13</div>
+        <div className="row ask-intro">
+          <div className="mission-date">Apollo 13</div>
+          {guide}
+        </div>
         <div className="ask-heading row">
           <h1>Ask the graph</h1>
           <button
