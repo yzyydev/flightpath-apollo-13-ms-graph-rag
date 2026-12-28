@@ -22,7 +22,6 @@ async function requestData<T>(
       ...options,
       signal: controller.signal,
     });
-    if (hosted && response.status === 401) location.reload();
     if (!response.ok)
       throw new Error(
         "The data service did not respond (" + response.status + ").",

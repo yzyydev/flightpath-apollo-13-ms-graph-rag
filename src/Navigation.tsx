@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type MouseEvent } from "react";
-import { ArrowUpRight, ArrowRight, LogOut, Menu, X, Route } from "lucide-react";
-import { github, hosted, type View } from "./model";
+import { ArrowUpRight, ArrowRight, Menu, X, Route } from "lucide-react";
+import { github, type View } from "./model";
 import mark from "./mark.svg?inline";
 
 export const destinations = {
@@ -48,22 +48,6 @@ export function Brand({ home }: { home: () => void }) {
       <img src={mark} width="42" height="42" alt="" />
       <span>Flightpath</span>
     </a>
-  );
-}
-
-function SignOut() {
-  return (
-    <form method="post" action="/sign-out" className="sign-out">
-      <button
-        type="submit"
-        className="repo-link"
-        aria-label="Sign out"
-        title="Sign out"
-      >
-        <LogOut size={18} />
-        <span>Sign out</span>
-      </button>
-    </form>
   );
 }
 
@@ -150,33 +134,28 @@ export function Header({
             {id === view && <ArrowRight className="nav-indicator" size={16} />}
           </a>
         ))}
-        {hosted && <SignOut />}
       </nav>
       <div className="header-end">
-        {hosted ? (
-          <SignOut />
-        ) : (
-          <a
-            className="repo-link"
-            href={github}
-            target="_blank"
-            rel="noreferrer"
-            aria-label="Flightpath on GitHub"
+        <a
+          className="repo-link"
+          href={github}
+          target="_blank"
+          rel="noreferrer"
+          aria-label="Flightpath on GitHub"
+        >
+          <svg
+            viewBox="0 0 16 16"
+            height="19"
+            width="19"
+            fill="currentColor"
+            aria-hidden="true"
           >
-            <svg
-              viewBox="0 0 16 16"
-              height="19"
-              width="19"
-              fill="currentColor"
-              aria-hidden="true"
-            >
-              <path d="M8 0a8 8 0 0 0-2.53 15.59c.4.07.55-.17.55-.38v-1.49c-2.23.49-2.7-1.07-2.7-1.07-.36-.93-.89-1.17-.89-1.17-.73-.5.06-.49.06-.49.8.06 1.22.83 1.22.83.71 1.22 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.88.31-1.59.82-2.15-.08-.2-.35-1.02.08-2.12 0 0 .67-.21 2.2.82A7.6 7.6 0 0 1 8 3.74c.68 0 1.35.09 1.99.27 1.53-1.04 2.2-.82 2.2-.82.43 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.32c0 .21.15.46.55.38A8 8 0 0 0 8 0Z" />
-            </svg>
+            <path d="M8 0a8 8 0 0 0-2.53 15.59c.4.07.55-.17.55-.38v-1.49c-2.23.49-2.7-1.07-2.7-1.07-.36-.93-.89-1.17-.89-1.17-.73-.5.06-.49.06-.49.8.06 1.22.83 1.22.83.71 1.22 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.88.31-1.59.82-2.15-.08-.2-.35-1.02.08-2.12 0 0 .67-.21 2.2.82A7.6 7.6 0 0 1 8 3.74c.68 0 1.35.09 1.99.27 1.53-1.04 2.2-.82 2.2-.82.43 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.32c0 .21.15.46.55.38A8 8 0 0 0 8 0Z" />
+          </svg>
 
-            <span>GitHub</span>
-            <ArrowUpRight size={14} />
-          </a>
-        )}
+          <span>GitHub</span>
+          <ArrowUpRight size={14} />
+        </a>
         {tour && (
           <button
             className="tour-button"

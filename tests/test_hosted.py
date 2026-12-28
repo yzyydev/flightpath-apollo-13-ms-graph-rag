@@ -1,23 +1,15 @@
-"""The private entrypoint guards the entire origin, before request bodies or caches."""
+"""The public deployment allows anonymous visits while protecting API requests."""
 
-import asyncio
-import secrets
-from unittest.mock import patch
+from unittest.mock import Mock
 
 import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
 from atlas import hosted
-from atlas.hosted import COOKIE, MAX_AGE, PrivateSite
 from atlas.web import BoundedJSON, WebFiles
 
 ORIGIN = "https://demo.example"
-
-
-@pytest.fixture
-def password():
-    return secrets.token_urlsafe(18)
 
 
 @pytest.fixture
@@ -26,27 +18,19 @@ def demo(tmp_path):
     (tmp_path / "assets" / "sample.mp4").write_bytes(b"0123456789")
     (tmp_path / "index.html").write_text("<h1>The mission</h1>")
     (tmp_path / "archive.json").write_text('["Evidence"]')
+    (tmp_path / "graph.json").write_text("{}")
+    site = FastAPI()
+    site.add_middleware(BoundedJSON)
+    site.add_middleware(hosted.HostedSite)
+    site.state.warm = Mock()
 
-    def make(password):
-        site = FastAPI()
-        site.add_middleware(BoundedJSON)
-        site.add_middleware(PrivateSite, password=password)
-        site.state.warmed = False
+    @site.post("/api/ask")
+    def ask():
+        return {"answer": "Evidence"}
 
-        def warm():
-            site.state.warmed = True
-            return asyncio.create_task(asyncio.sleep(0))
-
-        site.state.warm = warm
-
-        @site.post("/api/ask")
-        def ask():
-            return {"answer": "Evidence"}
-
-        site.mount("/", WebFiles(directory=tmp_path, html=True))
-        return TestClient(site, base_url=ORIGIN, follow_redirects=False)
-
-    return make
+    site.mount("/", WebFiles(directory=tmp_path, html=True))
+    with TestClient(site, base_url=ORIGIN, follow_redirects=False) as client:
+        yield client
 
 
 def test_saved_runs_belong_to_the_application_even_if_home_changes(tmp_path, monkeypatch):
@@ -63,102 +47,39 @@ def test_saved_runs_belong_to_the_application_even_if_home_changes(tmp_path, mon
     assert hosted.load_examples() == {"test": {"local": {}}}
 
 
-def sign_in(client, password):
-    return client.post("/session", data={"password": password}, headers={"origin": ORIGIN})
+@pytest.mark.parametrize("path", ["/", "/index.html", "/graph.json"])
+def test_opening_the_site_warms_search_without_a_session(demo, path):
+    response = demo.get(path)
+    assert response.status_code == 200 and not demo.cookies
+    if path != "/graph.json":
+        assert "The mission" in response.text
+    assert "no-cache" in response.headers["cache-control"]
+    assert "frame-ancestors 'none'" in response.headers["content-security-policy"]
+    assert "x-robots-tag" not in response.headers
+    demo.app.state.warm.assert_called_once_with()
 
 
-@pytest.mark.parametrize("configured", ["", " ", "too short", " " * 24])
-def test_closed_without_a_strong_secret(demo, configured):
-    with demo(configured) as client:
-        for response in [client.get("/"), sign_in(client, configured), client.get("/archive.json")]:
-            assert response.status_code == 503
-            assert "no-store" in response.headers["cache-control"]
-            assert not client.cookies
-        assert not client.app.state.warmed
+def test_public_files_and_video_seeking(demo):
+    assert demo.get("/archive.json").json() == ["Evidence"]
+    movie = demo.get("/assets/sample.mp4", headers={"Range": "bytes=3-5"})
+    assert movie.status_code == 206 and movie.content == b"345"
+    assert "immutable" in movie.headers["cache-control"]
+    assert demo.get("/artifacts/warm/examples.json").status_code == 404
+    demo.app.state.warm.assert_not_called()
 
 
-def test_private_landing_page_and_all_routes_are_protected(demo, password):
-    with demo(password) as client:
-        form = client.get("/")
-        assert form.status_code == 200 and 'type="password"' in form.text
-        assert password not in form.text and "The mission" not in form.text
-        assert "noindex" in form.headers["x-robots-tag"]
-        assert "frame-ancestors 'none'" in form.headers["content-security-policy"]
-        assert form.headers["cache-control"] == "private, no-store"
-        assert client.head("/archive.json").status_code == 401
-        assert client.post("/api/ask", json={}).status_code == 401
-        assert client.post("/api/compare", json={}).status_code == 401
-        for path in [
-            "/archive.json",
-            "/assets/sample.mp4",
-            "/index.html",
-            "/api/health",
-            "/openapi.json",
-        ]:
-            response = client.get(path, headers={"Range": "bytes=3-5"})
-            assert response.status_code == 401
-            assert "Evidence" not in response.text
-            assert "private" in response.headers["cache-control"]
-        assert not client.app.state.warmed
-
-
-def test_rejected_logins_dont_reflect_input_or_start_search(demo, password):
-    with demo(password) as client:
-        wrong = password + "<script>"
-        for response in [
-            sign_in(client, wrong),
-            sign_in(client, "x" * 1500),
-            client.post("/session", json={"password": password}),
-            client.post("/session", data={"password": [password, password]}),
-            client.post("/session?password=" + password),
-        ]:
-            assert response.status_code == 401 and "Incorrect password" in response.text
-            assert password not in response.text
-            assert not client.cookies
-        for headers in [{"origin": "https://other.example"}, {"sec-fetch-site": "cross-site"}]:
-            assert (
-                client.post("/session", data={"password": password}, headers=headers).status_code
-                == 403
-            )
-        assert not client.app.state.warmed
-
-
-def test_cookie_protects_assets_and_api_and_signout_clears_session(demo, password):
-    with demo(password) as client:
-        reply = sign_in(client, password)
-        assert reply.status_code == 303 and reply.headers["location"] == "/"
-        cookie = reply.headers["set-cookie"]
-        assert password not in cookie
-        for attribute in ["Secure", "HttpOnly", "SameSite=lax", "Path=/", f"Max-Age={MAX_AGE}"]:
-            assert attribute in cookie
-        assert "Domain=" not in cookie
-        assert "The mission" in client.get("/").text
-        assert client.get("/archive.json").json() == ["Evidence"]
-        movie = client.get("/assets/sample.mp4", headers={"Range": "bytes=3-5"})
-        assert movie.status_code == 206 and movie.content == b"345"
-        assert movie.headers["cache-control"] == "private, no-store"
-        assert client.post("/api/ask", json={}).json() == {"answer": "Evidence"}
-        assert client.post("/api/ask", content="bad").status_code == 415
-        assert client.post("/sign-out", headers={"sec-fetch-site": "cross-site"}).status_code == 403
-        assert client.get("/archive.json").status_code == 200
-        goodbye = client.post("/sign-out", headers={"origin": ORIGIN})
-        assert goodbye.status_code == 303 and goodbye.headers["location"] == "/"
-        assert not client.cookies
-        assert client.get("/archive.json").status_code == 401
-
-
-def test_expiry_tampering_and_password_rotation(demo, password):
-    with demo(password) as client:
-        sign_in(client, password)
-        token = client.cookies[COOKIE]
-        with patch("atlas.hosted.time.time", return_value=int(token[:10]) + 1):
-            assert client.get("/archive.json").status_code == 401
-        for cookie in ["", "invalid", "0" + token[1:], token[:-1] + "z", token + "extra"]:
-            assert (
-                client.get("/archive.json", headers={"Cookie": COOKIE + "=" + cookie}).status_code
-                == 401
-            )
-    with demo(secrets.token_urlsafe(18)) as client:
-        assert (
-            client.get("/archive.json", headers={"Cookie": COOKIE + "=" + token}).status_code == 401
-        )
+def test_api_is_open_without_cookies_and_rejects_cross_origin_posts(demo):
+    for headers in [{}, {"origin": ORIGIN}, {"cookie": "__Host-flightpath=expired"}]:
+        response = demo.post("/api/ask", json={}, headers=headers)
+        assert response.json() == {"answer": "Evidence"}
+        assert response.headers["cache-control"] == "no-store"
+        assert not demo.cookies
+    for headers in [{"origin": "https://elsewhere.test"}, {"sec-fetch-site": "cross-site"}]:
+        response = demo.post("/api/ask", json={}, headers=headers)
+        assert response.status_code == 403
+        assert response.headers["x-content-type-options"] == "nosniff"
+    assert demo.post("/api/ask", json={"question": "q" * 8000}).status_code == 413
+    assert demo.post("/api/ask", content=b"bad").status_code == 415
+    for path in ["/session", "/sign-out"]:
+        assert demo.post(path, json={}).status_code in {404, 405}
+    assert not demo.cookies

@@ -418,15 +418,13 @@ export function ArchivePage({ initialTerm = "" }: { initialTerm?: string }) {
                   <Download size={15} />
                   Download archive
                 </a>
-                {github && (
-                  <a
-                    target="_blank"
-                    rel="noreferrer"
-                    href={github + "/blob/main/data/README.md"}
-                  >
-                    Sources and transformations <ArrowUpRight size={13} />
-                  </a>
-                )}
+                <a
+                  target="_blank"
+                  rel="noreferrer"
+                  href={github + "/blob/main/data/README.md"}
+                >
+                  Sources and transformations <ArrowUpRight size={13} />
+                </a>
               </div>
             </div>
           </Modal>

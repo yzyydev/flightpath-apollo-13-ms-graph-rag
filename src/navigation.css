@@ -71,14 +71,6 @@
   gap: 26px;
   margin-left: auto;
 }
-.topbar nav .sign-out {
-  display: none;
-}
-button.repo-link:hover {
-  color: #fff;
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
 .repo-link,
 .tour-button {
   gap: 8px;
@@ -141,10 +133,6 @@ button.repo-link:hover {
   .topbar:not(.on-home) .repo-link :is(span, svg + span + svg) {
     display: none;
   }
-  .topbar:not(.on-home) .sign-out button {
-    width: 36px;
-    justify-content: center;
-  }
   .topbar.on-home {
     padding-inline: 3vw;
   }
@@ -196,23 +184,6 @@ button.repo-link:hover {
     max-height: calc(100dvh - var(--header));
     overflow: auto;
     box-shadow: 0 20px 60px #000b;
-  }
-  .header-end .sign-out {
-    display: none;
-  }
-  .topbar nav .sign-out,
-  .topbar nav .sign-out span {
-    display: block;
-  }
-  .topbar nav .sign-out button {
-    display: flex;
-    width: 100%;
-    min-height: 46px;
-    padding: 0 14px;
-    justify-content: flex-end;
-    flex-direction: row-reverse;
-    font-size: 15px;
-    border-top: 1px solid var(--border);
   }
   .topbar nav a {
     padding: 0 14px;

@@ -2,6 +2,7 @@ import { loadGraph } from "./api";
 import { useEffect, useLayoutEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { preload } from "react-dom";
+import { Analytics } from "@vercel/analytics/react";
 import { SpeedInsights } from "@vercel/speed-insights/react";
 import { portraits } from "./portraits";
 import { type Graph } from "./model";
@@ -152,6 +153,7 @@ function Flightpath() {
           guided={intent === "tour"}
         />
       )}
+      <Analytics />
       <SpeedInsights />
     </>
   );

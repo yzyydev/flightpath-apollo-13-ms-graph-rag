@@ -2,7 +2,7 @@
 
 **How did duct tape save three astronauts?** The crew’s radio calls describe how they built a makeshift carbon dioxide filter. The Review Board’s report records what happened next. Flightpath connects the two so you can check each claim against the original evidence.
 
-[Run it](#run-it) · [Guided walkthrough](docs/walkthrough.md) · [Watch the demo](docs/flightpath.mp4) · [Captions](docs/flightpath.vtt)
+**[Open the live demo](https://flightpath-graphrag.vercel.app/)** · [Run locally](#run-it) · [Guided walkthrough](docs/walkthrough.md) · [Watch the demo](docs/flightpath.mp4) · [Captions](docs/flightpath.vtt)
 
 ![Flightpath connects gray tape and the improvised filter to the change in carbon dioxide. Numbered citations match the answer to the graph.](docs/answer.jpg)
 
@@ -11,8 +11,8 @@
 The repository includes 2,545 passages, the reviewed graph and its vectors. The default app runs locally on CPU without an API key. Initial setup needs internet access to install dependencies and verify the 23 MB MiniLM encoder.
 
 ```sh
-git clone --depth 1 https://github.com/yzyydev/ms-graph-rag-demo.git
-cd ms-graph-rag-demo
+git clone --depth 1 https://github.com/yzyydev/flightpath-apollo-13-ms-graph-rag.git
+cd flightpath-apollo-13-ms-graph-rag
 docker compose up --build
 ```
 

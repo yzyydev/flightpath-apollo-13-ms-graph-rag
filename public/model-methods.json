@@ -5,7 +5,7 @@
     "run": 2,
     "model": "Qwen3-0.6B-Q4_K_M",
     "graphrag": "3.3.0",
-    "index": "938e63f9f938096fbf398b277d45c664d23c1bdd851ed5f76256e88520acb114",
+    "index": "08d78f99322d85d660a1fad2eb2a71d5bc848c44b4a6263f872e2ac0f03c9864",
     "answer": "The crew used tape and a cue card to form an arch over the top of the carbon dioxide removal system, allowing the filter cannisters to be used in the LM cabin atmosphere cleaning system.",
     "calls": [
       {
@@ -49,7 +49,7 @@
     "run": 2,
     "model": "Qwen3-0.6B-Q4_K_M",
     "graphrag": "3.3.0",
-    "index": "938e63f9f938096fbf398b277d45c664d23c1bdd851ed5f76256e88520acb114",
+    "index": "08d78f99322d85d660a1fad2eb2a71d5bc848c44b4a6263f872e2ac0f03c9864",
     "answer": "The crew used a roll of the gray tape and a cue card to adapt the carbon dioxide filters. The roll of the gray tape was used to anchor the filters to the spacecraft, while the cue card served as a communication tool to maintain contact with the outside world.",
     "calls": [
       {
@@ -125,7 +125,7 @@
     "run": 2,
     "model": "Qwen3-0.6B-Q4_K_M",
     "graphrag": "3.3.0",
-    "index": "938e63f9f938096fbf398b277d45c664d23c1bdd851ed5f76256e88520acb114",
+    "index": "08d78f99322d85d660a1fad2eb2a71d5bc848c44b4a6263f872e2ac0f03c9864",
     "answer": "The crew used the CUE CARD and TAPE to adapt the carbon dioxide filters during reentry by ensuring mission continuity and removing CO₂ effectively.",
     "calls": [
       {
@@ -225,7 +225,7 @@
     "run": 2,
     "model": "Qwen3-0.6B-Q4_K_M",
     "graphrag": "3.3.0",
-    "index": "938e63f9f938096fbf398b277d45c664d23c1bdd851ed5f76256e88520acb114",
+    "index": "08d78f99322d85d660a1fad2eb2a71d5bc848c44b4a6263f872e2ac0f03c9864",
     "answer": "The crew used tape and a cue card to adapt the carbon dioxide filters, which helped maintain the cabin atmosphere and ensure mission survival.",
     "calls": [
       {

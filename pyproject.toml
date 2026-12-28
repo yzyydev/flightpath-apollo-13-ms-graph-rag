@@ -22,7 +22,8 @@ dependencies = [
 ]
 
 [project.urls]
-Repository = "https://github.com/yzyydev/ms-graph-rag-demo"
+Homepage = "https://flightpath-graphrag.vercel.app/"
+Repository = "https://github.com/yzyydev/flightpath-apollo-13-ms-graph-rag"
 
 [dependency-groups]
 dev = ["pytest>=9", "ruff>=0.14"]

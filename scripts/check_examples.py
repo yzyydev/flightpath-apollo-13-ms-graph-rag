@@ -44,7 +44,7 @@ def main():
         raise RuntimeError("Run without Python optimization to enable all assertions.")
     prompts = json.loads(subprocess.check_output(["node", "scripts/examples.mjs"], cwd=ROOT))
     assert prompts and len(prompts) == len(set(prompts))
-    # Round-trip the build output exactly as in the private image. The API
+    # Round-trip the build output exactly as in the hosted image. The API
     # runs in a separate app lifespan, with a new index and no examples.
     saved = json.loads(json.dumps(asyncio.run(build(prompts))))
     assert not server.app.state.examples

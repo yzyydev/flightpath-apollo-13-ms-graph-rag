@@ -62,6 +62,12 @@ test("overview and intro references work and a failed graph can return to the ov
   page,
 }) => {
   await page.goto("/");
+  await expect(
+    page.getByRole("link", { name: "Flightpath on GitHub" }),
+  ).toHaveAttribute(
+    "href",
+    "https://github.com/yzyydev/flightpath-apollo-13-ms-graph-rag",
+  );
   await links(page, page.locator(".header-end"));
   await click(page, "Aquarius");
   await links(page, page.getByRole("dialog"));

@@ -13,11 +13,10 @@
 !pyproject.toml
 !uv.lock
 !atlas/**/*.py
-!atlas/access.html
 !data/*.psv
 !data/prompts/*.txt
 !data/vectors.npz
-# Only the explicitly packaged bundle can be used by the private runtime.
+# Only the explicitly packaged bundle can be used by the hosted runtime.
 !data/foundry/examples.json
 !data/foundry/manifest.json
 !data/foundry/vectors.npz

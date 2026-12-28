@@ -54,9 +54,9 @@ RUN --mount=type=bind,from=hosted-ui,source=/app/questions.json,target=/tmp/ques
     PYTHONDONTWRITEBYTECODE= PYTHONPYCACHEPREFIX=/tmp/flightpath-cache/pycache \
     python -m atlas.examples /tmp/questions.json /tmp/flightpath-cache/examples.json
 
-# Serve only through the protected ASGI entrypoint. The immutable runs are
+# Serve through the hosted ASGI entrypoint. The immutable runs are
 # copied next to the index and are outside the web root.
-FROM hosted-base AS private
+FROM hosted-base AS hosted
 COPY --from=warmup /tmp/flightpath-cache/ artifacts/warm/
 ENV PYTHONPYCACHEPREFIX=/app/artifacts/warm/pycache
 COPY --from=hosted-ui --chown=flightpath:flightpath /app/dist dist/

@@ -134,10 +134,8 @@ export type Answer = {
 export type Investigation = { question: string; mode: Mode };
 // Vite's Node-side layout calculation also imports this module before env exists.
 export const hosted = import.meta.env?.MODE === "hosted";
-// Hosted builds keep visitors on the protected origin.
-export const github = hosted
-  ? ""
-  : "https://github.com/yzyydev/ms-graph-rag-demo";
+export const github =
+  "https://github.com/yzyydev/flightpath-apollo-13-ms-graph-rag";
 export const microsoft = "https://github.com/microsoft/graphrag";
 export const sources = {
   A: {

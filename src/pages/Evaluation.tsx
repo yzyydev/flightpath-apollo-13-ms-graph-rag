@@ -181,16 +181,14 @@ function Chart({ snapshot }: { snapshot: Snapshot }) {
           fallbacks and does not measure answer quality.
         </p>
         <div className="event-actions">
-          {github && (
-            <a
-              className="text-button"
-              href={github + "/blob/main/docs/evaluation.md"}
-              target="_blank"
-              rel="noreferrer"
-            >
-              Read the method <ArrowUpRight size={14} />
-            </a>
-          )}
+          <a
+            className="text-button"
+            href={github + "/blob/main/docs/evaluation.md"}
+            target="_blank"
+            rel="noreferrer"
+          >
+            Read the method <ArrowUpRight size={14} />
+          </a>
           <a className="text-button" href="/evaluation.json" download>
             <ArrowDownToLine size={15} /> Download results
           </a>

@@ -4,7 +4,8 @@
   "version": "1.0.0",
   "description": "Explore the Apollo 13 rescue with Microsoft GraphRAG and trace each answer to the mission records.",
   "license": "MIT",
-  "repository": "github:yzyydev/ms-graph-rag-demo",
+  "homepage": "https://flightpath-graphrag.vercel.app/",
+  "repository": "github:yzyydev/flightpath-apollo-13-ms-graph-rag",
   "type": "module",
   "engines": {
     "node": "^22.18.0 || >=24"
@@ -22,8 +23,8 @@
     "test:model": "npm run build && playwright test --config playwright.model.config.ts",
     "evaluate": "uv run --locked python -m atlas.evaluate",
     "check:examples": "uv run --locked python -m scripts.check_examples",
-    "format": "prettier --write src \"tests/**/*.ts\" \"scripts/**/*.{mjs,html}\" \"*.ts\" index.html atlas/access.html package.json tsconfig.json vercel.json compose.yaml && uv run --locked ruff format atlas tests scripts",
-    "check": "prettier --check src \"tests/**/*.ts\" \"scripts/**/*.{mjs,html}\" \"*.ts\" index.html atlas/access.html package.json tsconfig.json vercel.json compose.yaml && uv run --locked ruff check atlas tests scripts && uv run --locked ruff format --check atlas tests scripts",
+    "format": "prettier --write src \"tests/**/*.ts\" \"scripts/**/*.{mjs,html}\" \"*.ts\" index.html package.json tsconfig.json vercel.json compose.yaml && uv run --locked ruff format atlas tests scripts",
+    "check": "prettier --check src \"tests/**/*.ts\" \"scripts/**/*.{mjs,html}\" \"*.ts\" index.html package.json tsconfig.json vercel.json compose.yaml && uv run --locked ruff check atlas tests scripts && uv run --locked ruff format --check atlas tests scripts",
     "verify": "npm run check && npm run setup:model && npm test && npm run evaluate && npm run test:e2e",
     "index": "uv run --locked python -m atlas.index",
     "index:lab": "uv run --locked python -m atlas.lab",
@@ -35,6 +36,7 @@
   "dependencies": {
     "@fontsource-variable/inter": "6.0.0",
     "@fontsource/ibm-plex-mono": "6.0.0",
+    "@vercel/analytics": "^2.0.1",
     "@vercel/speed-insights": "^2.1.1",
     "lucide-react": "1.96.0",
     "react": "19.3.1",

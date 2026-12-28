@@ -39,9 +39,9 @@ holds the id and vector columns from the corresponding LanceDB table. Each
 result.json maps native IDs back to archive passages. No model weights included.
 
 Instructions and limitations
-https://github.com/yzyydev/ms-graph-rag-demo/blob/main/docs/standard.md
+https://github.com/yzyydev/flightpath-apollo-13-ms-graph-rag/blob/main/docs/standard.md
 Data sources and attribution
-https://github.com/yzyydev/ms-graph-rag-demo/blob/main/data/README.md
+https://github.com/yzyydev/flightpath-apollo-13-ms-graph-rag/blob/main/data/README.md
 """
 
 
