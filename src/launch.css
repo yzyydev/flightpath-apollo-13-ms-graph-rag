@@ -803,7 +803,8 @@ dialog.watch {
     transition: opacity 0.42s var(--motion-out);
   }
   .launch-copy h1 {
-    animation: title-focus 0.74s 0.04s var(--motion-out) backwards;
+    /* Reveal the title in place while the rest of the scene moves. */
+    animation: starlight 0.74s 0.04s var(--motion-out) backwards;
   }
   .mission-date,
   .progress {

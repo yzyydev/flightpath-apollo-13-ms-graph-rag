@@ -52,7 +52,7 @@ Ask what the visitor can do here. Lead with that action and a single example. Us
 | Role | Rule |
 | --- | --- |
 | Canvas and depth | Black frames the overview. The workspace uses `#060606` for the canvas, `#0e0e0e` for the panel and `#161616` for raised surfaces. Use hairlines to separate regions. |
-| Hierarchy | Use Inter for headings, body copy and controls. Use IBM Plex Mono for measured values, timestamps, short labels and identifiers. Both are served locally. Reserve white fills for the primary action and evidence that needs attention. |
+| Hierarchy | Inter sets headings, body copy and controls. IBM Plex Mono sets timestamps, values and labels. The overview gives preloaded fonts up to 80 ms to finish before using a stable system fallback. The Apollo 13 title fades in at its final position. |
 | Contrast | Check normal text at 4.5:1 or better and large text at 3:1. Aim for 3:1 for essential graphics, control states and focus indicators. Faint stars and separators are decorative. Check text over imagery at each breakpoint. |
 | System colors | In [forced colors mode](https://developer.mozilla.org/en-US/docs/Web/CSS/@media/forced-colors), the [diagram rules](../src/contrast.css) use the visitor’s own foreground and background colors together. Underlines flag active options. A native slider replaces the custom mission timeline ticks. |
 | Shape | A circle identifies people, a square identifies spacecraft, a hexagon identifies systems, a diamond identifies events and a triangle identifies places. The central mission insignia is a landmark. Dotted outlines and increased brightness identify a selection. |

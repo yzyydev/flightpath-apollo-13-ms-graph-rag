@@ -154,4 +154,22 @@ function Flightpath() {
     </>
   );
 }
-createRoot(document.getElementById("root")!).render(<Flightpath />);
+
+// Choose each font once, before rendering the overview. Browsers can still
+// change text metrics in the first few frames with font-display: optional.
+async function prepareOverviewFonts() {
+  if (current(false) !== "home" || !document.fonts) return;
+  const sans = "580 16px Inter";
+  const mono = '500 16px "IBM Plex Mono"';
+  const { fonts, documentElement } = document;
+  await Promise.race([
+    Promise.allSettled([fonts.load(sans), fonts.load(mono)]),
+    new Promise((resolve) => setTimeout(resolve, 80)),
+  ]);
+  if (!fonts.check(sans)) documentElement.classList.add("system-sans");
+  if (!fonts.check(mono)) documentElement.classList.add("system-mono");
+}
+
+void prepareOverviewFonts().finally(() => {
+  createRoot(document.getElementById("root")!).render(<Flightpath />);
+});

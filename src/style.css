@@ -1,8 +1,9 @@
+/* Both fonts are preloaded in index.html. */
 @font-face {
   font-family: Inter;
   font-style: normal;
   font-weight: 100 900;
-  font-display: swap;
+  font-display: optional;
   src: url("../node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2")
     format("woff2");
 }
@@ -10,7 +11,7 @@
   font-family: "IBM Plex Mono";
   font-style: normal;
   font-weight: 500;
-  font-display: swap;
+  font-display: optional;
   src: url("../node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-500-normal.woff2")
     format("woff2");
 }
@@ -30,7 +31,7 @@
   --action: #fff;
   --emphasis: #eee;
   --selected: #ffffff19;
-  --sans: Inter, Arial, sans-serif;
+  --sans: Inter, system-ui, sans-serif;
   --display: var(--sans);
   --mono: "IBM Plex Mono", monospace;
   --inset: clamp(20px, 1.8vw, 32px);
@@ -44,6 +45,12 @@
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   font-synthesis: none;
+}
+:root.system-sans {
+  --sans: system-ui, sans-serif;
+}
+:root.system-mono {
+  --mono: monospace;
 }
 * {
   box-sizing: border-box;

@@ -404,7 +404,9 @@ export function GraphMap({
   // link on a phone. Measure at a constant size without reading SVG layout.
   const textWidth = useMemo(() => {
     const ctx = document.createElement("canvas").getContext("2d");
-    if (ctx) ctx.font = "510 100px Inter, Arial, sans-serif";
+    if (ctx)
+      ctx.font =
+        "510 100px " + getComputedStyle(document.documentElement).fontFamily;
     return (text: string) =>
       ctx ? ctx.measureText(text).width / 100 : text.length * 0.56;
   }, []);

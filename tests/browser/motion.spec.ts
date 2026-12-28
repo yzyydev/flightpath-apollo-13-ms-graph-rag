@@ -1,11 +1,70 @@
-import { button } from "./helpers";
 import { expect, test } from "@playwright/test";
+import { tourQuestion as tape } from "../../src/explorer/questions";
 import { overviewLinks, overviewPositions } from "../../src/graph/layout";
-
+import { button } from "./helpers";
 import { graph } from "./records";
 
-import { tourQuestion as tape } from "../../src/explorer/questions";
 const crew = ".story-node[data-node=apollo]";
+
+for (const viewport of [
+  { width: 1440, height: 900, reducedMotion: "no-preference" },
+  { width: 390, height: 844, reducedMotion: "reduce" },
+] as const) {
+  test(`Apollo 13 stays in place when fonts arrive late at ${viewport.width}px`, async ({
+    page,
+  }) => {
+    const { width, height, reducedMotion } = viewport;
+    await page.setViewportSize({ width, height });
+    await page.emulateMedia({ reducedMotion });
+    let release!: () => void;
+    const delayed = new Promise<void>((done) => {
+      release = done;
+    });
+    const fonts: string[] = [];
+    await page.route("**/*.woff2", async (route) => {
+      fonts.push(route.request().url());
+      await delayed;
+      await route.continue();
+    });
+    const title = page.getByRole("heading", { name: "Apollo 13", exact: true });
+    // The full-width h1 box stays fixed even when the visible glyphs jump.
+    const measure = () =>
+      title.evaluate((heading) => {
+        const range = document.createRange();
+        range.selectNodeContents(heading);
+        const { x, y, width, height } = range.getBoundingClientRect();
+        const family = getComputedStyle(heading).fontFamily;
+        return { x, y, width, height, family };
+      });
+    try {
+      await page.goto("/", { waitUntil: "domcontentloaded" });
+      await expect(title).toBeVisible();
+      await expect.poll(() => fonts.length).toBe(2);
+      const first = await measure();
+      // The title should already use its final fallback, even mid-fade.
+      expect(first.family).not.toContain("Inter");
+      await title.evaluate(async (heading) => {
+        await Promise.all([
+          ...heading.getAnimations().map((animation) => animation.finished),
+          new Promise(requestAnimationFrame),
+        ]);
+      });
+      await expect(title).toHaveCSS("opacity", "1");
+      await expect(button(page, "Start exploring")).toBeEnabled();
+      expect(await measure()).toEqual(first);
+      release();
+      await page.waitForLoadState("load");
+      await page.evaluate(async () => {
+        await document.fonts.ready;
+        await new Promise(requestAnimationFrame);
+      });
+      expect(await measure()).toEqual(first);
+      expect(new Set(fonts).size).toBe(2);
+    } finally {
+      release();
+    }
+  });
+}
 
 test("the first graph is one connected tree in the reviewed index", () => {
   const seen = new Set(["apollo"]);
