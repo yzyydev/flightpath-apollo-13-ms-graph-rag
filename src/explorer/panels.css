@@ -74,6 +74,9 @@
   margin-top: 21px;
   font-size: clamp(22px, 1.75vw, 28px);
 }
+.ask-intro > .guide-trigger {
+  display: none;
+}
 .guide-trigger {
   gap: 6px;
   margin-inline: -4px;
@@ -156,10 +159,21 @@ button.guide-trigger:active {
   margin-left: auto;
   min-width: 76px;
 }
-@media (pointer: coarse) {
+@media (max-width: 760px), (pointer: coarse) {
   .guide-trigger,
   .search-guide .dialog-actions button {
     min-height: 44px;
+  }
+  .search-guide .dialog-title .icon {
+    width: 44px;
+    height: 44px;
+  }
+  .ask-intro {
+    flex-wrap: wrap;
+    row-gap: 0;
+  }
+  .ask-intro > .guide-trigger {
+    display: inline-flex;
   }
 }
 @media (max-width: 450px) {
