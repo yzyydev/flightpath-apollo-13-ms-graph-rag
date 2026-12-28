@@ -16,7 +16,10 @@ test("a cold visit teaches through real records before loading the graph", async
   const heavy: string[] = [];
   page.on("request", (r) => {
     const path = new URL(r.url()).pathname;
-    if (/(^\/api\/|\.json$|\.mp4$|\/assets\/(App|crew|patch)-)/.test(path))
+    if (
+      path !== "/api/stars" &&
+      /(^\/api\/|\.json$|\.mp4$|\/assets\/(App|crew|patch)-)/.test(path)
+    )
       heavy.push(path);
   });
   await page.goto("/");

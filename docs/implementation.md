@@ -96,6 +96,8 @@ For direct requests such as “What did Houston say about gray tape?”, the exc
 
 ## API
 
+The header requests `GET /api/stars` once per page load. Each worker caches the public GitHub star count for ten minutes and backs off for two minutes on errors. The GitHub link shows the count only above 50 stars.
+
 For a local production build, stop Vite and run `npm run build` followed by `npm start`. With either server running, inspect `GET /api/health` and submit a search to `POST /api/ask`.
 
 The [browser client](../src/api.ts) handles request deadlines and reads the comparison stream. [Request validation](../atlas/web.py) limits the body and checks the fields before the [API routes](../atlas/server.py) call the [shared search code](../atlas/dispatch.py). The benchmark calls that same code without HTTP.

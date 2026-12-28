@@ -9,6 +9,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from time import perf_counter
 
+import httpx
 import uvicorn
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
@@ -31,6 +32,7 @@ from atlas.web import (
 logger = logging.getLogger("uvicorn.error")
 STARTUP_SECONDS = 15
 LOOPBACK = {"localhost", "127.0.0.1", "::1"}
+REPO_API = "https://api.github.com/repos/yzyydev/flightpath-apollo-13-ms-graph-rag"
 
 
 def load_index(state):
@@ -62,6 +64,8 @@ def load_lab(state, stack):
 async def lifespan(app):
     state = app.state
     state.limit = asyncio.Semaphore(3)
+    state.stars_lock = asyncio.Lock()
+    state.stars_until = 0
     state.generation = asyncio.Lock()
     state.model = None
     state.drafter = None
@@ -140,6 +144,28 @@ app.add_middleware(BoundedJSON)
 @app.exception_handler(RequestValidationError)
 async def validation_error(request, exc):
     return JSONResponse({"detail": "Invalid question or settings."}, status_code=422)
+
+
+@app.get("/api/stars")
+async def repository_stars(request: Request):
+    """Share one anonymous GitHub lookup per worker, independent of the search index."""
+    state = request.app.state
+    async with state.stars_lock:
+        if perf_counter() >= state.stars_until:
+            count = None
+            try:
+                async with asyncio.timeout(3), httpx.AsyncClient() as client:
+                    response = await client.get(REPO_API)
+                    response.raise_for_status()
+                    data = response.json()
+                    value = data.get("stargazers_count") if isinstance(data, dict) else None
+                    if type(value) is int and value >= 0:
+                        count = value
+            except (httpx.HTTPError, TimeoutError, ValueError):
+                pass
+            state.stars = count
+            state.stars_until = perf_counter() + (600 if count is not None else 120)
+        return {"stars": state.stars}
 
 
 @app.get("/api/health")

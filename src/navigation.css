@@ -87,6 +87,14 @@
   font-weight: 550;
   color: var(--white);
 }
+.repo-stars {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding-left: 9px;
+  border-left: 1px solid var(--line);
+  font-variant-numeric: tabular-nums;
+}
 .tour-button:enabled:hover {
   border-color: var(--subtle);
   background: var(--raised);
@@ -130,11 +138,20 @@
   .header-end {
     gap: 16px;
   }
-  .topbar:not(.on-home) .repo-link :is(span, svg + span + svg) {
+  .topbar:not(.on-home) .repo-link > :is(.repo-name, svg:last-child) {
     display: none;
   }
   .topbar.on-home {
     padding-inline: 3vw;
+  }
+}
+@media (min-width: 981px) and (max-width: 1280px) {
+  .topbar:not(.on-home) .repo-link:has(.repo-stars) .repo-name {
+    display: none;
+  }
+  .topbar:not(.on-home) .repo-stars {
+    padding-left: 0;
+    border: 0;
   }
 }
 @media (max-width: 980px) {
@@ -227,13 +244,18 @@
     letter-spacing: 0.11em;
   }
 }
+@media (max-width: 410px) {
+  .repo-link:has(.repo-stars) .repo-name {
+    display: none;
+  }
+}
 @media (max-width: 370px) {
   .brand {
     font-size: 13px;
     gap: 5px;
   }
   .tour-button svg,
-  .repo-link > span,
+  .repo-link > .repo-name,
   .repo-link > svg:last-child {
     display: none;
   }
@@ -243,7 +265,7 @@
   .brand img {
     width: 30px;
   }
-  .repo-link {
+  .repo-link:not(:has(.repo-stars)) {
     width: 36px;
     justify-content: center;
   }

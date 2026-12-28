@@ -65,14 +65,15 @@ function nativeApi(): Plugin {
     const base = "http://127.0.0.1:" + port;
     server.middlewares.use("/api", async (req, res) => {
       if (
-        !["/ask", "/compare", "/health", "/study", "/radio"].includes(
+        !["/ask", "/compare", "/health", "/stars", "/study", "/radio"].includes(
           req.url ?? "",
         )
       ) {
         res.writeHead(404).end();
         return;
       }
-      if (req.method !== (req.url === "/health" ? "GET" : "POST")) {
+      const readOnly = req.url === "/health" || req.url === "/stars";
+      if (req.method !== (readOnly ? "GET" : "POST")) {
         res.writeHead(405).end();
         return;
       }

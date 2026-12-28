@@ -7,6 +7,7 @@ from threading import Event
 from types import SimpleNamespace
 from unittest.mock import patch
 
+import httpx
 import pytest
 from fastapi.testclient import TestClient
 
@@ -36,6 +37,29 @@ def hosted():
     finally:
         server.app.state.hosted = False
         server.app.state.examples = {}
+
+
+def test_stars_are_cached_without_loading_the_index(hosted):
+    request = httpx.Request("GET", server.REPO_API)
+    with (
+        patch.object(server, "load_index") as load,
+        patch.object(httpx.AsyncClient, "get") as get,
+        TestClient(hosted) as client,
+    ):
+        for result, expected in [
+            (httpx.Response(200, json={"stargazers_count": 50}, request=request), 50),
+            (httpx.Response(403, request=request), None),
+            (httpx.ReadTimeout("timeout"), None),
+            (httpx.Response(200, json={"stargazers_count": True}, request=request), None),
+            (httpx.Response(200, json={"stargazers_count": 51}, request=request), 51),
+        ]:
+            hosted.state.stars_until = 0
+            get.reset_mock()
+            get.side_effect = [result]
+            for _ in range(2):
+                assert client.get("/api/stars").json() == {"stars": expected}
+            get.assert_awaited_once_with(server.REPO_API)
+        load.assert_not_called()
 
 
 def test_cold_examples_and_live_results_share_the_engine_and_sources(hosted, monkeypatch):
