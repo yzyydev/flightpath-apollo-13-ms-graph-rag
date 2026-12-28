@@ -176,10 +176,12 @@ curl -fsS http://127.0.0.1:3000/api/study \
 
 By default the response includes the native context text, record IDs, original passage IDs and elapsed milliseconds. `answer` is null. The default tokenizer for the context budget is MiniLM WordPiece. The optional [local model](standard.md) service uses Qwen3’s tokenizer for this experiment. Tokenization can affect which records fit.
 
-`npm run start:model` builds the UI and starts a loopback-only service. It also enables three opt-in requests.
+`npm run start:model` enables `POST /api/draft` on loopback with LFM2.5-230M. Send a normal search request. The server repeats retrieval and refuses empty evidence. The [selector](../atlas/excerpts.py) lets the model choose a sentence or decline. It checks word overlap and requested attributes and can overrule the choice or keep neighboring sentences. It can miss relevant facts or select irrelevant ones. The response includes the original evidence. `newNumbers` flags number strings absent from the input, without checking meaning or units. `GET /api/health` identifies this optional service in `draftModel`.
+
+`npm run start:qwen` enables the three original Qwen3 experiments. Health reports this model in `languageModel`.
 
 - Set `"generate": true` in the study request to run Microsoft’s `LocalSearch` with the local Qwen3 completion adapter. The prompt includes the unreviewed **model-built** graph, reports and retrieved sources.
-- Send a normal search request to `POST /api/draft` to have Qwen3 summarize **only the cited results** from the Explorer’s reviewed index or Basic search. The server retrieves the results again, refuses empty answers, sends the reviewed statements or original excerpts and returns these inputs alongside the model draft. `newNumbers` flags number strings in the draft that do not appear in the evidence. It does not check meaning, units or accuracy.
+- Send a normal search request to `POST /api/draft` for a free-form summary of the same evidence.
 - Send a `question`, `mode` and `run` to `POST /api/model-method` to put Qwen3 inside the selected upstream engine. The run defaults to 2. This uses one of the two seven-passage Standard indexes. [The method experiment](model-methods.md) describes the prompts, score formats, settings and limitations. The result includes every model call as well as the final answer. DRIFT can take several minutes on CPU.
 
 ```sh

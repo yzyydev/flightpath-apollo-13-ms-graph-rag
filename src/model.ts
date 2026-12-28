@@ -231,6 +231,7 @@ export type Data = {
   activeSource: string;
   markSource: (ref: string) => void;
   languageModel: string | null;
+  draftModel: string | null;
   select: (focus: Focus) => void;
   ask: (question: string, mode?: Mode) => void;
   go: (view: View, term?: string) => void;

@@ -20,6 +20,7 @@ from urllib.request import urlopen
 from atlas.corpus import ROOT
 
 NAME = "Qwen3-0.6B-Q4_K_M"
+DRAFT_MODEL = "LFM2.5-230M"
 DIGEST = "ac2d97712095a558e31573f62f466a3f9d93990898b0ec79d7c974c1780d524a"
 WEIGHTS = ROOT / "artifacts" / f"{NAME}.gguf"
 # The Unsloth GGUF is split into five npm data archives. Verify all bytes, never
@@ -98,16 +99,49 @@ class Llama:
         finally:
             http.close()
 
-    def generate(self, messages, schema=None, max_tokens=512, *, reasoning_budget=None):
+    def generate(
+        self,
+        messages,
+        schema=None,
+        max_tokens=512,
+        *,
+        reasoning_budget=None,
+        temperature=0,
+        seed=13,
+        top_k=None,
+        top_p=None,
+        min_p=None,
+        repeat_penalty=None,
+        choices=None,
+    ):
         """Return the full response, including stop reason and llama.cpp timings."""
         args = {
             "model": self.model,
             "messages": messages,
-            "temperature": 0,
-            "seed": 13,
+            "temperature": temperature,
+            "seed": seed,
             "max_tokens": max_tokens,
             "chat_template_kwargs": {"enable_thinking": False},
         }
+        for key, value in (
+            ("top_k", top_k),
+            ("top_p", top_p),
+            ("min_p", min_p),
+            ("repeat_penalty", repeat_penalty),
+        ):
+            if value is not None:
+                args[key] = value
+        if choices is not None:
+            if (
+                schema is not None
+                or not choices
+                or any(
+                    not isinstance(label, str) or len(label) != 1 or not "A" <= label <= "Z"
+                    for label in choices
+                )
+            ):
+                raise ValueError("Expected single uppercase choice labels and no other schema.")
+            args["grammar"] = "root ::= " + " | ".join(json.dumps(label) for label in choices)
         if reasoning_budget is not None:
             args["chat_template_kwargs"]["enable_thinking"] = True
             args["reasoning_budget_tokens"] = reasoning_budget
@@ -129,6 +163,15 @@ class Llama:
 @contextmanager
 def serve(log: Path):
     with launch(log) as (server, _):
+        yield server
+
+
+@contextmanager
+def serve_drafts(log: Path):
+    """Only the opt-in source checkout includes the pinned GGUF downloader."""
+    from scripts.slm.download import download
+
+    with launch(log, download(DRAFT_MODEL), context=2048, threads=1) as (server, _):
         yield server
 
 

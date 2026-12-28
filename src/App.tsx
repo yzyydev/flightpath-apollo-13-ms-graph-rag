@@ -123,7 +123,10 @@ export default function App({
   const [error, setError] = useState("");
   const [reader, setReader] = useState("");
   const [activeSource, markSource] = useState("");
-  const [languageModel, setModel] = useState<string | null>(null);
+  const [models, setModels] = useState<{
+    languageModel: string | null;
+    draftModel: string | null;
+  } | null>(null);
   const [highlight, setHighlight] = useState("");
   const continueTour = useRef(false);
   function openSource(uid: string, term = "") {
@@ -162,9 +165,9 @@ export default function App({
   const pathNodes = paths ? through(pair[0], path) : [];
   useEffect(() => {
     if (!hosted)
-      fetchJSON<{ languageModel: string | null }>("/api/health")
-        .then((health) => setModel(health.languageModel))
-        .catch(() => setModel(null));
+      fetchJSON<typeof models>("/api/health")
+        .then(setModels)
+        .catch(() => setModels(null));
     return () => request.current?.abort();
   }, []);
   // Keep the answer, open passage and tour step intact on a network retry.
@@ -411,7 +414,8 @@ export default function App({
         openSource,
         activeSource,
         markSource,
-        languageModel,
+        languageModel: models?.languageModel ?? null,
+        draftModel: models?.draftModel ?? models?.languageModel ?? null,
         select,
         ask,
         go,

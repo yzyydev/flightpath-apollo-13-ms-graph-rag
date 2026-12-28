@@ -3,7 +3,7 @@
 import re
 from time import perf_counter
 
-from atlas import llama
+from atlas import excerpts, llama
 
 INSTRUCTION = """Answer the user's question about Apollo 13 in at most three short sentences.
 Use only the evidence below. Keep names, numbers and units exact. Do not invent quotations,
@@ -37,10 +37,29 @@ def draft_prompt(result):
     return messages, evidence
 
 
-def summarize(server, result):
+def summarize(server, result, *, extractive=False):
     messages, evidence = draft_prompt(result)
     started = perf_counter()
-    text, usage = server.chat(messages, max_tokens=DRAFT_TOKENS)
+    if extractive:
+        question = result["question"]
+        lines = excerpts.sentences(evidence)
+        reply = server.generate(**excerpts.selection_request(question, lines))
+        try:
+            choice = reply["choices"][0]
+            if choice["finish_reason"] != "stop":
+                raise ValueError("Incomplete selection.")
+            label = choice["message"]["content"].strip()
+            usage = reply["usage"]
+            if not all(
+                type(usage[key]) is int and usage[key] > 0
+                for key in ("prompt_tokens", "completion_tokens")
+            ):
+                raise ValueError("Invalid token usage.")
+        except (KeyError, IndexError, TypeError, AttributeError) as error:
+            raise ValueError("Invalid selection response.") from error
+        text = excerpts.assemble(question, evidence, lines, label)
+    else:
+        text, usage = server.chat(messages, max_tokens=DRAFT_TOKENS)
     if not text:
         raise ValueError("Empty draft.")
     return {

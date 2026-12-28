@@ -1,10 +1,49 @@
 # Can a small model explain the Apollo 13 repair?
 
-**28 December 2026 · Keep the reviewed evidence in Explorer.** Liquid AI’s 230M model was the fastest draft writer. Its answer to the tour question correctly connected the improvised filter to removing carbon dioxide. It also invented a splashdown date and failed to build a complete Standard index. A faster draft would add a new step to live search. Qwen currently runs only in the optional local lab and saved experiments.
+**28 December 2026** · [Local Draft](standard.md#ask-new-questions-without-rebuilding) now uses LFM2.5-230M to help select excerpts. Explorer keeps its reviewed answers and citations. Qwen3-0.6B remains available for the original draft and Standard experiments.
+
+## Tuning Draft
+
+**The best prompt alone fell short of 40.** On the same [40 Local questions](small-models-review.csv), the 16-word instruction “Answer the Apollo 13 question briefly using only the evidence. Say when a fact is missing.” lost one pass for Liquid and three for Qwen. Liquid sometimes reversed the 28 V flight and 65 V ground supplies. Qwen sometimes invented a tape serial number.
+
+| Passes out of 40 | Qwen3-0.6B | LFM2.5-230M |
+| --- | ---: | ---: |
+| Original, temperature 0 | 22 | 21 |
+| Brief, temperature 0 | 19 | 20 |
+| Original, publisher sampling | 24 / 21 / 19 | 20 / 21 / 18 |
+| 36-word instruction, temperature 0 | 23 | 20 |
+| Same instruction, temperature 0.1, repetition penalty 1.00 | 24 / 24 / 24 | 20 / 22 / 20 |
+| Same instruction, temperature 0.1, repetition penalty 1.05 | 25 / 25 / 24 | 19 / 18 / 21 |
+| Sentence selection and assembly, temperature 0 | 30 | **40** |
+| Same selection with passage order reversed | 27 | 38 |
+
+Liquid recommends [extraction](https://huggingface.co/LiquidAI/LFM2.5-230M) and [temperature 0.1, top-k 50 and repetition penalty 1.05](https://huggingface.co/LiquidAI/LFM2.5-230M-GGUF). [Qwen’s non-thinking guidance](https://huggingface.co/Qwen/Qwen3-0.6B#best-practices) suggests 0.7, top-p 0.8, top-k 20 and min-p 0. We tested both, then held top-k 50, top-p 0.95 and min-p 0.05 fixed for the penalty comparison. Both used the checkpoint’s [chat template](https://docs.liquid.ai/lfm/key-concepts/text-generation-and-prompting). Sampled trials ran on the development CPU for Qwen and in a Vercel Sandbox for Liquid, in seed order 13, 41, 97.
+
+**What earned 40.** The [11-word instruction](../atlas/excerpts.py) asks “Which sentence best answers the question? Reply with the letter only.” A grammar permits one label or X for none. Flightpath checks for missing attributes, ranks passages using word overlap and the selection, and keeps context for explanations. It can override a choice, join two timed steps or label a plan and its alternative. The [same rules without a model](draft-review.csv) scored **38/40**. Liquid changed six drafts and resolved the fuel-cell shutdown and quantity-gauge questions. All nine warranted declines came from the rules. Seven were stress cases that the app normally stops before inference.
+
+**Limits.** The Apollo panel is a tuned development set. An AI reviewer assessed the new drafts against the original criteria with model names visible. Reversing the passages cost Liquid two passes. In [separate synthetic checks](draft-probes.csv), Liquid passed 28/30 during tuning (h) and 23/30 on fresh cases (u). On the fresh set Qwen passed 20/30 and the rules alone passed 23/30. Liquid found 13 of 15 expected facts but returned an excerpt for five of 15 unanswered questions. A passage can mention the subject and still lack the requested fact.
+
+The [review](draft-review.csv) uses `q` for Qwen, `l` for Liquid, `pub` for publisher settings, `balanced` for the 36-word prompt, `low` and `pen` for the two penalties. G means pass, P partial, U unsupported. The last four columns record the selected letters before assembly. In the synthetic checks, `\n` marks a line break. A hit requires every `|`-separated phrase, ignoring case, or an explicit decline when Expected is blank.
+
+| One Vercel Sandbox CPU, 2 GiB · median / p95 | Qwen | Liquid |
+| --- | ---: | ---: |
+| Original | 2.85 / 4.34 s | 1.00 / 1.68 s |
+| Brief | 2.19 / 3.82 s | 0.84 / 1.52 s |
+| Selection and assembly | 1.57 / 2.00 s | 0.55 / 0.67 s |
+
+The [paired runner](../scripts/slm/tune.py) used llama.cpp b13723, Q4_K_M, one CPU thread, a 2,048-token context and no prompt cache. Free-form drafts allowed 240 output tokens. Selection allowed four and used two. All timings in this table cover one pass on the same Sandbox after readiness, excluding retrieval. Three further Liquid passes in shuffled order reproduced every draft. Including retrieval, the local app returned the same 33 drafts in 0.63 s median in an in-process test. No production traffic was involved.
+
+After the [source setup](#repeat-the-experiment), prepare the panel, download just these two checkpoints and use a fresh output directory. Review the JSONL against the actual evidence. The runner reports timing and answer digests, leaving judgment to the reader.
+
+```sh
+uv run --locked python -m scripts.slm.prepare
+uv run --locked python -m scripts.slm.download Qwen3-0.6B LFM2.5-230M
+uv run --locked python -m scripts.slm.tune --trials original brief publisher balanced balanced-low balanced-penalty select reverse
+```
 
 ## The same 40 questions
 
-The first comparison ran on one [Vercel Sandbox](https://vercel.com/docs/sandbox) CPU with 2 GiB of RAM in Washington, D.C. Each model saw the same passage text, question order and token budget. Times include unsuccessful attempts. Peak memory covers the model process across all 50 prompts, including seven extractions and three additional tour modes.
+The original free-form comparison ran on one [Vercel Sandbox](https://vercel.com/docs/sandbox) CPU with 2 GiB of RAM in Washington, D.C. Each model saw the same passage text, question order and token budget. Times include unsuccessful attempts. Peak memory covers the model process across all 50 prompts, including seven extractions and three additional tour modes.
 
 | Model · 8,192 tokens | Median | p95 | Pass | Partial | Unsupported | Rejected | Peak MiB |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -85,6 +124,6 @@ uv run --locked python -m scripts.slm.standard LFM2.5-1.2B-Instruct
 ```
 
 - [Pins](../scripts/slm/models.json) specify revisions, byte counts and SHA-256 for Q4_K_M weights. Download each additional model by name. Use a fresh `--out` directory per run. `--repeats N` applies to both the runner and results reader.
-- [Preparation](../scripts/slm/prepare.py) uses the same prompts as the local Draft and Standard paths. [The runner](../scripts/slm/run.py) starts an authenticated loopback server, one slot and one thread by default. It disables prompt reuse and thinking, sets seed 13 and temperature zero, then shuffles prompts identically across models. First-pass timings include the first request after readiness. Startup, checksum verification and downloads are excluded. p95 uses nearest rank. Each profile is one pass.
+- [Preparation](../scripts/slm/prepare.py) uses the original Qwen3 Draft and Standard prompts. [The runner](../scripts/slm/run.py) starts an authenticated loopback server, one slot and one thread by default. It disables prompt reuse and thinking, sets seed 13 and temperature zero, then shuffles prompts identically across models. First-pass timings include the first request after readiness. Startup, checksum verification and downloads are excluded. p95 uses nearest rank. Each profile is one pass.
 - For structured drafts add `--context 2048 --questions --json-answer`. For the MoE use `--threads 4` and include Qwen on the same host. For the companion probes use `LFM3-1.7B --threads 2 --context 2048 --zero-budget --only q01 q11 q15 q25 q34 q40` with and without `--drafter DSpark` or `--drafter DFlash2`. Download the matching companion first.
 - Raw local outputs are untrusted model text. Keep them private. Re-read answers against their actual evidence after any rerun. CPU settings can change individual outputs even at temperature zero.

@@ -12,7 +12,7 @@ type Draft = Pick<Answer, "blocks" | "question" | "engine" | "elapsed"> & {
   tokens: Tokens;
 };
 
-export function ModelProgress() {
+export function ModelProgress({ name = "Qwen3" }: { name?: string }) {
   const [seconds, set] = useState(0);
   useEffect(() => {
     const timer = setInterval(() => set((n) => n + 1), 1000);
@@ -21,7 +21,7 @@ export function ModelProgress() {
   return (
     <div className="model-progress">
       <LoaderCircle size={16} className="spin" />
-      <span role="status">Qwen3 is writing on this CPU…</span>
+      <span role="status">{name} is reading the evidence on this CPU…</span>
       <time>{seconds}s</time>
     </div>
   );
@@ -44,7 +44,7 @@ export function ModelUsage({
 }
 
 export function DraftButton({ answer }: { answer: Answer }) {
-  const { languageModel } = useMission();
+  const { draftModel } = useMission();
   const [open, show] = useState(false);
   const [draft, setDraft] = useState<Draft | null>(null);
   const [error, fail] = useState("");
@@ -66,7 +66,9 @@ export function DraftButton({ answer }: { answer: Answer }) {
       wait(false);
     }
   }
-  if (!languageModel || !answer.blocks.length) return null;
+  if (!draftModel || !answer.blocks.length) return null;
+  const liquid = draftModel.startsWith("LFM");
+  const name = liquid ? draftModel.replace(/-Q4_K_M$/, "") : "Qwen3";
   const blocks = draft?.blocks ?? answer.blocks;
   const method = draft?.engine ?? answer.engine;
   return (
@@ -74,10 +76,10 @@ export function DraftButton({ answer }: { answer: Answer }) {
       <button className="button secondary write-draft" onClick={generate}>
         <Cpu size={15} />
         {draft
-          ? "Read Qwen3 draft"
+          ? "Read " + name + " draft"
           : busy
             ? "View progress"
-            : "Draft with Qwen3"}
+            : "Draft with " + name}
       </button>
       {open && (
         <Modal
@@ -90,11 +92,11 @@ export function DraftButton({ answer }: { answer: Answer }) {
             <div className="draft-result">
               <div className="micro">
                 <Cpu size={15} />
-                {languageModel} · Unverified
+                {draft?.model ?? draftModel} · Unverified
               </div>
               {busy && (
                 <>
-                  <ModelProgress />
+                  <ModelProgress name={name} />
                   <small>You can close this panel while the model works.</small>
                 </>
               )}
@@ -128,9 +130,11 @@ export function DraftButton({ answer }: { answer: Answer }) {
             </div>
             <h4>What the model received</h4>
             <p>
-              Qwen3 gets your question and the {modes[method].title} search
-              excerpts below. Check names, numbers and cause and effect. The
-              sources support the input excerpts. The draft can still be wrong.
+              {liquid
+                ? "The model selects evidence. Flightpath checks for missing details and assembles excerpts. Check that they answer your question."
+                : "Qwen3 gets your question and the " +
+                  modes[method].title +
+                  " search excerpts below. Check names, numbers and cause and effect. The sources support the input excerpts. The draft can still be wrong."}
             </p>
             <ol className="draft-inputs">
               {blocks.map((b, i) => (

@@ -41,7 +41,7 @@ Open [localhost:3000](http://localhost:3000). Vite starts the Python API automat
 
 [Microsoft GraphRAG 3.3.0](https://github.com/microsoft/graphrag/tree/v3.3.0) clusters 65 curated entities and 144 sourced relationships using its [Bring Your Own Graph workflow](https://github.com/microsoft/graphrag/blob/v3.3.0/docs/index/byog.md). Its four search engines retrieve passages, related entities or community reports. Flightpath’s default adapter uses MiniLM and text matching to select reviewed statements and quotations. It can miss relevant evidence or decline a question.
 
-The lab keeps automatic extraction and [local Qwen experiments](docs/standard.md) separate from the reviewed graph. See [Qwen and Liquid AI on Vercel](docs/small-models.md) for speed, memory and answer quality. The [Microsoft Foundry comparison](docs/foundry.md) still needs a live run.
+The [optional local Draft](docs/standard.md#ask-new-questions-without-rebuilding) uses Liquid AI’s LFM2.5-230M to help select excerpts. The Index lab keeps its original Qwen3 experiments. See [Qwen and Liquid AI on Vercel](docs/small-models.md) for the prompt trials, timings and limitations. The [Microsoft Foundry comparison](docs/foundry.md) still needs a live run.
 
 [Implementation and API](docs/implementation.md) · [Evaluation](docs/evaluation.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
 

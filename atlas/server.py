@@ -64,13 +64,15 @@ async def lifespan(app):
     state.limit = asyncio.Semaphore(3)
     state.generation = asyncio.Lock()
     state.model = None
+    state.drafter = None
+    use_drafter = getattr(state, "use_drafter", False)
     state.foundry = None
     with ExitStack() as stack:
+        if sum((bool(state.foundry_dir), state.use_model, use_drafter)) > 1:
+            raise ValueError("Select one answer provider.")
         if state.foundry_dir:
             from atlas.foundry.client import Client, Settings
 
-            if state.use_model:
-                raise ValueError("Select one answer provider.")
             state.foundry = stack.enter_context(Client(Settings.from_env(), per_minute=120))
             state.examples = {}
             if getattr(state, "private", False):
@@ -80,9 +82,12 @@ async def lifespan(app):
                 state.examples = open_bundle(
                     state.foundry, state.foundry_dir, questions=load_examples().keys()
                 )
-        if state.use_model:
+        if state.use_model or use_drafter:
             folder = Path(stack.enter_context(TemporaryDirectory(prefix="flightpath-")))
-            state.model = stack.enter_context(llama.serve(folder / "llama.log"))
+            if use_drafter:
+                state.drafter = stack.enter_context(llama.serve_drafts(folder / "llama.log"))
+            else:
+                state.model = stack.enter_context(llama.serve(folder / "llama.log"))
 
         # Only the event loop starts jobs. Share in-flight work, including
         # across disconnects, but never pin a rejected task for the process lifetime.
@@ -105,6 +110,7 @@ async def lifespan(app):
         finally:
             await asyncio.gather(*jobs.values(), return_exceptions=True)
             state.model = None
+            state.drafter = None
             if state.foundry:
                 state.examples = {}
                 state.foundry = None
@@ -124,6 +130,7 @@ async def ready(state, *, lab=False):
 
 app = FastAPI(title="Flightpath", version="1.0", lifespan=lifespan, docs_url=None, redoc_url=None)
 app.state.use_model = False
+app.state.use_drafter = False
 app.state.foundry_dir = None
 app.state.examples = {}
 app.add_middleware(GZipMiddleware, minimum_size=1200)
@@ -149,6 +156,7 @@ async def health(request: Request):
         "completion": "gpt-6.1-luna" if state.foundry else "extractive",
         "embedding": archive.encoder.model_name,
         "languageModel": llama.NAME if state.model else None,
+        "draftModel": state.drafter.model if state.drafter else None,
         "studyRuns": list(state.studies),
         "savedQuestions": len(state.examples),
     }
@@ -165,17 +173,18 @@ def require_loopback(request: Request):
 
 
 @asynccontextmanager
-async def local_model(request):
+async def local_model(request, *, draft=False):
     """The optional CPU slot serves only the loopback app that started it."""
     state = request.app.state
-    if not state.model:
+    model = state.drafter if draft and state.drafter else state.model
+    if not model:
         raise HTTPException(404, "Local generation is disabled.")
     require_loopback(request)
     if state.generation.locked():
         raise HTTPException(429, "The local model is busy. Try again shortly.")
     async with state.generation:
         try:
-            yield state.model
+            yield model
         except (OSError, ValueError, RuntimeError) as error:
             raise HTTPException(503, "Local generation failed. Try a shorter question.") from error
 
@@ -268,12 +277,14 @@ async def study(body: Experiment, request: Request):
 
 @app.post("/api/draft")
 async def draft(body: Question, request: Request):
-    async with local_model(request) as model:
+    async with local_model(request, draft=True) as model:
         # Never accept client-provided facts, citations, system prompts or models.
         result = await dispatch.retrieve(request.app.state, body.question, body.mode)
         if not result["blocks"]:
             raise HTTPException(422, "No evidence was retrieved for this question.")
-        return await asyncio.to_thread(summarize, model, result)
+        return await asyncio.to_thread(
+            summarize, model, result, extractive=model is request.app.state.drafter
+        )
 
 
 @app.post("/api/model-method")
@@ -296,12 +307,14 @@ def main():
     parser.add_argument("--port", default=3000, type=int)
     parser.add_argument("--host", default="127.0.0.1")
     models = parser.add_mutually_exclusive_group()
+    models.add_argument("--draft", action="store_true", help="Enable local LFM2.5-230M drafts")
     models.add_argument("--model", action="store_true", help="Enable local Qwen3 generation")
     models.add_argument("--foundry", action="store_true", help="Test the Microsoft Foundry index")
     args = parser.parse_args()
-    if (args.model or args.foundry) and args.host not in LOOPBACK:
+    if (args.draft or args.model or args.foundry) and args.host not in LOOPBACK:
         parser.error("Model testing requires a loopback host, such as 127.0.0.1.")
     app.state.use_model = args.model
+    app.state.use_drafter = args.draft
     if args.foundry:
         from atlas.foundry.index import WORK
 

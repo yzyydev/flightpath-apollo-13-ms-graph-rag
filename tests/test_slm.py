@@ -1,6 +1,7 @@
 """Offline contracts for the optional CPU comparison. No weights or ports required."""
 
 import asyncio
+import csv
 import hashlib
 import io
 import json
@@ -8,13 +9,18 @@ from types import SimpleNamespace
 
 import pytest
 
-from atlas import llama, standard, synthesis
+from atlas import excerpts, llama, standard, synthesis
+from atlas.corpus import ROOT
 from atlas.foundry.index import TOUR
-from scripts.slm import download, prepare, results, run
+from scripts.slm import download, prepare, results, run, tune
 
 
-def test_frozen_panel_exposes_only_the_seven_deliberate_distractions():
-    panel = asyncio.run(prepare.prepare())
+@pytest.fixture(scope="module")
+def panel():
+    return asyncio.run(prepare.prepare())
+
+
+def test_frozen_panel_exposes_only_the_seven_deliberate_distractions(panel):
     assert len(panel) == 50
     assert {k for k, v in panel.items() if v.get("distraction")} == {
         "q25",
@@ -48,6 +54,31 @@ def test_frozen_panel_exposes_only_the_seven_deliberate_distractions():
     }
     assert lookups == results.lookup_checks().keys()
     assert run.order(panel, 0) == run.order(panel, 0) != run.order(panel, 1)
+
+
+def test_recorded_choices_reproduce_the_reviewed_drafts(panel):
+    """Detect stale grades after a change in retrieval or excerpt assembly."""
+    with (ROOT / "docs/draft-review.csv").open(encoding="utf-8", newline="") as stream:
+        rows = list(csv.DictReader(stream))
+    assert [r["ID"] for r in rows] == [f"q{i:02}" for i in range(1, 41)]
+    # Digests cover the actual drafts before qualitative review, never the grades.
+    digests = {
+        "q_select": "3f09b848c8b80b26eeb40fc610b8d59bdcf3a2292b2fb0955bcf22ac6db2f5bf",
+        "l_select": "ff3b0517835c9a08b79f9b79b0b3ad0f7911c2836e3d475f7d2a7d9b3279273d",
+        "q_reverse": "dd963309a36a7909e55ebc06c6bd06dac2dafcc1389f138ec62470df9b54070d",
+        "l_reverse": "aef0d204e985b8271d387219fadc55212e28f1a0cbcc2e9ab8adc8abafec7201",
+        "control": "7ed4e3f4420e6efa1b37c6edd13704724caac59d7453e95684508b3cf3eca26b",
+    }
+    for trial, digest in digests.items():
+        drafts = []
+        for row in rows:
+            question, evidence = tune.inputs(panel[row["ID"]]["request"])
+            if trial.endswith("reverse"):
+                evidence = "\n\n".join(reversed(evidence.split("\n\n")))
+            choice = None if trial == "control" else row[trial + "_choice"]
+            answer = excerpts.assemble(question, evidence, excerpts.sentences(evidence), choice)
+            drafts.append((row["ID"], "stop", answer))
+        assert hashlib.sha256(json.dumps(drafts).encode()).hexdigest() == digest, trial
 
 
 def test_draft_prompt_keeps_the_same_quote_evidence_and_limit():
