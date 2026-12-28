@@ -19,25 +19,6 @@ const squareCrop: TransformFactory = ({ square }, { useParam }) => {
   };
 };
 
-// The protected site keeps the walkthrough on the same origin, including
-// the fallback for visitors without JavaScript.
-const hostedWalkthrough: Plugin = {
-  name: "hosted-walkthrough",
-  apply: (_, env) => env.command === "build" && env.mode === "hosted",
-  transformIndexHtml(html, { bundle }) {
-    const film = Object.keys(bundle ?? {}).find((path) =>
-      path.endsWith(".mp4"),
-    );
-    if (!film) throw new Error("Missing Flightpath walkthrough");
-    return html
-      .replace(/https:\/\/github.com\/[^"]+\/docs\/walkthrough\.md/, "/" + film)
-      .replace(
-        "read the illustrated walkthrough",
-        "watch the two-minute walkthrough",
-      );
-  },
-};
-
 // The production server serves dist/ itself. Dev and preview use a private
 // loopback port and the same API with no separate terminal or CORS settings.
 function nativeApi(): Plugin {
@@ -166,7 +147,6 @@ export default defineConfig({
   plugins: [
     react(),
     imagetools({ extendTransforms: (defaults) => [squareCrop, ...defaults] }),
-    hostedWalkthrough,
     nativeApi(),
   ],
   server: {

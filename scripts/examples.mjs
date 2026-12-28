@@ -1,4 +1,4 @@
-// The browser and the private image use the same fixed set of example questions.
+// The browser and the hosted image use the same fixed set of example questions.
 import { events } from "../src/timeline/events.ts";
 import { methodQuestions, suggestions } from "../src/explorer/questions.ts";
 

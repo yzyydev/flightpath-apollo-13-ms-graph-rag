@@ -1,4 +1,4 @@
-"""Warm-up results for the private image, generated from its own reviewed index."""
+"""Warm-up results for the hosted image, generated from its own reviewed index."""
 
 import asyncio
 import json

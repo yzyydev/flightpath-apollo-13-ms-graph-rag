@@ -380,28 +380,20 @@ export function Guide({ intro }: { intro: () => void }) {
               </a>
               <a
                 className="button secondary"
-                href={
-                  github
-                    ? github + "/blob/main/docs/research.md"
-                    : "https://arxiv.org/abs/2404.16130"
-                }
+                href={github + "/blob/main/docs/research.md"}
                 target="_blank"
                 rel="noreferrer"
               >
                 <Boxes size={16} />
-                {github ? "Research notes" : "GraphRAG paper"}{" "}
-                <ArrowUpRight size={14} />
+                Research notes <ArrowUpRight size={14} />
               </a>
               <a
                 className="button secondary"
-                href={
-                  github ? github + "/blob/main/data/README.md" : "/#archive"
-                }
+                href={github + "/blob/main/data/README.md"}
                 target="_blank"
                 rel="noreferrer"
               >
-                {github ? "Source credits" : "Source archive"}{" "}
-                <ArrowUpRight size={14} />
+                Source credits <ArrowUpRight size={14} />
               </a>
               <a className="button secondary" href="/graph.json" download>
                 <ArrowDownToLine size={16} />

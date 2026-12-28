@@ -605,16 +605,14 @@ function ExperimentView({ lab }: { lab: Experiment }) {
               uses a separate, reviewed graph.
             </p>
             <div className="event-actions">
-              {github && (
-                <a
-                  className="text-button"
-                  target="_blank"
-                  rel="noreferrer"
-                  href={github + "/blob/main/atlas/lab.py"}
-                >
-                  View extraction code <ArrowUpRight size={14} />
-                </a>
-              )}
+              <a
+                className="text-button"
+                target="_blank"
+                rel="noreferrer"
+                href={github + "/blob/main/atlas/lab.py"}
+              >
+                View extraction code <ArrowUpRight size={14} />
+              </a>
               <a className="text-button" href="/phrases.json" download>
                 <ArrowDownToLine size={14} />
                 Download both indexes

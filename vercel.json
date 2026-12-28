@@ -5,7 +5,7 @@
     "flightpath": {
       "runtime": "container",
       "root": ".",
-      "entrypoint": "Dockerfile#private"
+      "entrypoint": "Dockerfile#hosted"
     }
   },
   "rewrites": [

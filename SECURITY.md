@@ -6,7 +6,7 @@ Use **Security → Report a vulnerability** on GitHub if available. Otherwise, a
 
 ## Before hosting
 
-- Keep Vite, preview and local model testing on loopback. For shared access use HTTPS, request limits and the [protected server](docs/implementation.md#password-protected-vercel-deployment). The shared password protects a deployment. Anyone with the repository can read the bundled data, videos and saved model outputs.
+- Keep Vite, preview and local model testing on loopback. The [hosted site](docs/implementation.md#public-vercel-deployment) is public. Use HTTPS and per-client request limits. Protect private deployments at the proxy or hosting layer.
 - Keep secrets outside the checkout. Supply them to the server at runtime. Any `VITE_` value can reach the browser. If a credential is exposed, revoke or rotate it immediately.
 - Use trusted archives, indexes and model files. The app searches a fixed collection. Treat generated answers as unverified. Enabling [Microsoft Foundry](docs/foundry.md) sends questions and selected evidence to the configured resource.
 - Review [storage and privacy](docs/implementation.md#operations-and-privacy) before using a shared device or deploying a fork.

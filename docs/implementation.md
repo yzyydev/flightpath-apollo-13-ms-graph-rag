@@ -138,10 +138,10 @@ The browser holds successful responses for the current question in memory. A com
 
 On the hosted service, `Server-Timing` separates the index wait from the single-method search time. The server allows 15 seconds for index startup and six seconds for an individual search. If the connection or response body stalls, the browser stops waiting at 22 seconds. The guided tour also offers **Continue** after 2.5 seconds, so the visitor can open the report right away.
 
-To time the actual controls, start Flightpath and run `node scripts/measure-search.mjs` in a second terminal. The script uses a new Chromium profile at 1440 × 900. For a private instance, supply its HTTPS origin and the password file from outside the repository.
+To time the actual controls, start Flightpath and run `node scripts/measure-search.mjs` in a second terminal. The script uses a new Chromium profile at 1440 × 900. For a hosted instance, supply its HTTPS origin.
 
 ```sh
-node scripts/measure-search.mjs https://your-project.vercel.app < /path/to/private-password
+node scripts/measure-search.mjs https://flightpath-graphrag.vercel.app
 ```
 
 Each JSON line records a step, elapsed milliseconds and the number of API requests. The timer starts before the click or Enter key and stops when the next control is visible or all four previews have arrived. `networkMs` covers the request through the end of the response. `server` shows any timing data the host supplied. The script checks the guided example, another suggested question and a custom question. It fails on unexpected requests, including a second search for an answer already in memory. Compare an idle first visit with an immediate repeat on the same connection.
@@ -227,9 +227,9 @@ ffmpeg -ss 14 -i docs/flightpath.mp4 -t 49 -map 0:v:0 -vf crop=1600:900:0:0 \
 
 - The React app needs the Python API for search. Static file hosting alone supports only the prebuilt data views. The Vite plugin forwards requests to a loopback process. The production FastAPI service serves same-origin assets and limits simultaneous query execution to three.
 - During the Vite build, `vite-imagetools` produces 640 and 960 pixel versions of the 1,536 pixel spacecraft illustration. A small inline preview stays visible until the chosen image arrives. The [portrait crops](../src/portraits.ts) come from the original [NASA photographs and insignia](../src/photos). The Explorer requests the patch alongside the graph. The three crew images load as their nodes appear. Icons remain usable when downloads fail.
-- The local production build marks fingerprinted `assets/` URLs immutable for a year. Stable URLs such as the HTML and mission JSON revalidate on each visit. The private deployment below overrides these policies with `private, no-store`. Preserve byte-range requests for the movie at any reverse proxy.
+- The production build marks fingerprinted `assets/` URLs immutable for a year. Stable URLs such as the HTML and mission JSON revalidate on each visit. API responses use `no-store` on the hosted site. Preserve byte-range requests for the movie at any reverse proxy.
 - In the default setup, searches stay on the demo server. Enabling [Microsoft Foundry](foundry.md) sends Explorer questions, generated follow-ups and relevant evidence to the configured resource. Local storage holds up to 20 successful searches and a separate `flightpath-introduction-v1` preference after someone completes or skips the introduction. Clear searches from **Question history**. The server may retain a bounded in-memory embedding cache until restart. Exported JSON contains the question. Treat it accordingly.
-- Compose binds to `127.0.0.1` on port 3000 by default. Change the host port with `FLIGHTPATH_PORT`. For public access, use an HTTPS reverse proxy with per-client limits. One **Compare methods** request can start up to four searches. For a private client review, add sign-in at the proxy or use the protected server below. The app has no user accounts. Keep the optional Qwen3 server on loopback.
+- Compose binds to `127.0.0.1` on port 3000 by default. Change the host port with `FLIGHTPATH_PORT`. For public access, use an HTTPS reverse proxy with per-client limits. One **Compare methods** request can start up to four searches. For a private client review, add sign-in at the proxy. The app has no user accounts. Keep the optional Qwen3 server on loopback.
 - Check `/api/health` after deployment. From a fresh browser, verify the path from **Start exploring** to a numbered source. Confirm that a shared device can clear its question history and that the video can seek without a full reload.
 - If a network uses a private certificate authority, supply the trusted CA bundle only during the Docker build. For example, on a machine whose system bundle already includes that CA, run the following. BuildKit keeps the secret out of the image layers.
 
@@ -238,21 +238,18 @@ docker build --secret id=ca-bundle,src=/etc/ssl/certs/ca-certificates.crt --tag 
 docker compose up --no-build
 ```
 
-## Password-protected Vercel deployment
+## Public Vercel deployment
 
-The [Foundry release procedure](foundry.md#private-release) applies before switching search providers. It requires a completed, reviewed comparison and keeps credentials outside the build.
+[Flightpath](https://flightpath-graphrag.vercel.app/) opens without a password. The [Vercel configuration](../vercel.json) routes the entire origin to the `hosted` Docker stage. The [server](../atlas/hosted.py) rejects cross-origin POST requests, applies browser security headers and keeps API responses out of shared caches. Vercel Authentication for generated preview URLs is independent of the public domain.
 
-The [Vercel configuration](../vercel.json) routes the entire origin to the `private` Docker stage. [The hosted entrypoint](../atlas/hosted.py) checks the session before serving the app, videos, files or API. Keep the project’s Vercel Authentication settings in place for generated deployment URLs. The production domain uses the demo password. Use the private stage behind HTTPS only.
-
-1. Use the repository root as the project root and let `vercel.json` configure the container. Set `PORT` to `3000` in the project settings.
-2. Generate a random shared password in a password manager. Use 24 or more random URL-safe characters. Set `FLIGHTPATH_PASSWORD` as a production **Secret**. Give preview builds a separate secret. Keep both out of Git, Docker build arguments, URLs and any `VITE_` variable. Missing settings, passwords under 20 or over 128 characters and surrounding whitespace keep the site locked.
-3. Run `npm run verify` and build the private image with `docker build --target private -t flightpath-graphrag:private .`. Deploy the tested revision. Sign-in or loading the graph starts the Explorer index in the background. The hosted image [runs GraphRAG](../atlas/examples.py) against the [example prompts](../scripts/examples.mjs) during the build. While an instance starts, an exact match can use its saved answer, labeled **Saved GraphRAG run** in the trace. All other prompts use live search. The worker reads those results from an image layer in `artifacts/warm`, outside the web root and independent of the host’s home directory. The file never contains visitor questions. The two Standard indexes load separately when a study or a full health check needs them. Live text generation stays on the loopback installation.
-4. Open the production domain in a clean browser. Test an incorrect password, sign in, follow **Start exploring** to a numbered source, then sign out. At narrow widths, **Sign out** is in the menu. Run the check below with Node.js 24 and the password supplied on standard input from a private file outside the repository. Substitute your own HTTPS origin without a trailing slash.
+1. Use the repository root as the project root and set `PORT` to `3000`. Leave `FLIGHTPATH_SEARCH_BACKEND` unset for MiniLM and extractive answers. Follow the [Foundry review procedure](foundry.md#private-release) before switching providers.
+2. Run `npm run verify` and build with `docker build --target hosted -t flightpath-graphrag:hosted .`. Deploy the tested revision explicitly. Automatic deployments from `main` are disabled.
+3. Open the production domain in a fresh browser. Follow **Start exploring** to a numbered source. Run the following check with Node.js 24.
 
 ```sh
-node scripts/check-hosted.mjs https://your-project.vercel.app < /path/to/private-password
+node scripts/check-hosted.mjs https://flightpath-graphrag.vercel.app
 ```
 
-The check verifies anonymous denials, cookie flags, protected media seeking, all four GraphRAG searches, radio, both indexes, input handling and sign-out. It checks that 29 saved questions are available, that even signed-in visitors cannot download the private results file, and that the guided request did not spend a second or more waiting for the index. It sends fixed Apollo 13 questions and does not print credentials.
+The check covers anonymous access, repository links, video seeking, all four GraphRAG methods, radio, both indexes and input validation. It also checks that the saved results file stays outside the web root.
 
-Sessions expire after 12 hours. The cookie is host-only, Secure, HttpOnly and SameSite=Lax. Sign-out deletes the browser’s session cookie and asks it to clear local site data. To revoke access for everyone on the production URL, replace the secret and redeploy. Existing immutable deployments retain the settings from their build, so keep old URLs covered by Vercel Authentication. This is shared access for a private review. It does not provide per-client accounts or revocation.
+The hosted image [runs GraphRAG](../atlas/examples.py) against [29 prompts](../scripts/examples.mjs) during the build. Opening the overview or loading the graph starts the Explorer index in the background. Until it is ready, an exact match can use its saved answer, labeled **Saved GraphRAG run** in the trace. All other prompts use live search. The two Standard indexes load separately when a study or a full health check needs them. Local language models stay disabled on the hosted site.

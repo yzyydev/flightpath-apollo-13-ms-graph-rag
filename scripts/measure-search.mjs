@@ -1,13 +1,12 @@
-// Real browser timings from a user action to its visible result. Keep the
-// password off the command line and never save cookies, traces or screenshots.
+// Real browser timings from a user action to its visible result.
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync } from "node:fs";
 import { chromium } from "@playwright/test";
 
 const paced = process.argv.includes("--paced");
 // Use fixed dwell times for a second, repeatable visit pattern. These pauses
 // and keystrokes are outside each action's measured interval.
-async function measure(browser, origin, password) {
+async function measure(browser, origin) {
   let entered;
   const page = await browser.newPage({
     baseURL: origin,
@@ -112,10 +111,6 @@ async function measure(browser, origin, password) {
   await page.goto("/");
   entered = performance.now();
   assert.equal(new URL(page.url()).origin, origin);
-  if (password) {
-    await page.getByLabel("Password").fill(password);
-    await click("Enter demo");
-  }
   await wait("Start exploring");
   for (const name of ["Start exploring", "Next", "Next", "Open Explorer"]) {
     if (paced)
@@ -146,15 +141,6 @@ async function measure(browser, origin, password) {
     });
     await compare(name);
   }
-  if (password) {
-    await click("Sign out");
-    await wait("Enter demo");
-    assert(
-      !(await page.context().cookies()).some(
-        (c) => c.name === "__Host-flightpath",
-      ),
-    );
-  }
   assert.deepEqual(errors, []);
 }
 
@@ -165,30 +151,18 @@ const site = new URL(origin);
 const local =
   site.protocol === "http:" &&
   ["127.0.0.1", "localhost", "[::1]"].includes(site.hostname);
-if (
-  site.origin !== origin ||
-  (!local && (site.protocol !== "https:" || process.stdin.isTTY))
-) {
-  throw Error(
-    "Use a local origin or an HTTPS origin with the password on stdin.",
-  );
+if (site.origin !== origin || (!local && site.protocol !== "https:")) {
+  throw Error("Use a local origin or an HTTPS origin.");
 }
-const password = local ? "" : readFileSync(0, "utf8").trim();
-assert(local || password.length >= 20, "Missing demo password");
 const browser = await chromium.launch({
   executablePath:
     process.env.CHROMIUM_PATH ??
     (existsSync("/usr/bin/chromium") ? "/usr/bin/chromium" : undefined),
 });
 try {
-  await measure(browser, origin, password);
+  await measure(browser, origin);
 } catch (error) {
-  console.error(
-    error.name,
-    String(error.message)
-      .replaceAll(password || "__NO_PASSWORD__", "[hidden]")
-      .slice(0, 350),
-  );
+  console.error(error.name, String(error.message).slice(0, 350));
   process.exitCode = 1;
 } finally {
   await browser.close();

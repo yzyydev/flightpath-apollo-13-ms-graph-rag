@@ -1,55 +1,27 @@
-import fs from "node:fs";
 import assert from "node:assert/strict";
-// Run against an explicit HTTPS origin. Read the password from stdin, never
-// from arguments, URL parameters, or a browser trace. Do not follow redirects.
+
 const url = process.argv[2];
-if (
-  !url ||
-  !url.startsWith("https://") ||
-  new URL(url).origin !== url ||
-  process.stdin.isTTY
-) {
-  throw new Error(
-    "Usage: node scripts/check-hosted.mjs https://your-host < password-file",
-  );
+if (!url || !url.startsWith("https://") || new URL(url).origin !== url) {
+  throw new Error("Usage: node scripts/check-hosted.mjs https://your-host");
 }
-const pass = fs.readFileSync(0, "utf8").trim();
-assert(pass.length >= 20, "Missing demo password");
-let cookie;
-const send = async (path, status, opts = {}, auth = false) => {
+const get = async (path, status = 200, opts = {}) => {
   const res = await fetch(url + path, {
     redirect: "manual",
     signal: AbortSignal.timeout(160000),
     ...opts,
-    headers: { ...(auth ? { cookie } : {}), ...opts.headers },
   });
-  if (res.status !== status) {
-    console.log(
-      path,
-      "unexpected",
-      res.status,
-      res.headers.get("x-vercel-error"),
-      res.headers.get("x-vercel-id"),
-    );
-    throw Error("status mismatch");
+  assert.equal(res.status, status, path);
+  assert(!res.headers.get("set-cookie")?.includes("__Host-flightpath"));
+  if (path.startsWith("/api/")) {
+    assert.match(res.headers.get("cache-control") || "", /no-store/);
   }
-  const cache = res.headers.get("cache-control") || "";
-  assert(cache.includes("no-store"), "no-store missing on " + path);
   return res;
 };
-const get = async (path, status = 200, opts = {}) =>
-  send(path, status, opts, true);
 const post = async (path, json, status = 200) =>
   get(path, status, {
     method: "POST",
     headers: { "content-type": "application/json", origin: url },
     body: JSON.stringify(json),
-  });
-const login = (p) =>
-  send("/session", p === pass ? 303 : 401, {
-    method: "POST",
-    body: new URLSearchParams({ password: p }),
-    headers: { origin: url },
   });
 const internalPaths = [
   "/artifacts/warm/examples.json",
@@ -58,76 +30,23 @@ const internalPaths = [
   "/data/foundry/examples.json",
   "/data/foundry/vectors.npz",
 ];
-const paths = [
-  "/index.html",
-  "/graph.json",
-  ...internalPaths,
-  "/archive.json",
-  "/phrases.json",
-  "/model-methods.json",
-  "/standard-indexes.zip",
-  "/api/health",
-  "/openapi.json",
-  "/telemetry.json",
-  "/third-party.txt",
-];
-const landing = await (await send("/", 200)).text();
-assert(
-  landing.includes("Enter demo") &&
-    landing.includes("Flightpath") &&
-    landing.includes('action="/session"'),
+const response = await get("/");
+assert.match(
+  response.headers.get("content-security-policy") || "",
+  /frame-ancestors 'none'/,
 );
-for (const path of paths) await (await send(path, 401)).text();
-for (const path of [
-  "ask",
-  "compare",
-  "radio",
-  "study",
-  "model-method",
-  "draft",
-])
-  await (
-    await send("/api/" + path, 401, {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: "{}",
-    })
-  ).text();
-assert(
-  !(await login("incorrect")).headers
-    .get("set-cookie")
-    ?.includes("__Host-flightpath"),
-);
-console.log("anonymous gate", paths.length + 6, "paths and wrong password OK");
-const signed = await login(pass);
-assert.equal(signed.headers.get("location"), "/");
-const field = signed.headers
-  .getSetCookie()
-  .find((c) => c.startsWith("__Host-flightpath="));
-assert(
-  !!field &&
-    ["secure", "httponly", "samesite=lax", "path=/", "max-age=43200"].every(
-      (c) => field.toLowerCase().includes(c),
-    ),
-);
-cookie = field.split(";")[0];
-const home = await (await get("/")).text();
-assert(!home.includes(pass) && !home.includes("github.com/yzyydev/"));
+const home = await response.text();
+const repo = "https://github.com/yzyydev/flightpath-apollo-13-ms-graph-rag";
+assert(home.includes(repo + "/blob/main/docs/walkthrough.md"));
+assert(!home.includes('type="password"'));
 const mainjs = home.match(/src="(\/assets\/[^"]+\.js)"/)[1];
-await send(mainjs, 401);
 const js = await (await get(mainjs)).text();
-assert(
-  !js.includes(pass) &&
-    !js.includes("github.com/yzyydev/") &&
-    js.includes("Sign out"),
-);
+assert(js.includes(repo) && !js.includes("Sign out"));
 const movie = js.match(/\/assets\/flightpath-[a-zA-Z0-9_-]+\.mp4/)[0];
-assert(home.includes(movie));
 const range = { headers: { Range: "bytes=200-399" } };
-await send(movie, 401, range);
 const clip = await get(movie, 206, range);
 assert.equal((await clip.arrayBuffer()).byteLength, 200);
-console.log("protected JS and video range OK");
+console.log("Public JS and video range OK");
 const q = "How did duct tape save lives?";
 let start = Date.now();
 const guided = await post("/api/ask", { question: q, mode: "local" });
@@ -234,15 +153,4 @@ await post("/api/model-method", { question: q }, 404);
 await post("/api/ask", { question: "" }, 422);
 assert.equal((await (await get("/archive.json")).json()).length, 2545);
 assert.equal((await graph.json()).nodes.length, 65);
-for (const path of [
-  ...paths.filter((p) => p !== "/openapi.json"),
-  mainjs,
-  movie,
-])
-  await (await send(path, 401)).text();
-const logout = await get("/sign-out", 303, {
-  method: "POST",
-  headers: { origin: url },
-});
-assert(logout.headers.get("set-cookie").includes("Max-Age=0"));
-console.log("Both studies, radio, API validation, no shared cache, logout OK");
+console.log("Public access, both studies, radio and API validation OK");

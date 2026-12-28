@@ -27,20 +27,20 @@ def rows(response):
 
 
 @pytest.fixture
-def private():
-    # Exercise exactly the hosted startup policy, without placing the shared
-    # ASGI authentication middleware on the process-global app in other tests.
-    server.app.state.private = True
+def hosted():
+    # Exercise exactly the hosted startup policy, without placing the hosted
+    # ASGI middleware on the process-global app in other tests.
+    server.app.state.hosted = True
     try:
         yield server.app
     finally:
-        server.app.state.private = False
+        server.app.state.hosted = False
         server.app.state.examples = {}
 
 
-def test_cold_examples_and_live_results_share_the_engine_and_sources(private, monkeypatch):
+def test_cold_examples_and_live_results_share_the_engine_and_sources(hosted, monkeypatch):
     example = asyncio.run(build([QUESTION]))
-    private.state.examples = example
+    hosted.state.examples = example
     unlock = Event()
     starts = []
     real = server.load_index
@@ -54,7 +54,7 @@ def test_cold_examples_and_live_results_share_the_engine_and_sources(private, mo
     payload = {"question": QUESTION, "modes": ["drift", "basic", "global"]}
     with (
         patch.object(server, "load_lab", side_effect=AssertionError) as lab,
-        TestClient(private) as client,
+        TestClient(hosted) as client,
     ):
         try:
             first = client.post("/api/ask", json={"question": QUESTION})
@@ -85,10 +85,10 @@ def test_cold_examples_and_live_results_share_the_engine_and_sources(private, mo
         lab.assert_not_called()
 
 
-def test_bad_requests_do_not_load_the_private_index(private):
+def test_bad_requests_do_not_load_the_hosted_index(hosted):
     with (
         patch.object(server, "load_index", side_effect=AssertionError) as load,
-        TestClient(private) as client,
+        TestClient(hosted) as client,
     ):
         for modes in [None, [], ["local"] * 2, ["fake"], "basic", [1], ["basic"] * 5]:
             assert (
@@ -108,7 +108,7 @@ def test_bad_requests_do_not_load_the_private_index(private):
         load.assert_not_called()
 
 
-def test_rejected_startup_is_retried_and_method_failure_is_isolated(private, monkeypatch):
+def test_rejected_startup_is_retried_and_method_failure_is_isolated(hosted, monkeypatch):
     calls = []
 
     def loader(state):
@@ -126,7 +126,7 @@ def test_rejected_startup_is_retried_and_method_failure_is_isolated(private, mon
     monkeypatch.setattr(server, "load_index", loader)
     monkeypatch.setattr(dispatch, "retrieve", retrieve)
     monkeypatch.setattr(dispatch, "SEARCH_SECONDS", 0.03)
-    with TestClient(private) as client:
+    with TestClient(hosted) as client:
         assert client.post("/api/ask", json={"question": QUESTION}).status_code == 503
         data = {"question": QUESTION, "modes": ["global", "drift", "local", "basic"]}
         result = rows(client.post("/api/compare", json=data))

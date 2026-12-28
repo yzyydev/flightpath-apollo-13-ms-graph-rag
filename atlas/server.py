@@ -75,7 +75,7 @@ async def lifespan(app):
 
             state.foundry = stack.enter_context(Client(Settings.from_env(), per_minute=120))
             state.examples = {}
-            if getattr(state, "private", False):
+            if getattr(state, "hosted", False):
                 from atlas.foundry.index import open_bundle
                 from atlas.hosted import load_examples
 
@@ -103,7 +103,7 @@ async def lifespan(app):
         state.warm = lambda: start(load_index)
         state.lab = lambda: start(load_lab, stack)
         try:
-            if not getattr(state, "private", False):
+            if not getattr(state, "hosted", False):
                 await state.warm()
                 await state.lab()
             yield
@@ -192,7 +192,7 @@ async def local_model(request, *, draft=False):
 async def prepare(request: Request, question):
     """Return exact built-in examples only while this worker is starting."""
     state = request.app.state
-    if state.foundry and not getattr(state, "private", False):
+    if state.foundry and not getattr(state, "hosted", False):
         require_loopback(request)
     started = perf_counter()
     if not state.warm().done() and question in state.examples:
