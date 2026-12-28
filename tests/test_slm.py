@@ -13,11 +13,53 @@ from atlas import excerpts, llama, standard, synthesis
 from atlas.corpus import ROOT
 from atlas.foundry.index import TOUR
 from scripts.slm import download, prepare, results, run, tune
+from scripts.slm import selection as bench
+from scripts.slm import selection_review as review
 
 
 @pytest.fixture(scope="module")
 def panel():
     return asyncio.run(prepare.prepare())
+
+
+def test_five_set_review_matches_the_frozen_inputs_and_saved_drafts(panel, tmp_path):
+    source = tmp_path / "panel.json"
+    source.write_text(json.dumps(panel))
+    corpus, labels = bench.cases(source)
+    packed = bench.pack(corpus)
+    fingerprint = (review.REPORT / "inputs.sha256").read_text().strip()
+    assert hashlib.sha256(packed.encode()).hexdigest() == fingerprint
+    inputs = tmp_path / "questions.jsonl"
+    inputs.write_text(packed, encoding="utf-8")
+    assert bench.unpack(inputs) == corpus
+    assert len(corpus) == 200 and list(corpus) == list(labels)
+    raw, drafts = review.collect(corpus, range(1, 6), review.REPORT)
+    grades = review.read_grades(review.REPORT / "review.csv", drafts)
+    assert len(raw) == 2000 and len(drafts) == 709 and drafts.keys() == grades.keys()
+    assert [sum(grades[r[m]] == "G" for r in raw if m in r) for m in review.METHODS] == [
+        623,
+        262,
+        578,
+        586,
+    ]
+    assert [
+        sum(r["letters"] in labels[r["id"]] for r in raw if r["method"] == m)
+        for m in ("single", "multi")
+    ] == [255, 262]
+    assert all(len(r["choice"]) == 1 for r in raw)
+    review.export_pairs(tmp_path / "pairs.csv", corpus, raw, drafts, labels, grades)
+    with (tmp_path / "pairs.csv").open(encoding="utf-8-sig", newline="") as stream:
+        pairs = list(csv.DictReader(stream))
+    assert len({(r["id"], r["run"]) for r in pairs}) == len(pairs) == 1000
+    for pair in pairs:
+        assert pair["question"] == corpus[pair["id"]].question
+        assert pair["accepted_sets"].split(" | ") == labels[pair["id"]]
+        for method in review.METHODS:
+            code = review.ticket(pair["id"], pair[method + "_draft"])
+            assert grades[code] == pair[method + "_grade"]
+    probe = list(review.read_rows(corpus, 1, review.REPORT, probe=True))
+    assert len(probe) == 200 and all(len(r["choice"]) == 1 for _, r in probe)
+    assert sum(r["choice"] in labels[c.key] for c, r in probe) == 47
 
 
 def test_frozen_panel_exposes_only_the_seven_deliberate_distractions(panel):

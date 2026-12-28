@@ -4,6 +4,8 @@
 
 ## Tuning Draft
 
+**[Follow-up on 200 questions](selection/README.md)** · The current draft scored 623/1,000 across five runs. A prompt allowing up to three sentences returned one letter or X every time. The 40/40 below refers to the original Apollo set in its original passage order.
+
 **The best prompt alone fell short of 40.** On the same [40 Local questions](small-models-review.csv), the 16-word instruction “Answer the Apollo 13 question briefly using only the evidence. Say when a fact is missing.” lost one pass for Liquid and three for Qwen. Liquid sometimes reversed the 28 V flight and 65 V ground supplies. Qwen sometimes invented a tape serial number.
 
 | Passes out of 40 | Qwen3-0.6B | LFM2.5-230M |

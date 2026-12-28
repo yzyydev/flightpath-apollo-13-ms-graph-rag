@@ -34,6 +34,8 @@ These are two automatic extractions. Grouping changes both what the parser recog
 
 ## Local language model
 
+The [five-set benchmark](../docs/selection/README.md) uses [evaluation fixtures](selection) separate from the index. The two new Apollo sets quote `relationships.psv`. The two everyday sets are fictional scenarios. Their facts never enter Explorer.
+
 The [optional Explorer draft](../docs/small-models.md#tuning-draft) uses Liquid AI’s [LFM2.5-230M Q4_K_M](https://huggingface.co/LiquidAI/LFM2.5-230M-GGUF/tree/03502067c64ce32ac4fe87b0cec0310a1a13d3e9). Review the [LFM Open License](https://huggingface.co/LiquidAI/LFM2.5-230M-GGUF/blob/03502067c64ce32ac4fe87b0cec0310a1a13d3e9/LICENSE) before use. The [downloader](../scripts/slm/download.py) checks the revision, size and SHA-256 against the [pinned metadata](../scripts/slm/models.json). To supply the verified file locally, place it at `artifacts/LFM2.5-230M-Q4_K_M.gguf`.
 
 The [optional Standard experiment](../docs/standard.md) uses [Qwen3-0.6B by Qwen](https://huggingface.co/Qwen/Qwen3-0.6B), quantized as [Q4_K_M by Unsloth](https://huggingface.co/unsloth/Qwen3-0.6B-GGUF/blob/50968a4468ef4233ed78cd7c3de230dd1d61a56b/Qwen3-0.6B-Q4_K_M.gguf). Its Apache 2.0 license and notice are saved alongside the file when downloaded. The [loader](../atlas/llama.py) reads five pinned [TriPilot data fragments](https://www.npmjs.com/package/tripilot-model-qwen/v/0.1.0-alpha.1) from npm. It verifies the SHA-256 of each fragment and the reassembled file before use. It never runs code from those packages.
