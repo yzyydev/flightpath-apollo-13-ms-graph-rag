@@ -451,7 +451,15 @@ hr {
   left: -1px;
   right: -1px;
 }
-.mode-list button {
+.mode-heading {
+  flex-wrap: wrap;
+  padding-inline: 9px 3px;
+  gap: 0 6px;
+}
+.mode-heading .micro {
+  padding: 0;
+}
+.mode-list > button {
   padding: 11px 10px;
   width: 100%;
   border-radius: 5px;
@@ -459,14 +467,14 @@ hr {
   justify-content: start;
   gap: 11px;
 }
-.mode-list button svg {
+.mode-list > button svg {
   color: var(--muted);
   margin-top: 1px;
 }
-.mode-list button svg:last-child {
+.mode-list > button svg:last-child {
   margin-left: auto;
 }
-.mode-list button[aria-pressed="true"] svg {
+.mode-list > button[aria-pressed="true"] svg {
   color: var(--action);
 }
 .mode-list strong {

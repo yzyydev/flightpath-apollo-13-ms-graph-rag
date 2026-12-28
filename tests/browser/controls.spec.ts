@@ -1,7 +1,8 @@
 import { button } from "./helpers";
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
-import { tourQuestion } from "../../src/explorer/questions";
+import { modeKeys, modes } from "../../src/model";
+import { methodQuestions, tourQuestion } from "../../src/explorer/questions";
 
 const click = (page: Page, name: string) => button(page, name).click();
 const escape = (page: Page) => page.keyboard.press("Escape");
@@ -79,6 +80,84 @@ test("overview and intro references work and a failed graph can return to the ov
   await click(page, "Back to overview");
   await expect(page).toHaveURL(/\/$/);
   await expect(page.locator(".launch-copy")).toBeVisible();
+});
+
+test("previewing search methods keeps the draft and only runs a search on request", async ({
+  page,
+}) => {
+  const requests: string[] = [];
+  page.on("request", (request) => {
+    if (request.url().endsWith("/api/ask"))
+      requests.push(request.postDataJSON().mode);
+  });
+  await page.goto("/#explorer");
+  const field = page.getByLabel("Ask about Apollo 13");
+  await field.fill(methodQuestions.local);
+  const picker = button(page, "Local search, choose search method");
+  await picker.press("Enter");
+  await page.keyboard.press("Tab");
+  await expect(button(page, "Search guide")).toBeFocused();
+  await page.keyboard.press("Enter");
+  const guide = page.getByRole("dialog", { name: "Search guide" });
+  const preview = (name: string) =>
+    guide.getByRole("button", { name, exact: true });
+  await expect(preview("Local")).toHaveAttribute("aria-pressed", "true");
+  for (const mode of modeKeys) {
+    const option = preview(modes[mode].title);
+    await option.click();
+    await expect(option).toHaveAttribute("aria-pressed", "true");
+    await expect(guide).toContainText(methodQuestions[mode]);
+  }
+  await escape(page);
+  await expect(picker).toBeFocused();
+  await expect(field).toHaveValue(methodQuestions.local);
+  expect(requests).toEqual([]);
+
+  await field.press("Enter");
+  await expect(page.locator(".answers")).toBeVisible();
+  await click(page, "Search guide");
+  await preview("Global").click();
+  await expect(preview("Run Global search")).toBeVisible();
+  await escape(page);
+  await expect(button(page, "Local")).toHaveAttribute("aria-pressed", "true");
+  await expect(button(page, "Search guide")).toBeFocused();
+  expect(requests).toEqual(["local"]);
+
+  await click(page, "Search guide");
+  await preview("Basic").click();
+  await preview("Run Basic search").click();
+  await expect(page.locator(".answers")).toBeVisible();
+  await expect(button(page, "Basic")).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator(".question")).toHaveText(methodQuestions.local);
+  expect(requests).toEqual(["local", "basic"]);
+});
+
+test("on a narrow screen the guide sets the next method independently", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.goto("/#explorer");
+  await click(page, methodQuestions.local);
+  await expect(page.locator(".answers")).toBeVisible();
+  const field = page.getByLabel("Ask about Apollo 13");
+  await field.fill(tourQuestion);
+  await click(page, "Local search, choose search method");
+  await page.locator(".mode-list .guide-trigger").click();
+  const guide = page.getByRole("dialog", { name: "Search guide" });
+  await guide.getByRole("button", { name: "DRIFT", exact: true }).click();
+  await expect(guide).toContainText(methodQuestions.drift);
+  const useMethod = button(page, "Use DRIFT search");
+  await expect(useMethod).toBeInViewport({ ratio: 1 });
+  const content = guide.locator(".scroll-dialog");
+  expect(await content.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(
+    true,
+  );
+  await useMethod.click();
+  await expect(field).toHaveValue(tourQuestion);
+  await expect(
+    button(page, "DRIFT search, choose search method"),
+  ).toBeFocused();
+  await expect(button(page, "Local")).toHaveAttribute("aria-pressed", "true");
 });
 
 test("submit, switch methods, copy answers and sources, restore history and open help", async ({
