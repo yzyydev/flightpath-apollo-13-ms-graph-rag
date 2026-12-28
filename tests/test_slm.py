@@ -1,0 +1,228 @@
+"""Offline contracts for the optional CPU comparison. No weights or ports required."""
+
+import asyncio
+import hashlib
+import io
+import json
+from types import SimpleNamespace
+
+import pytest
+
+from atlas import llama, standard, synthesis
+from atlas.foundry.index import TOUR
+from scripts.slm import download, prepare, results, run
+
+
+def test_frozen_panel_exposes_only_the_seven_deliberate_distractions():
+    panel = asyncio.run(prepare.prepare())
+    assert len(panel) == 50
+    assert {k for k, v in panel.items() if v.get("distraction")} == {
+        "q25",
+        "q26",
+        "q27",
+        "q28",
+        "q29",
+        "q30",
+        "q39",
+    }
+    question = panel["q11"]["request"]
+    assert question["messages"][1]["content"] == TOUR
+    assert question["max_tokens"] == synthesis.DRAFT_TOKENS
+    assert "B7367" in panel["q11"]["refs"]
+    for key, case in panel.items():
+        req = case["request"]
+        if key in standard.STUDY:
+            assert req["schema"] == standard.Extraction.model_json_schema()
+            assert req["max_tokens"] == 768 and case["refs"] == [key]
+        elif case["distraction"]:
+            assert case["kind"] == "missing" and req["messages"][0] == question["messages"][0]
+    assert set(panel) == {f"q{n:02}" for n in range(1, 41)} | set(standard.STUDY) | {
+        "drift",
+        "global",
+        "basic",
+    }
+    lookups = {
+        v["request"]["messages"][1]["content"]
+        for k, v in panel.items()
+        if v["kind"] == "lookup" and k != "q37"
+    }
+    assert lookups == results.lookup_checks().keys()
+    assert run.order(panel, 0) == run.order(panel, 0) != run.order(panel, 1)
+
+
+def test_draft_prompt_keeps_the_same_quote_evidence_and_limit():
+    answer = {
+        "question": TOUR,
+        "engine": "local",
+        "blocks": [{"text": "Tape.", "quote": "Gray."}, {"text": "Filters."}],
+    }
+    messages, evidence = synthesis.draft_prompt(answer)
+    assert evidence == "Gray.\nTape.\n\nFilters."
+    assert messages[0]["content"] == synthesis.INSTRUCTION + evidence
+
+    def chat(sent, max_tokens):
+        assert sent == messages and max_tokens == 240
+        return "Filters.", {"prompt_tokens": 2, "completion_tokens": 1}
+
+    draft = synthesis.summarize(SimpleNamespace(chat=chat, model="trial"), answer)
+    assert draft["model"] == "trial" and draft["draft"] == "Filters."
+    assert draft["blocks"] == answer["blocks"]
+    with pytest.raises(ValueError, match="No evidence"):
+        synthesis.draft_prompt({"blocks": []})
+
+
+def test_downloader_resolves_only_the_exact_revision_and_verifies_bytes(tmp_path, monkeypatch):
+    assert run.MODELS[llama.NAME.removesuffix("-Q4_K_M")]["sha256"] == llama.DIGEST
+    assert all(not name.endswith(run.DRAFTERS) for name in run.TARGETS)
+    name = "LFM3-1.7B"
+    digest = hashlib.sha256(b"demo").hexdigest()
+    pin = {"sha256": digest, "bytes": 4, "revision": "a" * 40}
+    monkeypatch.setitem(run.MODELS, name, pin)
+    monkeypatch.setattr(download, "WORK", tmp_path / "slm")
+    urls = []
+    data = b"demo"
+
+    def fetch(url, timeout):
+        urls.append(url)
+        if "/api/models/" in url:
+            return io.BytesIO(
+                json.dumps(
+                    {
+                        "sha": pin["revision"],
+                        "siblings": [
+                            {"rfilename": "LICENSE"},
+                            {"rfilename": "weights here.gguf", "lfs": {"sha256": digest}},
+                        ],
+                    }
+                ).encode()
+            )
+        return io.BytesIO(data)
+
+    monkeypatch.setattr(download, "urlopen", fetch)
+    path = download.download(name)
+    assert path == run.weights(tmp_path, name) and path.read_bytes() == b"demo"
+    assert download.download(name) == path and len(urls) == 2
+    assert (
+        urls[1]
+        == f"https://huggingface.co/LiquidAI/{name}-GGUF/resolve/{pin['revision']}/weights%20here.gguf"
+    )
+    path.write_bytes(b"oops")
+    with pytest.raises(ValueError, match="checksum"):
+        download.download(name)
+    monkeypatch.setattr(download, "WORK", tmp_path / "next" / "slm")
+    data = b"extra"
+    with pytest.raises(ValueError, match="size"):
+        download.download(name)
+    assert not list((tmp_path / "next").iterdir())
+
+
+def test_server_defaults_and_opt_in_reasoning_template(monkeypatch):
+    server = llama.Llama(7654, "test", "trial")
+    monkeypatch.setattr(server, "request", lambda route, args: args)
+    defaults = server.generate([])
+    assert (defaults["model"], defaults["temperature"], defaults["seed"]) == ("trial", 0, 13)
+    assert not defaults["chat_template_kwargs"]["enable_thinking"]
+    assert "reasoning_budget_tokens" not in defaults and "response_format" not in defaults
+    changed = server.generate([], run.ANSWER, reasoning_budget=0)
+    assert changed["chat_template_kwargs"]["enable_thinking"]
+    assert changed["reasoning_budget_tokens"] == 0
+    assert changed["response_format"]["json_schema"]["schema"] == run.ANSWER
+
+
+@pytest.mark.parametrize(
+    ("stop", "text", "status"),
+    [
+        ("length", "cut off", "length"),
+        ("stop", "<think>discarded</think> final", "reasoning"),
+        ("stop", "  ", "empty"),
+        ("stop", " filter ", "stop"),
+    ],
+)
+def test_failure_never_exports_partial_text_or_reasoning(stop, text, status):
+    def generate():
+        return {
+            "choices": [
+                {
+                    "finish_reason": stop,
+                    "message": {"content": text, "reasoning_content": "discarded"},
+                }
+            ],
+            "usage": {"prompt_tokens": 22, "completion_tokens": 5},
+            "timings": {"cache_n": 0},
+        }
+
+    row = run.measure(SimpleNamespace(generate=generate), {})
+    assert row["status"] == status and row["text"] == ("filter" if status == "stop" else "")
+    assert row["cached"] == 0 and "discarded" not in json.dumps(row)
+
+
+def test_transport_errors_omit_diagnostics():
+    def generate():
+        raise TimeoutError("do not retain this body")
+
+    row = run.measure(SimpleNamespace(generate=generate), {})
+    assert row["status"] == "TimeoutError" and set(row) == {"ms", "status"}
+    assert run.measure(SimpleNamespace(generate=lambda: {"choices": []}), {})["status"] == "invalid"
+
+
+def test_invalid_structured_drafts_count_as_misses():
+    for value in [
+        "broken",
+        "{}",
+        "[]",
+        '{"answer":42}',
+        '{"answer":"ok","other":1}',
+        '{"answer":"  "}',
+        '{"answer":"</think>"}',
+    ]:
+        assert not results.answer({"status": "stop", "text": value}, True)
+
+
+def test_summary_counts_failures_and_rejects_stale_cached_or_incomplete_panels(tmp_path):
+    name = "Qwen3-0.6B"
+    header = {
+        "model": name,
+        "sha256": llama.DIGEST,
+        "panel": "frozen",
+        "threads": 1,
+        "readyMs": 5,
+        "jsonAnswer": True,
+    }
+    path = tmp_path / "run.jsonl"
+    panel = {
+        "q01": {
+            "kind": "lookup",
+            "request": {"messages": [{"content": "\nEvidence\n7.5 mm Hg"}, {"content": "Limit?"}]},
+        },
+        "q02": {
+            "kind": "missing",
+            "request": {"messages": [{"content": "\nEvidence\nNo price"}, {"content": "Price?"}]},
+        },
+    }
+    first = {
+        "pass": 1,
+        "key": "q01",
+        "ms": 10,
+        "peakMiB": 500,
+        "status": "stop",
+        "text": '{"answer":"7.5 mm Hg"}',
+        "cached": 0,
+    }
+    second = {"pass": 1, "key": "q02", "ms": 100, "peakMiB": 501, "status": "length"}
+
+    def summary(*rows):
+        path.write_text("\n".join(map(json.dumps, rows)))
+        return results.summarize(path, panel, "frozen", {"Limit?": "7.5"})
+
+    valid = summary(header, first, second)
+    assert valid["latencyMs"] == {"n": 2, "p50": 55, "p95": 100}
+    assert valid["lookupHits"] == valid["completed"] == 1 and valid["peakMiB"] == 501
+    for bad in [
+        (header, first),
+        (header, first, first),
+        (header, dict(first, cached=3), second),
+        (dict(header, panel="other"), first, second),
+        (dict(header, sha256="other"), first, second),
+    ]:
+        with pytest.raises(ValueError):
+            summary(*bad)

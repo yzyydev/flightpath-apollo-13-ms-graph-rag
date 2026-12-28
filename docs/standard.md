@@ -27,6 +27,8 @@ This is a small, deliberately inspectable case study. One variable changed in th
 
 ## Run locally
 
+To repeat the same seven-passage study with different weights, see [Qwen and Liquid AI](small-models.md#repeat-the-experiment).
+
 Use the [local tools setup](../README.md#run-it), including the encoder download. The additional dependency is [llama.cpp](https://github.com/ggml-org/llama.cpp/releases/tag/b13723) with `llama-server` on your PATH. The saved runs used [b13723](https://github.com/ggml-org/llama.cpp/commit/a08d6ab729313aececdd998b2c803edce9600b87) on Linux. A matching precompiled release can work. To build the tested target from the project root with Git, a C++ toolchain, CMake, Ninja and OpenMP, use the following commands.
 
 ```sh

@@ -6,7 +6,8 @@ const baseURL = "http://127.0.0.1:4174";
 export default defineConfig({
   ...base,
   workers: 1,
-  outputDir: "./test-results/local-model",
+  // The main suite clears test-results/ before starting, including nested traces.
+  outputDir: "./artifacts/model-browser-tests",
   timeout: 600_000,
   testMatch: "**/*.model.ts",
   use: { ...base.use, baseURL },

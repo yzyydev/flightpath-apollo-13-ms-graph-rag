@@ -1,4 +1,4 @@
-"""Private, temporary llama.cpp process for the optional standard-index example."""
+"""Private, temporary llama.cpp processes for the model lab and benchmarks."""
 
 from __future__ import annotations
 
@@ -75,9 +75,10 @@ def prepare():
 
 
 class Llama:
-    def __init__(self, port: int, token: str):
+    def __init__(self, port: int, token: str, model: str = NAME):
         self.port = port
         self.token = token
+        self.model = model
 
     def request(self, route: str, body=None):
         # This connection never consults proxy settings or follows redirects.
@@ -97,21 +98,28 @@ class Llama:
         finally:
             http.close()
 
-    def chat(self, messages, schema=None, max_tokens=512):
+    def generate(self, messages, schema=None, max_tokens=512, *, reasoning_budget=None):
+        """Return the full response, including stop reason and llama.cpp timings."""
         args = {
-            "model": NAME,
+            "model": self.model,
             "messages": messages,
             "temperature": 0,
             "seed": 13,
             "max_tokens": max_tokens,
             "chat_template_kwargs": {"enable_thinking": False},
         }
+        if reasoning_budget is not None:
+            args["chat_template_kwargs"]["enable_thinking"] = True
+            args["reasoning_budget_tokens"] = reasoning_budget
         if schema:
             args["response_format"] = {
                 "type": "json_schema",
                 "json_schema": {"name": "result", "strict": True, "schema": schema},
             }
-        result = self.request("/v1/chat/completions", args)
+        return self.request("/v1/chat/completions", args)
+
+    def chat(self, messages, schema=None, max_tokens=512):
+        result = self.generate(messages, schema, max_tokens)
         choice = result["choices"][0]
         if choice["finish_reason"] == "length":
             raise ValueError("A local generation exceeded its token limit. Inspect the model log.")
@@ -120,23 +128,32 @@ class Llama:
 
 @contextmanager
 def serve(log: Path):
+    with launch(log) as (server, _):
+        yield server
+
+
+@contextmanager
+def launch(log: Path, weights: Path | None = None, *, threads=3, context=8192, options=()):
+    """Run the pinned lab model or a benchmark's pre-verified GGUF on loopback."""
     binary = shutil.which("llama-server")
     if not binary:
         raise RuntimeError(
             "Install llama.cpp and put llama-server on PATH for the optional model run. "
             "See docs/standard.md."
         )
-    prepare()
+    if weights is None:
+        prepare()
+        weights = WEIGHTS
     with socket.socket() as sock:
         sock.bind(("127.0.0.1", 0))
         port = sock.getsockname()[1]
-    server = Llama(port, secrets.token_urlsafe(24))
+    server = Llama(port, secrets.token_urlsafe(24), weights.stem)
     args = [
         binary,
         "--model",
-        str(WEIGHTS),
+        str(weights),
         "--alias",
-        NAME,
+        server.model,
         "--host",
         "127.0.0.1",
         "--port",
@@ -147,11 +164,12 @@ def serve(log: Path):
         "--parallel",
         "1",
         "--threads",
-        "3",
+        str(threads),
         "--ctx-size",
-        "8192",
+        str(context),
         "--n-gpu-layers",
         "0",
+        *options,
     ]
     env = {k: v for k, v in os.environ.items() if not k.startswith(("LLAMA_ARG_", "FOUNDRY_"))}
     env["LLAMA_API_KEY"] = server.token
@@ -167,10 +185,10 @@ def serve(log: Path):
                         break
                 except (OSError, RuntimeError):
                     pass
-                time.sleep(0.25)
+                time.sleep(0.05)
             else:
                 raise RuntimeError(f"The local model failed to start. See {log}.")
-            yield server
+            yield server, process
         finally:
             if process.poll() is None:
                 process.terminate()

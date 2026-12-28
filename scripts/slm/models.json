@@ -1,0 +1,72 @@
+{
+  "Qwen3-0.6B": {
+    "revision": "50968a4468ef4233ed78cd7c3de230dd1d61a56b",
+    "bytes": 396705472,
+    "sha256": "ac2d97712095a558e31573f62f466a3f9d93990898b0ec79d7c974c1780d524a"
+  },
+  "LFM2.5-230M": {
+    "revision": "03502067c64ce32ac4fe87b0cec0310a1a13d3e9",
+    "bytes": 153406304,
+    "sha256": "7bbd90384d3deffe4c646ec9643b212802d32d4ce417c90a1ec9282100650062"
+  },
+  "LFM2.5-350M": {
+    "revision": "657e078c94084481950a2d555a941481f715536b",
+    "bytes": 229312224,
+    "sha256": "7e6f72643caafc9a68256686638c4d7916f2cec76d1df478d4c3ddcd95a6aed4"
+  },
+  "LFM2-700M": {
+    "revision": "fd39e80d7a5ac61494ffff577e61bbbfddbd0d02",
+    "bytes": 468624320,
+    "sha256": "684e8406dc13321452b3f6aeca432776e2a6a7e1ad6c23f7887b8fe3efbe2efa"
+  },
+  "LFM2.5-1.2B-Instruct": {
+    "revision": "8ed288026e23958ad9dfa92d53ed773a8eee7125",
+    "bytes": 730895168,
+    "sha256": "b1b3de114215d9507409a662a501a631095a479a419584e8a2ded6304b19b4f5"
+  },
+  "LFM2-1.2B-RAG": {
+    "revision": "d8628e893f593f5649ef4f06f76fddaa5bacaa0d",
+    "bytes": 730894048,
+    "sha256": "5e4d123cd76dd38a1b55f86a5e1f5fa579e452ff89fa636709edbecd3513db0a"
+  },
+  "LFM3-1.7B": {
+    "revision": "cd0c74c575b5c416f3011b5b4c298077f26ca8c2",
+    "bytes": 1099627808,
+    "sha256": "3793e1e6e2266919d6e015287221b41100175a98eddaba92e111aed3b05c93c4"
+  },
+  "LFM2.5-2.6B": {
+    "revision": "e7caca5d835a3901a8e0d63e94009429bafafdfc",
+    "bytes": 1674455040,
+    "sha256": "02a8b7e17487d326e46d68ce0ba24211e1b80a14c4cd0597fa73c1cd697f52ed"
+  },
+  "LFM2.5-8B-A1B": {
+    "revision": "49c14831707011e64d70b2ebd8462ba08d608434",
+    "bytes": 5155564768,
+    "sha256": "4923ec14f06b968b74d663e5949867d2d9c3bf13a20b8be1a9f9af39989b2bb0"
+  },
+  "LFM2.5-24B-A2B": {
+    "revision": "d790f111166905bfb36a81e12a403701ac23a1ca",
+    "bytes": 14526258464,
+    "sha256": "d3334405b96228eb9908cdebb5c6194908f2da64282bda852afc3a3910c64e7d"
+  },
+  "LFM3-1.7B-DSpark": {
+    "revision": "b97c93b75ee67b3dc0d59aa81f30026581e99475",
+    "bytes": 199691040,
+    "sha256": "5b887423ddd984e129b47cd652558bbdd71907eea54452ee4d6bb25287177f18"
+  },
+  "LFM3-1.7B-DFlash2": {
+    "revision": "d061c25fbbc1c516a1e0ff077e0195bf860d2277",
+    "bytes": 206208736,
+    "sha256": "1cc8d1243dbf03d7c3e11e29293f809db664dc3f54724a3561e2c30373569204"
+  },
+  "LFM2-350M-Extract": {
+    "revision": "b8f758b9ff37b0cad9bedfc5223cb71e31aebe9c",
+    "bytes": 229310080,
+    "sha256": "687a31c3e7864647aa181e1feb156e4e5da33978c174d7dbf0d289f6014a5621"
+  },
+  "LFM2-1.2B-Extract": {
+    "revision": "ef65f6005f6a4de8a8e7a60279242b1c96be229a",
+    "bytes": 730894048,
+    "sha256": "09b60b507ee7d1698b2b4dfce184c75083d7790c7701910ed60afa2801024702"
+  }
+}

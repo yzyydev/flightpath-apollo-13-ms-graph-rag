@@ -2,6 +2,21 @@
 
 **Status on 28 December 2026** · The local benchmark is complete. A live Foundry model check, paired results and review are still outstanding. The private site continues to use MiniLM and extractive answers. The benchmark revision pauses automatic Vercel deployments from `main` until review.
 
+## Where to add credentials
+
+Deploy both models under the same resource in [Microsoft Foundry](https://ai.azure.com/). Copy the resource endpoint, the two **deployment names** and a resource key. Flightpath runs outside Foundry, so add the values where Flightpath runs.
+
+| Server variable | Value | Vercel type |
+| --- | --- | --- |
+| `FOUNDRY_ENDPOINT` | `https://<resource>.services.ai.azure.com` | Config |
+| `FOUNDRY_CHAT_DEPLOYMENT` | Your deployment name for `gpt-6.1-luna` | Config |
+| `FOUNDRY_EMBEDDING_DEPLOYMENT` | Your deployment name for `text-embedding-3-large` | Config |
+| `FOUNDRY_API_KEY` | Key from that resource | Secret |
+
+For testing, set these in the benchmark process and run the [probe](#verify-the-microsoft-foundry-resource). For hosting, open the Vercel project’s **Settings → Environment Variables** and select the intended environment. [Secrets](https://vercel.com/docs/environment-variables/sensitive-environment-variables) are write-only. A separate benchmark process needs its own secure copy. [Existing deployments](https://vercel.com/docs/environment-variables) keep their original values.
+
+Keep `FLIGHTPATH_SEARCH_BACKEND` unset or `local` until [release review](#private-release). Never use a `VITE_` prefix for these settings or paste keys into chat, Git or browser forms in the demo.
+
 ## What changes
 
 Flightpath keeps the reviewed Apollo 13 graph fixed. This makes changes in retrieval and answers easier to attribute to the new models. The [Microsoft GraphRAG 3.3.0 defaults](https://github.com/microsoft/graphrag/blob/v3.3.0/packages/graphrag/graphrag/config/defaults.py#L31-L37) specify `text-embedding-3-large`. MiniLM is Flightpath’s small, local alternative.
